@@ -18,3 +18,10 @@ test("learner certificate UI uses only the minimized certificate fields",()=>{
  assert.match(main,/certificate\.path_id/);
  assert.match(main,/!item\.revoked_at/);
 });
+
+test("public certificate verification does not require an authenticated learner session",()=>{
+ const publicRpc=data.slice(data.indexOf("async function callPublicRpc"),data.indexOf("export function saveLearningPath"));
+ assert.ok(publicRpc.length>0);
+ assert.doesNotMatch(publicRpc,/getAccessToken|Connecte-toi/);
+ assert.match(data,/export function verifyCertificate\(code\)\s*\{\s*return callPublicRpc\("academy_verify_certificate"/);
+});
