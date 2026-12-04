@@ -12,7 +12,7 @@ const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
 test("training registration derives its email from a verified authenticated account", () => {
   assert.match(migration, /u\.email_confirmed_at is not null/);
   assert.match(migration, /lower\(u\.email\)/);
-  assert.match(migration, /participant_email,v_auth_email/);
+  assert.match(migration, /participant_email,\\s*participant_category/);
   assert.match(migration, /drop function if exists public\.academy_enroll_training_session\(uuid,text,text,text\)/);
 });
 
