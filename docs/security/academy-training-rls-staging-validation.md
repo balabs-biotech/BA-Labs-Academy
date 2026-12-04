@@ -71,6 +71,24 @@ Call `academy_enroll_training_session(session_id, participant_name, participant_
 - Do not include real participant PII, access tokens, refresh tokens, or private URLs in evidence.
 - Only mark this migration production-ready after every assertion passes on staging and the resulting schema/policies are reviewed.
 
+### 5. Assessment attempts and certificates
+
+Use synthetic assessments, learner attempts, and certificates only.
+
+- Start the same published assessment twice as one learner while the first attempt is within its time limit. Both calls must return the same attempt ID.
+- Start after the active attempt's time limit. The previous attempt must be treated as expired and a new attempt may be created only if the learner has remaining attempts.
+- Attempt quota must not be bypassable by concurrent start requests; verify the assessment-row lock and unique attempt numbering under parallel calls.
+- Submit an attempt twice. The second submission must be rejected because the attempt is no longer IN_PROGRESS.
+- A learner may read only their own attempts and responses. Another learner, anon, REVIEWER, and EDITOR must not read those rows.
+- Learner-submitted answers must be graded server-side. Direct writes to attempts and responses must be denied to anon and authenticated clients.
+- Anonymous certificate verification must return only certificate code, title, pathway version, issue date, and validity. It must never return learner identity, email, user ID, result snapshot, or internal notes.
+- Direct certificate table reads must be denied to anon; authenticated learners may read only their own certificate rows.
+- OWNER/ADMIN may revoke a certificate only through `academy_revoke_certificate(certificate_id, reason)`. EDITOR, REVIEWER, learner, and anon must be rejected.
+- A revocation reason shorter than 10 characters or longer than 500 characters must be rejected. A valid revocation must set `revoked_at` and create one `CERTIFICATE_REVOKED` audit event containing the actor and reason.
+- Repeating a revocation must be idempotent and must not create duplicate audit events.
+- Calling certificate issuance again for the same pathway version after revocation must fail and must never clear `revoked_at`.
+- A new certificate may be issued only for a separately authorized pathway version after the learner satisfies that version's completion requirements.
+
 ## Current status
 
 - Static regression tests: passing on the PR branch.
