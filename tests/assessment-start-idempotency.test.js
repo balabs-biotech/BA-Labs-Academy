@@ -6,6 +6,7 @@ const migration=await readFile(
  new URL("../supabase/migrations/20261204120000_academy_assessment_start_idempotency_v1.sql",import.meta.url),
  "utf8"
 );
+const main=await readFile(new URL("../src/main.js",import.meta.url),"utf8");
 
 test("starting an assessment resumes a valid in-progress attempt",()=>{
  assert.match(migration,/status='IN_PROGRESS'[\s\S]*order by started_at desc[\s\S]*for update/i);
@@ -30,4 +31,9 @@ test("an expired attempt is committed when the attempt quota is exhausted",()=>{
  const insert=migration.indexOf("insert into public.academy_assessment_attempts");
  assert.ok(expiry>=0 && quota>expiry && nullReturn>quota && insert>nullReturn);
  assert.ok(migration.includes("-- Return NULL instead of raising") && migration.includes("return null;"));
+});
+
+
+test("the assessment start UI handles a quota-exhausted NULL response",()=>{
+ assert.match(main,/const attemptId=await startAssessment\(button\.dataset\.assessmentId\);if\(!attemptId\)\{await refresh\(\);return;\}/);
 });
