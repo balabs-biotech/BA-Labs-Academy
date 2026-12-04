@@ -41,7 +41,7 @@ test("the assessment start UI handles a quota-exhausted NULL response",()=>{
  assert.match(main,/assessment\.max_attempts && attempts\.length>=assessment\.max_attempts/);
  const refresh=main.indexOf("async function refresh()");
  assert.ok(refresh>=0);
- assert.match(main.slice(refresh,refresh+500),/data = await loadAcademyData\\(\\);[\\s\\S]*render\\(\\);/);
+ assert.match(main.slice(refresh,refresh+500),/data = await loadAcademyData\(\);[\s\S]*render\(\);/);
 });
 
 
