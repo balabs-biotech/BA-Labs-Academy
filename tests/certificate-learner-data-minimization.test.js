@@ -15,7 +15,7 @@ test("learner certificate loading excludes the internal result snapshot",()=>{
 test("learner certificate UI uses only the minimized certificate fields",()=>{
  assert.match(main,/certificate\.certificate_title/);
  assert.match(main,/certificate\.certificate_code/);
- assert.match(main,/certificate\.path_id/);
+ assert.match(main,/item\.path_id===path\.id/);
  assert.match(main,/!item\.revoked_at/);
 });
 
