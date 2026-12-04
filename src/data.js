@@ -175,7 +175,7 @@ export async function loadAcademyData() {
         readTable("academy_assessment_questions", { select: "id,assessment_id,prompt,sort_order,question_type", order: "sort_order.asc" }, accessToken).catch(() => []),
         readTable("academy_assessment_options", { select: "id,question_id,option_text,sort_order", order: "sort_order.asc" }, accessToken).catch(() => []),
         readTable("academy_path_assessments", { select: "path_id,assessment_id,sort_order,is_required,minimum_score" }, accessToken).catch(() => []),
-        readTable("academy_assessment_answer_keys", { select: "question_id,option_id" }, accessToken).catch(() => []),
+        (["OWNER","ADMIN","EDITOR"].includes(membership?.role) ? readTable("academy_assessment_answer_keys", { select: "question_id,option_id" }, accessToken).catch(() => []) : Promise.resolve([])),
         readTable("academy_assessment_competencies", { select: "assessment_id,competency_id,expected_level,minimum_score" }, accessToken).catch(() => []),
         readTable("academy_competency_prerequisites", { select: "competency_id,prerequisite_competency_id" }, accessToken).catch(() => []),
         readTable("academy_programs", { select: "id,code,slug,title,summary,objectives,program_type,target_audience,difficulty_level,estimated_duration_hours,version_label,status,visibility,published_at,updated_at", order: "updated_at.desc" }, accessToken).catch(() => []),
