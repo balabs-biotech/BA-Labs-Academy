@@ -51,17 +51,36 @@ begin
   end if;
 
   -- SECURITY DEFINER bypasses catalogue RLS: independently verify the
-  -- parent offering is active before accepting a direct RPC invocation.
-  -- Lock the parent offering while checking its state. This serializes
-  -- enrollment against a concurrent offering deactivation.
+  -- parent offering and, where applicable, its partner/agreement chain.
+  -- Shared row locks serialize enrollment against concurrent suspension,
+  -- expiry-state changes, or offering deactivation.
   perform 1
   from public.academy_training_offerings o
   where o.id=v_session.offering_id
     and o.status='ACTIVE'
+    and o.delivery_regime='PRIVATE_WORKSHOP'
   for share;
 
   if not found then
-    raise exception 'Training offering is not active' using errcode='23514';
+    perform 1
+    from public.academy_training_offerings o
+    join public.academy_training_partners p on p.id=o.partner_id
+    join public.academy_training_agreements a on a.id=o.agreement_id
+    where o.id=v_session.offering_id
+      and o.status='ACTIVE'
+      and o.delivery_regime in ('PARTNER_DELIVERED','APPROVED_ESTABLISHMENT')
+      and p.status='ACTIVE'
+      and p.approval_number is not null
+      and (p.approval_valid_from is null or p.approval_valid_from<=current_date)
+      and (p.approval_valid_until is null or p.approval_valid_until>=current_date)
+      and a.status='ACTIVE'
+      and (a.valid_from is null or a.valid_from<=current_date)
+      and (a.valid_until is null or a.valid_until>=current_date)
+    for share of o,p,a;
+
+    if not found then
+      raise exception 'Training offering, partner approval or agreement is not active and valid' using errcode='23514';
+    end if;
   end if;
 
   if v_session.registration_opens_at is not null and now()<v_session.registration_opens_at then
