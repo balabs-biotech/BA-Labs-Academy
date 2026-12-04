@@ -52,12 +52,15 @@ begin
 
   -- SECURITY DEFINER bypasses catalogue RLS: independently verify the
   -- parent offering is active before accepting a direct RPC invocation.
-  if not exists (
-    select 1
-    from public.academy_training_offerings o
-    where o.id=v_session.offering_id
-      and o.status='ACTIVE'
-  ) then
+  -- Lock the parent offering while checking its state. This serializes
+  -- enrollment against a concurrent offering deactivation.
+  perform 1
+  from public.academy_training_offerings o
+  where o.id=v_session.offering_id
+    and o.status='ACTIVE'
+  for share;
+
+  if not found then
     raise exception 'Training offering is not active' using errcode='23514';
   end if;
 
