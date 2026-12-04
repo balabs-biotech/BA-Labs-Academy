@@ -55,7 +55,8 @@ begin
  where assessment_id=p_assessment_id and user_id=v_user;
 
  if v_assessment.max_attempts is not null and v_count>=v_assessment.max_attempts then
-  raise exception 'Maximum number of attempts reached' using errcode='42501';
+  -- Return NULL instead of raising: an exception would roll back the EXPIRED update above.
+  return null;
  end if;
 
  insert into public.academy_assessment_attempts(
