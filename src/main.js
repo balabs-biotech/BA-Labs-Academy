@@ -1107,7 +1107,7 @@ function render() {
   document.querySelector("#publish-assessment")?.addEventListener("click",async(event)=>{const button=event.currentTarget;button.disabled=true;button.textContent="Publication…";try{await publishAssessment(button.dataset.assessmentId);await refresh();location.hash="#/administration";}catch(error){window.alert(error.message||"Publication impossible.");button.disabled=false;button.textContent="Publier ↗";}});
   document.querySelector("#start-assessment")?.addEventListener("click",async(event)=>{
     const button=event.currentTarget;button.disabled=true;button.textContent="Initialisation…";
-    try{const attemptId=await startAssessment(button.dataset.assessmentId);location.hash="#/evaluations/"+encodeURIComponent(button.dataset.assessmentId)+"?attempt="+encodeURIComponent(attemptId);await refresh();}
+    try{const attemptId=await startAssessment(button.dataset.assessmentId);if(!attemptId){await refresh();return;}location.hash="#/evaluations/"+encodeURIComponent(button.dataset.assessmentId)+"?attempt="+encodeURIComponent(attemptId);await refresh();}
     catch(error){window.alert(error.message||"Démarrage impossible.");button.disabled=false;button.textContent="Commencer l’évaluation ↗";}
   });
   document.querySelector("#assessment-answer-form")?.addEventListener("submit",async(event)=>{
