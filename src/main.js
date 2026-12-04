@@ -445,7 +445,7 @@ function trainingCatalogView() {
         ? `<p class="progress-note">${escapeHtml(windowNote)}</p>`
         : !account
           ? '<a class="button button-outline training-enroll-login" href="#/espace">Se connecter pour s’inscrire ↗</a>'
-          : !email
+          : (!email || !account.email_confirmed_at)
             ? '<p class="progress-note">Une adresse e-mail vérifiée est nécessaire pour l’inscription.</p>'
             : `<form class="training-public-enroll-form" data-training-enroll="${escapeHtml(session.id)}">
                 <label>Nom et prénom<input name="participant_name" required maxlength="120" value="${escapeHtml(suggestedName)}" placeholder="Nom complet"></label>
@@ -996,7 +996,7 @@ function render() {
         if(!participantName){feedback.textContent="Le nom complet est obligatoire.";return;}
         button.disabled=true;feedback.textContent="Transmission de la demande…";
         try{
-          await enrollInTrainingSession(form.dataset.trainingEnroll,participantName,currentSession.user.email,participantCategory);
+          await enrollInTrainingSession(form.dataset.trainingEnroll,participantName,participantCategory);
           await refresh();
           const enrollment=(data.trainingEnrollments||[]).find(item=>item.session_id===form.dataset.trainingEnroll&&item.user_id===currentSession?.user?.id&&item.enrollment_status!=="CANCELLED");
           window.alert(enrollment?.enrollment_status==="WAITLISTED"?"Capacité atteinte : ta demande est enregistrée en liste d’attente.":"Ta demande d’inscription est enregistrée. Elle reste en attente de confirmation.");
