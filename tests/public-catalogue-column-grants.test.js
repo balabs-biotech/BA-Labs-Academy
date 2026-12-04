@@ -8,7 +8,7 @@ const migration = await readFile(
 );
 
 test("anonymous Academy catalogue access is restricted to public columns", () => {
-  assert.match(migration, /revoke select on table[\s\S]*from anon, authenticated/i);
+  assert.match(migration, /revoke select on table[\s\S]*from public, anon, authenticated/i);
   const anonGrants = migration.match(/grant select \([\s\S]*?\) on public\.academy_training_(?:offerings|sessions) to anon;/gi) || [];
   assert.equal(anonGrants.length, 2);
   assert.doesNotMatch(anonGrants.join("\n"), /partner_id|agreement_id|default_capacity|created_at|venue_code|capacity/);
