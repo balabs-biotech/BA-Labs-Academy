@@ -469,11 +469,10 @@ export async function verifyTrainingDocument(token) {
   return Array.isArray(rows) ? (rows[0] || null) : rows;
 }
 
-export function enrollInTrainingSession(sessionId, participantName, participantEmail, participantCategory = "OTHER") {
+export function enrollInTrainingSession(sessionId, participantName, participantCategory = "OTHER") {
   return callEditorialRpc("academy_enroll_training_session", {
     p_session_id: sessionId,
     p_participant_name: participantName,
-    p_participant_email: participantEmail,
     p_participant_category: participantCategory
   }, "Inscription à la session impossible");
 }
