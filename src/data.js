@@ -70,7 +70,7 @@ export async function loadAcademyData() {
           order: "started_at.desc"
         }, accessToken),
         readTable("academy_certificates", {
-          select: "id,certificate_code,path_id,path_version,certificate_title,result_snapshot,issued_at,revoked_at",
+          select: "certificate_code,path_id,certificate_title,revoked_at",
           order: "issued_at.desc"
         }, accessToken)
       ]).then(([enrollments, progress, memberships, pathItemProgress, assessmentAttempts, certificates]) => ({
