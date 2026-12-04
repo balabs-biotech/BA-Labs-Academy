@@ -29,5 +29,5 @@ test("an expired attempt is committed when the attempt quota is exhausted",()=>{
  const nullReturn=migration.indexOf("return null;",quota);
  const insert=migration.indexOf("insert into public.academy_assessment_attempts");
  assert.ok(expiry>=0 && quota>expiry && nullReturn>quota && insert>nullReturn);
- assert.match(migration,/Return NULL instead of raising[\\s\\S]*return null;/i);
+ assert.ok(migration.includes("-- Return NULL instead of raising") && migration.includes("return null;"));
 });
