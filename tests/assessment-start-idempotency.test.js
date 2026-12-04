@@ -7,6 +7,7 @@ const migration=await readFile(
  "utf8"
 );
 const main=await readFile(new URL("../src/main.js",import.meta.url),"utf8");
+const data=await readFile(new URL("../src/data.js",import.meta.url),"utf8");
 
 test("starting an assessment resumes a valid in-progress attempt",()=>{
  assert.match(migration,/status='IN_PROGRESS'[\s\S]*order by started_at desc[\s\S]*for update/i);
@@ -38,4 +39,13 @@ test("the assessment start UI handles a quota-exhausted NULL response",()=>{
  assert.match(main,/const attemptId=await startAssessment\(button\.dataset\.assessmentId\);if\(!attemptId\)\{await refresh\(\);return;\}/);
  assert.match(main,/Nombre maximal de tentatives atteint\./);
  assert.match(main,/assessment\.max_attempts && attempts\.length>=assessment\.max_attempts/);
+});
+
+
+test("the RPC client preserves a JSON NULL response from assessment start",()=>{
+ const start=data.indexOf("export function startAssessment");
+ const wrapper=data.indexOf("async function callEditorialRpc");
+ assert.ok(start>=0 && wrapper>=0);
+ assert.match(data.slice(start,start+220),/return callEditorialRpc\("academy_start_assessment"/);
+ assert.match(data.slice(wrapper,wrapper+900),/return response\.json\(\);/);
 });
