@@ -112,7 +112,7 @@ begin
   where m.user_id = auth.uid()
     and m.membership_status = 'ACTIVE';
 
-  if v_role not in ('OWNER','ADMIN','EDITOR') then
+  if v_role is null or v_role not in ('OWNER','ADMIN','EDITOR') then
     raise exception 'Training operations access denied' using errcode = '42501';
   end if;
 
