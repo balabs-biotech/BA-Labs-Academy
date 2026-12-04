@@ -9,11 +9,11 @@ test("public training sessions expose a signed-in learner enrollment form",()=>{
   assert.match(main,/data-training-enroll=/);
   assert.match(main,/training-public-enroll-form/);
   assert.match(main,/Se connecter pour s’inscrire/);
-  assert.match(main,/currentSession\.user\.email/);
+  assert.match(main,/account\\.email_confirmed_at/);
 });
 
 test("enrollment uses the authenticated account email and never asks for another email",()=>{
-  assert.match(main,/enrollInTrainingSession\(form\.dataset\.trainingEnroll,participantName,currentSession\.user\.email,participantCategory\)/);
+  assert.match(main,/enrollInTrainingSession\\(form\\.dataset\\.trainingEnroll,participantName,participantCategory\\)/);
   const catalog=main.slice(main.indexOf("function trainingCatalogView()"),main.indexOf("\nfunction trainingOperationsView("));
   assert.doesNotMatch(catalog,/name="participant_email"/);
 });
@@ -21,7 +21,7 @@ test("enrollment uses the authenticated account email and never asks for another
 test("enrollment RPC wrapper calls the database capacity and duplicate-check endpoint",()=>{
   assert.match(data,/academy_enroll_training_session/);
   assert.match(data,/p_session_id: sessionId/);
-  assert.match(data,/p_participant_email: participantEmail/);
+  assert.doesNotMatch(data,/p_participant_email/);
   assert.match(data,/p_participant_category: participantCategory/);
 });
 
