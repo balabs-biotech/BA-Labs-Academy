@@ -49,6 +49,17 @@ begin
     raise exception 'Session is not open for registration' using errcode='23514';
   end if;
 
+  -- SECURITY DEFINER bypasses catalogue RLS: independently verify the
+  -- parent offering is active before accepting a direct RPC invocation.
+  if not exists (
+    select 1
+    from public.academy_training_offerings o
+    where o.id=v_session.offering_id
+      and o.status='ACTIVE'
+  ) then
+    raise exception 'Training offering is not active' using errcode='23514';
+  end if;
+
   if v_session.registration_opens_at is not null and now()<v_session.registration_opens_at then
     raise exception 'Registration has not opened' using errcode='23514';
   end if;
