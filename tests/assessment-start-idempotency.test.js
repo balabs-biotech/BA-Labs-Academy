@@ -1,0 +1,23 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const migration=await readFile(
+ new URL("../supabase/migrations/20261204120000_academy_assessment_start_idempotency_v1.sql",import.meta.url),
+ "utf8"
+);
+
+test("starting an assessment resumes a valid in-progress attempt",()=>{
+ assert.match(migration,/status='IN_PROGRESS'[\s\S]*order by started_at desc[\s\S]*for update/i);
+ assert.match(migration,/if v_assessment\.time_limit_minutes is null[\s\S]*return v_attempt_id/i);
+ assert.match(migration,/status='EXPIRED',submitted_at=now\(\)/i);
+});
+
+test("attempt limits are checked only after resuming or expiring an active attempt",()=>{
+ const active=migration.indexOf("if found then");
+ const quota=migration.indexOf("if v_assessment.max_attempts is not null");
+ const insert=migration.indexOf("insert into public.academy_assessment_attempts");
+ assert.ok(active>=0 && quota>active && insert>quota);
+ assert.match(migration,/for update/i);
+ assert.match(migration,/revoke all on function public\.academy_start_assessment\(uuid\) from public,anon/i);
+});
