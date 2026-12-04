@@ -25,6 +25,7 @@ test("registration rejects open sessions attached to inactive offerings", () => 
   assert.match(migration, /o\.status='ACTIVE'/);
   assert.match(migration, /o\.id=v_session\.offering_id/);
   assert.match(migration, /Training offering is not active/);
+  assert.match(migration, /for share/);
 });
 
 test("the browser no longer submits a participant email to the registration RPC", () => {
