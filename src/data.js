@@ -311,6 +311,19 @@ async function callEditorialRpc(name, payload, errorLabel) {
   }
   return response.json();
 }
+
+async function callPublicRpc(name, payload, errorLabel) {
+  const response = await fetch(`${API}/rpc/${name}`, {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`${errorLabel} (HTTP ${response.status})${detail ? `: ${detail.slice(0, 220)}` : ""}`);
+  }
+  return response.json();
+}
 export function saveLearningPath(path) {
   return callEditorialRpc("academy_save_learning_path_editorial", {
     p_path_id: path.id || null,
@@ -415,7 +428,7 @@ export function issuePathCertificate(pathId) {
  return callEditorialRpc("academy_issue_path_certificate",{p_path_id:pathId},"Émission du certificat impossible");
 }
 export function verifyCertificate(code) {
- return callEditorialRpc("academy_verify_certificate",{p_certificate_code:code},"Vérification du certificat impossible");
+ return callPublicRpc("academy_verify_certificate",{p_certificate_code:code},"Vérification du certificat impossible");
 }
 
 export function saveCompetencyDomains(competencyId, domainCodes) {
