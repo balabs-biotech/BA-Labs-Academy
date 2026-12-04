@@ -13,7 +13,7 @@ test("assessment answer keys are hidden from learners and visible only to editor
  assert.match(engine,/revoke all on public\.academy_assessment_answer_keys from public,anon,authenticated/i);
  assert.match(answerKeyPolicy,/academy_is_assessment_author/);
  assert.ok(answerKeyPolicy.includes("m.role in ('OWNER','ADMIN','EDITOR')"));
- assert.match(answerKeyGrant,/grant select on public\\.academy_assessment_answer_keys to authenticated/);
+ assert.match(answerKeyGrant,/grant select on public\.academy_assessment_answer_keys to authenticated/);
  assert.match(auditMigration,/MEMBER_CREATED/);
  assert.match(auditMigration,/ASSESSMENT_PUBLISHED/);
  assert.match(auditMigration,/CERTIFICATE_ISSUED/);
