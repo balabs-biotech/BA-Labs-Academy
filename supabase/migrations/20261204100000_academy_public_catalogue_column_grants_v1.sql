@@ -5,7 +5,7 @@
 revoke select on table
   public.academy_training_offerings,
   public.academy_training_sessions
-from anon, authenticated;
+from public, anon, authenticated;
 
 -- Anonymous catalogue projection. status is retained for the RLS/filter predicate.
 grant select (
