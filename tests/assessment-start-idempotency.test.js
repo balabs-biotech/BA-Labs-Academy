@@ -52,3 +52,12 @@ test("the RPC client preserves a JSON NULL response from assessment start",()=>{
  assert.match(data.slice(start,start+220),/return callEditorialRpc\("academy_start_assessment"/);
  assert.match(data.slice(wrapper,wrapper+900),/return response\.json\(\);/);
 });
+
+
+test("the refreshed learner payload includes only minimal own-attempt fields",()=>{
+ const query=data.indexOf('readTable("academy_assessment_attempts"');
+ assert.ok(query>=0);
+ const block=data.slice(query,query+420);
+ assert.match(block,/select: "id,assessment_id,attempt_number,assessment_version,status,score,passed,question_count,correct_count,started_at,submitted_at"/);
+ assert.doesNotMatch(block,/user_id|email|answer_key|response_payload/i);
+});
