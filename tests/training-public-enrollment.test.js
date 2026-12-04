@@ -9,11 +9,11 @@ test("public training sessions expose a signed-in learner enrollment form",()=>{
   assert.match(main,/data-training-enroll=/);
   assert.match(main,/training-public-enroll-form/);
   assert.match(main,/Se connecter pour s’inscrire/);
-  assert.match(main,/account\\.email_confirmed_at/);
+  assert.match(main,/account\.email_confirmed_at/);
 });
 
 test("enrollment uses the authenticated account email and never asks for another email",()=>{
-  assert.match(main,/enrollInTrainingSession\\(form\\.dataset\\.trainingEnroll,participantName,participantCategory\\)/);
+  assert.match(main,/enrollInTrainingSession\(form\.dataset\.trainingEnroll,participantName,participantCategory\)/);
   const catalog=main.slice(main.indexOf("function trainingCatalogView()"),main.indexOf("\nfunction trainingOperationsView("));
   assert.doesNotMatch(catalog,/name="participant_email"/);
 });
