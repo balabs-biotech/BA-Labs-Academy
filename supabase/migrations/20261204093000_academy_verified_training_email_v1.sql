@@ -36,7 +36,8 @@ begin
     raise exception 'Session and participant name are required' using errcode='22023';
   end if;
 
-  if p_participant_category not in ('STUDENT','EMPLOYEE','SELF_EMPLOYED','JOB_SEEKER','OTHER') then
+  if p_participant_category is null
+     or p_participant_category not in ('STUDENT','EMPLOYEE','SELF_EMPLOYED','JOB_SEEKER','OTHER') then
     raise exception 'Invalid participant category' using errcode='22023';
   end if;
 
