@@ -77,6 +77,7 @@ Use synthetic assessments, learner attempts, and certificates only.
 
 - Start the same published assessment twice as one learner while the first attempt is within its time limit. Both calls must return the same attempt ID.
 - Start after the active attempt's time limit. The previous attempt must be treated as expired and a new attempt may be created only if the learner has remaining attempts.
+- Start after the active attempt's time limit when the learner has already reached `max_attempts`. The RPC must return `NULL`, the expired attempt must remain committed as `EXPIRED`, and no new attempt row may be inserted; the UI must refresh and show that the attempt limit is reached.
 - Attempt quota must not be bypassable by concurrent start requests; verify the assessment-row lock and unique attempt numbering under parallel calls.
 - Submit an attempt twice. The second submission must be rejected because the attempt is no longer IN_PROGRESS.
 - A learner may read only their own attempts and responses. Another learner, anon, REVIEWER, and EDITOR must not read those rows.
