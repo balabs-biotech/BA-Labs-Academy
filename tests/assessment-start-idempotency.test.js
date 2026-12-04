@@ -36,4 +36,6 @@ test("an expired attempt is committed when the attempt quota is exhausted",()=>{
 
 test("the assessment start UI handles a quota-exhausted NULL response",()=>{
  assert.match(main,/const attemptId=await startAssessment\(button\.dataset\.assessmentId\);if\(!attemptId\)\{await refresh\(\);return;\}/);
+ assert.match(main,/Nombre maximal de tentatives atteint\./);
+ assert.match(main,/assessment\.max_attempts && attempts\.length>=assessment\.max_attempts/);
 });
