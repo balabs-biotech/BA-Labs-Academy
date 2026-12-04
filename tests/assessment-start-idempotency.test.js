@@ -21,3 +21,13 @@ test("attempt limits are checked only after resuming or expiring an active attem
  assert.match(migration,/for update/i);
  assert.match(migration,/revoke all on function public\.academy_start_assessment\(uuid\) from public,anon/i);
 });
+
+
+test("an expired attempt is committed when the attempt quota is exhausted",()=>{
+ const expiry=migration.indexOf("set status='EXPIRED',submitted_at=now()");
+ const quota=migration.indexOf("if v_assessment.max_attempts is not null");
+ const nullReturn=migration.indexOf("return null;",quota);
+ const insert=migration.indexOf("insert into public.academy_assessment_attempts");
+ assert.ok(expiry>=0 && quota>expiry && nullReturn>quota && insert>nullReturn);
+ assert.match(migration,/Return NULL instead of raising[\\s\\S]*return null;/i);
+});
