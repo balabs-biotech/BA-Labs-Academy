@@ -21,11 +21,16 @@ test("registration rejects invalid and null participant categories", () => {
   assert.match(migration, /Invalid participant category/);
 });
 
-test("registration rejects open sessions attached to inactive offerings", () => {
+test("registration revalidates partner approval and agreement state", () => {
   assert.match(migration, /o\.status='ACTIVE'/);
   assert.match(migration, /o\.id=v_session\.offering_id/);
-  assert.match(migration, /Training offering is not active/);
-  assert.match(migration, /for share/);
+  assert.match(migration, /o\.delivery_regime='PRIVATE_WORKSHOP'/);
+  assert.match(migration, /p\.status='ACTIVE'/);
+  assert.match(migration, /a\.status='ACTIVE'/);
+  assert.match(migration, /p\.approval_valid_until is null/);
+  assert.match(migration, /a\.valid_until is null/);
+  assert.match(migration, /for share of o,p,a/);
+  assert.match(migration, /Training offering, partner approval or agreement is not active and valid/);
 });
 
 test("the browser no longer submits a participant email to the registration RPC", () => {
