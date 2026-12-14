@@ -109,7 +109,8 @@ export function createAcademySharedAtlas({ graph, seed = "ba-labs-academy-shared
   const network = createVernpixiNetwork(roots, {
     rootLayoutIds: ["myco", ...universeSources.map((source) => source.layoutId)],
     rootAnchors: ANCHORS,
-    fixedRootIds: [core.id]
+    fixedRootIds: [core.id],
+    interterritoryRootIds: universes.map((department) => "department:" + department.entity_key)
   });
 
 
@@ -129,7 +130,9 @@ export function createAcademySharedAtlas({ graph, seed = "ba-labs-academy-shared
     coreCount: 1,
     edgeCount: network.edges.length,
     crossUniverseConnections: network.stats.crossUniverseConnections,
-    localAnastomoses: network.stats.localAnastomoses
+    localAnastomoses: network.stats.localAnastomoses,
+    interterritoryAnastomoses: network.stats.interterritoryAnastomoses,
+    interterritoryConnected: network.stats.interterritoryConnected
   });
   return Object.freeze({
     ...network,

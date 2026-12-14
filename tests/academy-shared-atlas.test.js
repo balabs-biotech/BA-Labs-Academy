@@ -35,3 +35,44 @@ test("Academy entry view is mounted through the shared renderer, not radial V2",
   assert.ok(source.includes('mountAcademySharedAtlas'));
   assert.ok(!source.includes('from "./adapters/mount-academy-atlas-v2.js"'));
 });
+
+
+test("Academy universes are joined by seven visual-only interterritory hyphae", () => {
+  const graph = buildAcademyCatalogueGraph(catalogueMap, [], cataloguePathways);
+  const beforeEdges = graph.edges.map((edge) => edge.id);
+  const atlas = createAcademySharedAtlas({ graph, seed: "interterritory-regression" });
+  const bridges = atlas.edges.filter((edge) => edge.interterritory === true);
+  assert.equal(bridges.length, 7);
+  assert.ok(bridges.every((edge) => edge.visualOnly && edge.anastomosis && edge.cross));
+  const incoming = new Map(atlas.edges.filter((edge) => !edge.cross).map((edge) => [edge.b.id, edge]));
+  for (const edge of bridges) {
+    for (const [node, tangent] of [[edge.a, edge.tangentA], [edge.b, edge.tangentB]]) {
+      const parent = incoming.get(node.id)?.a;
+      assert.ok(parent && tangent, "each bridge endpoint must have an existing parent hypha");
+      const dx = node.x - parent.x;
+      const dy = node.y - parent.y;
+      const length = Math.hypot(dx, dy);
+      const alignment = (dx * tangent.x + dy * tangent.y) / length;
+      assert.ok(alignment > 0.999, "bridge tangent must follow the terminal hypha");
+    }
+  }
+  assert.equal(atlas.metrics.interterritoryAnastomoses, 7);
+  assert.equal(atlas.metrics.interterritoryConnected, true);
+  assert.deepEqual(graph.edges.map((edge) => edge.id), beforeEdges,
+    "visual hyphae must never mutate canonical pedagogical relations");
+  const universeIds = [...new Set(bridges.flatMap((edge) => [edge.a.rootId, edge.b.rootId]))];
+  const adjacency = new Map(universeIds.map((id) => [id, new Set()]));
+  for (const edge of bridges) {
+    adjacency.get(edge.a.rootId).add(edge.b.rootId);
+    adjacency.get(edge.b.rootId).add(edge.a.rootId);
+  }
+  const visited = new Set();
+  const queue = [universeIds[0]];
+  while (queue.length) {
+    const id = queue.shift();
+    if (visited.has(id)) continue;
+    visited.add(id);
+    queue.push(...adjacency.get(id));
+  }
+  assert.equal(visited.size, 8);
+});

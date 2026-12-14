@@ -2,8 +2,9 @@ name: Validate Academy Shared 2D Engine
 
 on:
   push:
-    branches: [rebuild/academy-shared-organic-engine]
+    branches: [rebuild/academy-shared-organic-engine, feat/academy-interterritory-hyphae]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
       - "src/features/atlas/engine/**"
@@ -19,6 +20,7 @@ on:
       - "src/catalogue-*.js"
       - "scripts/build.mjs"
       - "tests/atlas-engine/**"
+      - "tests/academy-shared-atlas.test.js"
       - "package.json"
       - ".github/workflows/atlas-v2-validation.yml"
   workflow_dispatch:
