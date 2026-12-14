@@ -19,6 +19,7 @@ on:
       - "src/catalogue-*.js"
       - "scripts/build.mjs"
       - "tests/atlas-engine/**"
+      - "tests/academy-shared-atlas.test.js"
       - "package.json"
       - ".github/workflows/atlas-v2-validation.yml"
   workflow_dispatch:
