@@ -110,7 +110,7 @@ export function createAcademySharedAtlas({ graph, seed = "ba-labs-academy-shared
     rootLayoutIds: ["myco", ...universeSources.map((source) => source.layoutId)],
     rootAnchors: ANCHORS,
     fixedRootIds: [core.id],
-    interterritoryRootIds: universes.map((department) => department.rootId)
+    interterritoryRootIds: universes.map((department) => "department:" + department.entity_key)
   });
 
 
