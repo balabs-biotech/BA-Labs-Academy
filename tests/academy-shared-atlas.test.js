@@ -44,6 +44,18 @@ test("Academy universes are joined by seven visual-only interterritory hyphae", 
   const bridges = atlas.edges.filter((edge) => edge.interterritory === true);
   assert.equal(bridges.length, 7);
   assert.ok(bridges.every((edge) => edge.visualOnly && edge.anastomosis && edge.cross));
+  const incoming = new Map(atlas.edges.filter((edge) => !edge.cross).map((edge) => [edge.b.id, edge]));
+  for (const edge of bridges) {
+    for (const [node, tangent] of [[edge.a, edge.tangentA], [edge.b, edge.tangentB]]) {
+      const parent = incoming.get(node.id)?.a;
+      assert.ok(parent && tangent, "each bridge endpoint must have an existing parent hypha");
+      const dx = node.x - parent.x;
+      const dy = node.y - parent.y;
+      const length = Math.hypot(dx, dy);
+      const alignment = (dx * tangent.x + dy * tangent.y) / length;
+      assert.ok(alignment > 0.999, "bridge tangent must follow the terminal hypha");
+    }
+  }
   assert.equal(atlas.metrics.interterritoryAnastomoses, 7);
   assert.equal(atlas.metrics.interterritoryConnected, true);
   assert.deepEqual(graph.edges.map((edge) => edge.id), beforeEdges,
