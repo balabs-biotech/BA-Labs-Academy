@@ -48,13 +48,14 @@ test("Academy universes are joined by seven visual-only interterritory hyphae", 
   assert.equal(atlas.metrics.interterritoryConnected, true);
   assert.deepEqual(graph.edges.map((edge) => edge.id), beforeEdges,
     "visual hyphae must never mutate canonical pedagogical relations");
-  const adjacency = new Map(atlas.metrics.sourceIds.map((id) => [id, new Set()]));
+  const universeIds = [...new Set(bridges.flatMap((edge) => [edge.a.rootId, edge.b.rootId]))];
+  const adjacency = new Map(universeIds.map((id) => [id, new Set()]));
   for (const edge of bridges) {
     adjacency.get(edge.a.rootId).add(edge.b.rootId);
     adjacency.get(edge.b.rootId).add(edge.a.rootId);
   }
   const visited = new Set();
-  const queue = [atlas.metrics.sourceIds[0]];
+  const queue = [universeIds[0]];
   while (queue.length) {
     const id = queue.shift();
     if (visited.has(id)) continue;
