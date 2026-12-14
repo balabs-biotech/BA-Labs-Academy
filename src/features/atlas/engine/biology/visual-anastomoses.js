@@ -10,17 +10,47 @@ function cellKey(x, y) {
   return Math.floor(x) + ":" + Math.floor(y);
 }
 
-function makeCurve(a, b, id) {
+function endpointTangents(branches) {
+  const tangents = new Map();
+  for (const branch of branches) {
+    const curve = branch.curve;
+    if (!curve) continue;
+    for (const [id, vector] of [
+      [branch.target?.id, { x: curve.b.x - curve.c2.x, y: curve.b.y - curve.c2.y }],
+      [branch.source?.id, { x: curve.c1.x - curve.a.x, y: curve.c1.y - curve.a.y }]
+    ]) {
+      if (!id) continue;
+      const length = Math.hypot(vector.x, vector.y);
+      if (!length) continue;
+      const current = tangents.get(id);
+      if (!current || (branch.width || 0) > current.width) {
+        tangents.set(id, { x: vector.x / length, y: vector.y / length, width: branch.width || 0 });
+      }
+    }
+  }
+  return tangents;
+}
+
+function makeCurve(a, b, id, tangents) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const distance = Math.hypot(dx, dy) || 1;
   const normalX = -dy / distance;
   const normalY = dx / distance;
-  const bend = Math.min(36, distance * 0.12) * (id.length % 2 ? 1 : -1);
+  const bend = Math.min(28, distance * 0.08) * (id.length % 2 ? 1 : -1);
+  const handle = Math.min(distance * 0.32, Math.max(18, distance * 0.22));
+  const sourceTangent = tangents.get(a.id) || { x: dx / distance, y: dy / distance };
+  const targetTangent = tangents.get(b.id) || { x: dx / distance, y: dy / distance };
   return {
     a: { x: a.x, y: a.y },
-    c1: { x: a.x + dx / 3 + normalX * bend, y: a.y + dy / 3 + normalY * bend },
-    c2: { x: a.x + 2 * dx / 3 + normalX * bend, y: a.y + 2 * dy / 3 + normalY * bend },
+    c1: {
+      x: a.x + sourceTangent.x * handle + normalX * bend,
+      y: a.y + sourceTangent.y * handle + normalY * bend
+    },
+    c2: {
+      x: b.x - targetTangent.x * handle + normalX * bend,
+      y: b.y - targetTangent.y * handle + normalY * bend
+    },
     b: { x: b.x, y: b.y }
   };
 }
@@ -101,6 +131,7 @@ export function createVisualAnastomoses(morphology, {
     while (parent.get(id) !== id) id = parent.get(id);
     return id;
   };
+  const tangents = endpointTangents(morphology.branches);
   const degree = new Map();
   const selected = new Set();
   const links = [];
@@ -117,7 +148,7 @@ export function createVisualAnastomoses(morphology, {
       distance: pair.distance,
       visualOnly: true,
       relationshipType: "anastomosis",
-      curve: makeCurve(pair.source, pair.target, pair.id)
+      curve: makeCurve(pair.source, pair.target, pair.id, tangents)
     });
   };
 
