@@ -107,7 +107,7 @@ export async function mountAcademyAtlasV2View(container, graph) {
     });
     if (destroyed) { mounted.destroy(); return () => {}; }
     loading.hidden = true;
-    state.textContent = "Moteur biologique partagé actif · " + mounted.composition.metrics.renderedNodeCount + " nœuds · " + mounted.composition.metrics.localAnastomoses + " anastomoses locales";
+    state.textContent = "Moteur biologique partagé actif · " + mounted.composition.metrics.renderedNodeCount + " nœuds · " + mounted.composition.metrics.localAnastomoses + " anastomoses locales · " + mounted.composition.metrics.interterritoryAnastomoses + " ponts entre univers";
     status.textContent = "BA Labs Academy · Vue générale";
     const onControls = (event) => {
       const action = event.target.closest("[data-v2-action]")?.dataset.v2Action;
