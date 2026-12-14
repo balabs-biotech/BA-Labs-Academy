@@ -4,6 +4,7 @@ on:
   push:
     branches: [rebuild/academy-shared-organic-engine]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
       - "src/features/atlas/engine/**"
