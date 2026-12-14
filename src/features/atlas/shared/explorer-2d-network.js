@@ -109,6 +109,13 @@ function addInterterritoryAnastomoses(nodes, edges, rootIds) {
   if(groups.has(node.rootId)&&node.level>0&&!branchParents.has(node.id))groups.get(node.rootId).push(node);
  }
  if(ids.some(id=>groups.get(id).length===0))return {count:0,connected:false};
+ const parentEdgeByChild=new Map(edges.filter(edge=>!edge.cross).map(edge=>[edge.b.id,edge]));
+ const outwardTangent=node=>{
+  const parentEdge=parentEdgeByChild.get(node.id);
+  if(!parentEdge)return {x:1,y:0};
+  const dx=node.x-parentEdge.a.x,dy=node.y-parentEdge.a.y,length=Math.hypot(dx,dy)||1;
+  return {x:dx/length,y:dy/length};
+ };
  const candidates=[];
  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
   let best=null;
@@ -129,6 +136,7 @@ function addInterterritoryAnastomoses(nodes, edges, rootIds) {
   const key=[pair.a.id,pair.b.id].sort().join("|");
   edges.push({
    a:pair.a,b:pair.b,depth:Math.max(pair.a.level,pair.b.level),
+   tangentA:outwardTangent(pair.a),tangentB:outwardTangent(pair.b),
    cross:true,visualOnly:true,anastomosis:true,interterritory:true,
    seed:hash("interterritory|"+key)
   });
