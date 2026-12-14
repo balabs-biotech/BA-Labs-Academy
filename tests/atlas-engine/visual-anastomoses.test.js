@@ -116,3 +116,40 @@ test("anastomoses connect every peripheral territory into one mycelial network",
   assert.equal(result.links.length, 7, "eight zones need at least seven bridges");
   assert.equal(visited.size, 8, "all peripheral zones must belong to one connected network");
 });
+
+
+test("anastomosis curves leave and enter nodes along existing hyphal tangents", () => {
+  const source = { id: "source", x: 0, y: 0, territoryId: "A", generation: 2 };
+  const target = { id: "target", x: 120, y: 40, territoryId: "B", generation: 2 };
+  const branches = [
+    {
+      source: { id: "source-parent", x: -40, y: -10 },
+      target: source,
+      width: 3,
+      curve: {
+        a: { x: -40, y: -10 }, c1: { x: -25, y: -5 },
+        c2: { x: -10, y: -2 }, b: { x: 0, y: 0 }
+      }
+    },
+    {
+      source: target,
+      target: { id: "target-child", x: 155, y: 48 },
+      width: 3,
+      curve: {
+        a: { x: 120, y: 40 }, c1: { x: 132, y: 44 },
+        c2: { x: 145, y: 47 }, b: { x: 155, y: 48 }
+      }
+    }
+  ];
+  const result = createVisualAnastomoses({
+    nodes: [source, target],
+    branches,
+    territories: new Map([["A", { id: "A" }], ["B", { id: "B" }]])
+  }, { maxDistance: 200, maxLinks: 1, maxDegree: 1, cellSize: 200 });
+  const curve = result.links[0].curve;
+  const start = { x: curve.c1.x - curve.a.x, y: curve.c1.y - curve.a.y };
+  const end = { x: curve.b.x - curve.c2.x, y: curve.b.y - curve.c2.y };
+  const dot = (a, b) => (a.x * b.x + a.y * b.y) / (Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y));
+  assert.ok(dot(start, { x: 10, y: 2 }) > 0.98, "bridge must follow the source hypha tangent");
+  assert.ok(dot(end, { x: 12, y: 4 }) > 0.98, "bridge must meet the target hypha against its outward tangent");
+});
