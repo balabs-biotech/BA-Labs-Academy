@@ -24,8 +24,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Use the Academy-validated shared engine snapshot
-        run: node --input-type=module -e "import('./src/features/atlas/shared/explorer-2d-network.js'); import('./src/features/atlas/shared/explorer-2d-pixi.js'); console.log('Academy-validated engine snapshot loaded')"
+      - name: Install dependencies
+        run: npm ci
       - name: Run tests
         run: npm test
       - name: Measure Atlas 2D model baseline
