@@ -91,8 +91,6 @@ test("confirmed signup redirects restore the session and route the learner to ac
       email_confirmed_at: "2026-12-15T00:00:00.000Z"
     }), { status: 200, headers: { "content-type": "application/json" } });
   };
-    }), { status: 200, headers: { "content-type": "application/json" } });
-  };
   try {
     const session = await auth.getSession();
     assert.equal(session.access_token, "confirmed-access");
