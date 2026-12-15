@@ -19,7 +19,7 @@ test("content and asset delivery are explicitly gated by active entitlements", (
   assert.match(protection, /entitlement `ACTIVE`/);
   assert.ok(protection.includes("academy_content_assets"));
   assert.ok(protection.includes("bucket Supabase Storage privé"));
-  assert.ok(protection.includes("URL signée de courte durée"));
+  assert.ok(protection.includes("URL signée de 60 secondes"));
   assert.match(protection, /PostgreSQL combine les policies permissives avec OR/);
 });
 
