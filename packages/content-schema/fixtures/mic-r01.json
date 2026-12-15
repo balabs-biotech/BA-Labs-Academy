@@ -1,6 +1,5 @@
 {
   "schema_version": "1.2.0",
-  "business_id": "MIC-R01",
   "content_version": "0.1",
   "resource_type": "learning_module",
   "learning_level": "introductory",
@@ -188,5 +187,6 @@
       "url": "https://openstax.org/books/microbiology/pages/9-summary",
       "attribution": "OpenStax, Microbiology."
     }
-  ]
+  ],
+  "editorial_ref": "MIC-R01"
 }
