@@ -39,6 +39,38 @@ try {
       { timeout: 30000 }
     );
 
+    if (viewport.name === "mobile") {
+      const nav = page.locator(".main-nav");
+      const navMetrics = await nav.evaluate((element) => ({
+        overflowX: getComputedStyle(element).overflowX,
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+        links: element.querySelectorAll("a").length
+      }));
+      assert.ok(["auto", "scroll"].includes(navMetrics.overflowX), "Mobile primary navigation must be horizontally scrollable");
+      assert.ok(navMetrics.scrollWidth > navMetrics.clientWidth, "All primary navigation links must remain reachable on narrow screens");
+      assert.ok(navMetrics.links >= 6, "Mobile navigation must retain all primary destinations");
+      await nav.evaluate((element) => { element.scrollLeft = element.scrollWidth; });
+      const lastLink = await nav.locator("a").last().evaluate((element) => {
+        const link = element.getBoundingClientRect();
+        const viewport = element.parentElement.getBoundingClientRect();
+        return { linkRight: link.right, viewportRight: viewport.right, linkLeft: link.left, viewportLeft: viewport.left };
+      });
+      assert.ok(lastLink.linkRight <= lastLink.viewportRight + 1 && lastLink.linkLeft >= lastLink.viewportLeft - 1,
+        "The last primary navigation destination must be reachable by scrolling");
+      await nav.evaluate((element) => { element.scrollLeft = 0; });
+
+      const toplineMetrics = await page.locator(".atlas-topline").evaluate((element) => {
+        const state = element.querySelector(".atlas-engine-state").getBoundingClientRect();
+        const bounds = element.getBoundingClientRect();
+        return { stateWidth: state.width, containerWidth: bounds.width };
+      });
+      assert.ok(toplineMetrics.stateWidth >= toplineMetrics.containerWidth * 0.7,
+        "Mobile Atlas engine status must use a readable full-width row instead of a narrow text column");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
+        "Mobile layout must not introduce page-level horizontal overflow");
+    }
+
     const canvas = page.locator("#academy-atlas-v2-canvas");
     const surface = await canvas.evaluate((element) => ({
       renderer: element.dataset.renderer,
