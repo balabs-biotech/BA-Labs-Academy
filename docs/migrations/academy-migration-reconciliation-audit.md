@@ -126,12 +126,19 @@ La recherche de l'historique Git sur les 15 chemins exacts des migrations DB-onl
 
 Ces migrations ne sont donc pas récupérables à partir des chemins et branches contrôlés jusqu'ici. Cela ne prouve pas qu'elles n'existent dans aucun clone, archive ou autre branche non examinée. Il faut rechercher dans les archives et les anciens exports du dépôt avant de décider de les reconstruire.
 
-## 3. Deux fichiers locaux sans entrée correspondante
+## 3. Deux fichiers locaux sans entrée correspondante — état du schéma contrôlé
 
 - `20261122019700_academy_programme_mapping_privileges_v1.sql`
 - `20261122019800_academy_programme_mapping_visibility_v1.sql`
 
-Ils ne doivent pas être poussés automatiquement. Il faut d'abord vérifier si leurs effets sont déjà présents dans le schéma et s'ils sont nécessaires, puis décider s'ils doivent devenir de nouvelles migrations avec des versions uniques.
+Ces deux sources sont conservées dans l'archive, pas dans le dossier actif. Le contrôle en lecture seule du schéma Academy a précisé leur statut :
+
+- Les quatre tables `academy_program_node_competencies`, `academy_program_node_resources`, `academy_program_node_assessments` et `academy_program_node_paths` accordent actuellement `SELECT` à `anon` et `authenticated`.
+- Les quatre tables ont des politiques RLS de lecture éditoriale; les trois tables de mapping compétences/ressources/évaluations ont aussi des politiques publiques limitées aux programmes publiés et aux objets liés publiés. La table des parcours a sa propre politique de lecture publique limitée aux programmes et parcours publiés.
+- Le journal DB contient la migration `20261121203742_academy_programme_curriculum_mapping_v1`, qui crée les tables, les politiques publiques de base et les grants de lecture. Il ne contient pas les deux fichiers locaux sous leurs propres versions.
+- Le SQL local `20261122019800` décrit des conditions de publication supplémentaires qui correspondent aux politiques actuellement observées dans le schéma. Le SQL `20261122019700` porte essentiellement sur les grants déjà présents dans la migration canonique et dans l'état courant.
+
+**Conclusion :** le fichier `19700` paraît redondant au regard des grants enregistrés et présents. Le fichier `19800` est une source locale non journalisée dont les effets sont visibles dans le schéma distant. C'est une dérive d'historique à documenter, pas une raison pour réappliquer ces politiques ni pour supprimer les sources archivées. Il faut retrouver l'origine de ces changements ou établir une réparation d'historique explicitement approuvée. Aucun changement n'a été effectué.
 
 ## 4. Quinze entrées Supabase sans fichier local correspondant
 
