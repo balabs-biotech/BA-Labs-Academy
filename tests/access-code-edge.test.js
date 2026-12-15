@@ -13,7 +13,7 @@ test("admin code issuance validates the caller with Supabase Auth before using s
   assert.ok(issue.includes("getAuthenticatedUser(authorization"));
   assert.ok(issue.includes("p_actor_user_id: String(user.id)"));
   assert.ok(issue.includes("academy_register_access_code"));
-  assert.ok(issue.includes("ACADEMY_ALLOWED_ORIGINS"));
+  assert.ok(shared.includes("ACADEMY_ALLOWED_ORIGINS"));
   assert.ok(issue.includes("ACCESS_CODE_TTL_HOURS"));
   assert.ok(issue.includes("corsResponse(202, { code, expiresAt }"));
   assert.doesNotMatch(issue, /console\.(log|info|warn|error)\(/);
