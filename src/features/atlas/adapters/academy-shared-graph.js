@@ -12,6 +12,18 @@ const hash = (value) => {
   return result >>> 0;
 };
 
+const ROOT_SHORT_LABELS = Object.freeze({
+  MYC: "MYCOLOGIE",
+  MIC: "MICROBIO",
+  BIO: "PLANTES",
+  AGR: "ÉCO",
+  BPR: "PROCÉDÉS",
+  BMT: "MATIÈRES",
+  GEN: "INGÉ",
+  INF: "NUMÉRIQUE",
+  PHY: "PHYSIQUE"
+});
+
 function boundsOf(nodes) {
   return nodes.reduce((bounds, node) => ({
     minX: Math.min(bounds.minX, node.x - node.r),
@@ -72,6 +84,7 @@ export function createAcademySharedAtlas({ graph, seed = "ba-labs-academy-shared
   const makeRoot = (node, layoutId) => {
     const treeNode = toTreeNode(node, node.id);
     treeNode.layoutId = layoutId;
+    treeNode.shortLabel = ROOT_SHORT_LABELS[node.entity_key] || node.title;
     return treeNode;
   };
   const coreTree = makeRoot(core, "myco");
