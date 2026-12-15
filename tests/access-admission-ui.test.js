@@ -39,5 +39,5 @@ test("browser client contains no privileged server secrets", () => {
 
 test("admission layouts collapse to one column on narrow screens", () => {
   assert.match(styles, /@media\(max-width:680px\)[\s\S]*\.admission-flow,[\s\S]*\.admission-account-grid\{grid-template-columns:1fr\}/);
-  assert.match(styles, /\.admission-review-form\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(styles, /\.admission-review-form\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
