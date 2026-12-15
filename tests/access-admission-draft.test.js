@@ -41,3 +41,13 @@ test("redemption is an authenticated atomic transaction with single-use code con
   assert.match(sql, /revoke all on function public\.academy_redeem_access_code\(text\) from public, anon/);
   assert.match(sql, /grant execute on function public\.academy_redeem_access_code\(text\) to authenticated/);
 });
+
+test("approved applications can be re-applied for after review while pending duplicates are blocked", () => {
+  assert.match(sql, /one_open_per_email[\\s\\S]*where status in \\('SUBMITTED','UNDER_REVIEW'\\)/);
+});
+
+test("replayed redemption preserves the actual entitlement state", () => {
+  assert.match(sql, /v_existing_entitlement_status text/);
+  assert.match(sql, /return jsonb_build_object\\('status', v_existing_entitlement_status\\)/);
+  assert.match(sql, /check \\(\\(status = 'REVOKED'\\) = \\(revoked_at is not null\\)\\)/);
+});
