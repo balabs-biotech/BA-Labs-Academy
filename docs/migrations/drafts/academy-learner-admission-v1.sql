@@ -203,6 +203,51 @@ revoke all on function public.academy_redeem_access_code(text) from public, anon
 grant execute on function public.academy_redeem_access_code(text) to authenticated;
 
 
+
+create or replace function public.academy_submit_access_application(
+  p_full_name text,
+  p_email_normalized text,
+  p_requested_scope text,
+  p_motivation text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_application_id uuid;
+begin
+  if p_full_name is null or char_length(btrim(p_full_name)) not between 2 and 160
+    or p_email_normalized is null
+    or p_email_normalized <> lower(btrim(p_email_normalized))
+    or char_length(p_email_normalized) > 254
+    or p_requested_scope is null or char_length(btrim(p_requested_scope)) not between 1 and 120
+    or (p_motivation is not null and char_length(p_motivation) > 2000) then
+    raise exception 'Invalid application details' using errcode = '22023';
+  end if;
+
+  insert into public.academy_access_applications(
+    full_name,email_normalized,requested_scope,motivation
+  ) values (
+    btrim(p_full_name),p_email_normalized,btrim(p_requested_scope),nullif(btrim(coalesce(p_motivation,'')),'')
+  )
+  returning id into v_application_id;
+
+  insert into public.academy_access_events(application_id,event_type)
+  values (v_application_id,'APPLICATION_SUBMITTED');
+
+  return jsonb_build_object('accepted',true);
+exception
+  when unique_violation then
+    -- Same public response for duplicate pending/approved addresses; do not reveal account/application existence.
+    return jsonb_build_object('accepted',true);
+end;
+$function$;
+
+revoke all on function public.academy_submit_access_application(text,text,text,text) from public, anon, authenticated;
+grant execute on function public.academy_submit_access_application(text,text,text,text) to service_role;
+
 create or replace function public.academy_review_access_application(
   p_application_id uuid,
   p_new_status text,
