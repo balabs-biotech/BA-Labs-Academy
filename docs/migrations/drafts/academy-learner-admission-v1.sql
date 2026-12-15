@@ -23,7 +23,7 @@ create table public.academy_access_applications (
 
 create unique index academy_access_applications_one_open_per_email
   on public.academy_access_applications(email_normalized)
-  where status in ('SUBMITTED','UNDER_REVIEW','APPROVED');
+  where status in ('SUBMITTED','UNDER_REVIEW');
 
 create table public.academy_access_codes (
   id uuid primary key default gen_random_uuid(),
@@ -39,7 +39,8 @@ create table public.academy_access_codes (
   revoked_at timestamptz,
   check (expires_at > issued_at),
   check ((status = 'REDEEMED') = (redeemed_at is not null)),
-  check ((status = 'REDEEMED') = (redeemed_by is not null))
+  check ((status = 'REDEEMED') = (redeemed_by is not null)),
+  check ((status = 'REVOKED') = (revoked_at is not null))
 );
 
 create unique index academy_access_codes_one_issued_per_application
@@ -121,6 +122,7 @@ declare
   v_application_email text;
   v_requested_scope text;
   v_existing_application_id uuid;
+  v_existing_entitlement_status text;
   v_code_id uuid;
 begin
   if v_user_id is null then
@@ -139,7 +141,8 @@ begin
     raise exception 'A confirmed email address is required' using errcode = '42501';
   end if;
 
-  select e.application_id into v_existing_application_id
+  select e.application_id, e.status
+    into v_existing_application_id, v_existing_entitlement_status
   from public.academy_learner_entitlements e
   where e.user_id = v_user_id;
 
@@ -151,7 +154,7 @@ begin
         and c.status = 'REDEEMED'
         and c.redeemed_by = v_user_id
     ) then
-      return jsonb_build_object('status', 'ACTIVE');
+      return jsonb_build_object('status', v_existing_entitlement_status);
     end if;
     raise exception 'An entitlement already exists for this account' using errcode = '23505';
   end if;
