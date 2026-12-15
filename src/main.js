@@ -1,9 +1,10 @@
-import { loadAcademyData, enrollInPath, saveResourceProgress, savePathItemProgress, saveLearningPath, publishLearningPath, saveProgramDraft, publishProgram, publishDepartment, publishDomain, saveCompetency, saveCompetencyDomains, saveCompetencyPrerequisites, publishCompetency, saveContentEditorial, saveContentAssets, submitContentForReview, reviewContent, publishContent, manageAcademyMembership, enrollInTrainingSession, saveTrainingOffering, saveTrainingSession, setTrainingStatus, recordTrainingAttendance, setTrainingEnrollmentStatus, issueTrainingDocument, revokeTrainingDocument, verifyTrainingDocument, saveTrainingPartner, saveTrainingAgreement, setTrainingReferenceStatus, saveTrainingBillingRecord, startAssessment, submitAssessment, issuePathCertificate, verifyCertificate, saveAssessment, saveAssessmentCompetencies, publishAssessment, savePathAssessments } from "./data.js";
+import { loadAcademyData, enrollInPath, saveResourceProgress, savePathItemProgress, saveLearningPath, publishLearningPath, saveProgramDraft, publishProgram, publishDepartment, publishDomain, saveCompetency, saveCompetencyDomains, saveCompetencyPrerequisites, publishCompetency, saveContentEditorial, saveContentAssets, submitContentForReview, reviewContent, publishContent, manageAcademyMembership, enrollInTrainingSession, saveTrainingOffering, saveTrainingSession, setTrainingStatus, recordTrainingAttendance, setTrainingEnrollmentStatus, issueTrainingDocument, revokeTrainingDocument, verifyTrainingDocument, saveTrainingPartner, saveTrainingAgreement, setTrainingReferenceStatus, saveTrainingBillingRecord, startAssessment, submitAssessment, issuePathCertificate, verifyCertificate, saveAssessment, saveAssessmentCompetencies, publishAssessment, savePathAssessments, submitAccessApplication, issueAccessCode, redeemAccessCode, reviewAccessApplication } from "./data.js";
 import { escapeHtml } from "./core/dom.js";
 import { renderAcademyAtlas, mountAcademyAtlasView } from "./features/atlas/atlas-view.js?v=20261215-shared-engine";
 import { buildAcademyCatalogueGraph } from "./features/atlas/adapters/academy-catalogue-graph.js";
 import { buildPathProgress, resolvePathItems } from "./features/learning/progress.js";
-import { getSession, signInWithPassword, signOut } from "./core/auth.js";
+import { getSession, signInWithPassword, signUpWithPassword, signOut } from "./core/auth.js";
+import { ACADEMY_TURNSTILE_SITE_KEY } from "./config.js";
 import { getRoleCapabilities, hasEditorialAccess } from "./core/permissions.js";
 import { searchAcademy, searchTypeLabel } from "./features/search/index.js";
 import { renderKnowledgeMap } from "./features/catalogue/render.js";
@@ -15,7 +16,7 @@ const connection = document.querySelector("#connection-state");
 let data = {
   departments: [], domains: [], content: [], departmentLinks: [], domainLinks: [],
   learningPaths: [], editorialPaths: [], editorialCompetencies: [], editorialContentCompetencies: [], editorialCompetencyDomains: [], editorialAssessmentCompetencies: [], editorialCompetencyPrerequisites: [], editorialContent: [], editorialDepartmentLinks: [], editorialDomainLinks: [], pathItems: [], pathPrerequisites: [], competencies: [], contentCompetencies: [],
-  enrollments: [], progress: [], pathItemProgress: [], nodes: [], edges: []
+  enrollments: [], progress: [], pathItemProgress: [], nodes: [], edges: [], accessApplications: []
 };
 let loadError = null;
 let unbindAtlas = () => {};
@@ -382,6 +383,81 @@ function loginView() {
       <p id="auth-feedback" class="auth-feedback" role="status" aria-live="polite"></p>
       <p class="auth-footnote">Les comptes apprenants sont gérés par l’administration de l’Academy. La création publique de comptes n’est pas activée dans cette interface.</p>
     </form></section>`;
+}
+
+
+function candidatureView() {
+  return `<section class="page-intro"><span class="eyebrow">ACCÈS APPRENANT</span><h1>Demander un accès</h1><p>Présente ton projet d’apprentissage. BA Labs examine chaque demande avant d’accorder un accès à l’Academy.</p></section>
+    <section class="admission-flow" aria-label="Étapes de l’admission">
+      <article><b>01</b><strong>Candidature</strong><span>Tu décris le domaine et ton objectif.</span></article>
+      <article><b>02</b><strong>Examen BA Labs</strong><span>L’équipe valide le périmètre d’accès.</span></article>
+      <article><b>03</b><strong>Activation</strong><span>Tu confirmes ton e-mail et utilises ton code personnel.</span></article>
+    </section>
+    ${!ACADEMY_TURNSTILE_SITE_KEY ? `<section class="auth-panel"><h2>Formulaire en préparation</h2><p class="auth-footnote">La protection anti-robot n’est pas encore configurée pour le domaine public. La candidature en ligne reste fermée jusqu’à l’ajout de la clé publique Turnstile et à la vérification de la configuration serveur.</p></section>` : `
+    <section class="auth-panel"><form id="access-application-form" class="auth-form">
+      <label for="access-full-name">Nom complet</label><input id="access-full-name" name="fullName" autocomplete="name" minlength="2" maxlength="160" required>
+      <label for="access-email">Adresse e-mail</label><input id="access-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      <label for="access-scope">Domaine ou univers demandé</label><input id="access-scope" name="requestedScope" maxlength="120" placeholder="Ex. : mycologie, microbiologie…" required>
+      <label for="access-motivation">Objectif d’apprentissage</label><textarea id="access-motivation" name="motivation" rows="4" maxlength="2000" placeholder="Présente brièvement ce que tu souhaites apprendre."></textarea>
+      <div id="turnstile-widget" aria-label="Vérification anti-robot"></div>
+      <input type="hidden" name="turnstile_token">
+      <button class="button button-primary" type="submit" disabled>Envoyer ma candidature ↗</button>
+      <p id="access-application-feedback" class="auth-feedback" role="status" aria-live="polite">Valide la vérification anti-robot pour activer l’envoi.</p>
+    </form></section>`}
+    <p class="progress-note">Une candidature ne crée pas automatiquement un compte et ne donne pas immédiatement accès aux contenus. La décision et le périmètre sont validés par BA Labs.</p>`;
+}
+
+function activationView() {
+  if (!currentSession?.user) {
+    return `<section class="page-intro"><span class="eyebrow">ACTIVATION DU COMPTE</span><h1>Créer un compte ou se connecter</h1><p>Après validation de ta candidature, crée ton compte avec l’adresse e-mail approuvée. Confirme cette adresse avant d’utiliser ton code.</p></section>
+      <div class="admission-account-grid">
+        <section class="auth-panel"><form id="activation-signup-form" class="auth-form">
+          <h2>Créer mon compte</h2>
+          <label for="activation-signup-email">Adresse e-mail approuvée</label><input id="activation-signup-email" name="email" type="email" autocomplete="email" required>
+          <label for="activation-signup-password">Mot de passe</label><input id="activation-signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+          <button class="button button-primary" type="submit">Créer mon compte ↗</button>
+          <p id="activation-signup-feedback" class="auth-feedback" role="status" aria-live="polite"></p>
+        </form></section>
+        <section class="auth-panel"><form id="activation-login-form" class="auth-form">
+          <h2>J’ai déjà un compte</h2>
+          <label for="activation-login-email">Adresse e-mail</label><input id="activation-login-email" name="email" type="email" autocomplete="username" required>
+          <label for="activation-login-password">Mot de passe</label><input id="activation-login-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="button button-outline" type="submit">Se connecter</button>
+          <p id="activation-login-feedback" class="auth-feedback" role="status" aria-live="polite"></p>
+        </form></section>
+      </div>`;
+  }
+  return `<section class="page-intro"><span class="eyebrow">ACTIVATION DU COMPTE</span><h1>Activer mon accès</h1><p>${escapeHtml(currentSession.user.email || "Compte connecté")} · saisis le code reçu après validation de ta candidature.</p></section>
+    <section class="auth-panel"><form id="redeem-access-code-form" class="auth-form">
+      <label for="learner-access-code">Code d’accès personnel</label><input id="learner-access-code" name="code" autocomplete="one-time-code" minlength="32" maxlength="32" pattern="[A-Za-z0-9_-]{32}" required>
+      <button class="button button-primary" type="submit">Activer mon accès ↗</button>
+      <p id="redeem-access-code-feedback" class="auth-feedback" role="status" aria-live="polite"></p>
+    </form></section>`;
+}
+
+function accessApplicationsSectionView() {
+  const applications = data.accessApplications || [];
+  return `<section class="section-block admission-review">
+    <div class="section-heading"><div><span class="eyebrow">ADMISSION DES APPRENANTS</span><h2>Candidatures d’accès</h2></div><span class="resource-level">${applications.length} demande(s)</span></div>
+    <p class="taxonomy-intro">Examine les demandes, définis le périmètre réellement accordé, puis émets un code personnel. Le code en clair n’est affiché qu’une seule fois.</p>
+    ${applications.length ? `<div class="admission-review-list">${applications.map((application) => {
+      const canReview = ["SUBMITTED","UNDER_REVIEW"].includes(application.status);
+      const created = application.created_at ? new Date(application.created_at).toLocaleString("fr-FR") : "Date indisponible";
+      return `<article class="admission-review-card" data-access-application="${escapeHtml(application.id)}">
+        <div class="admission-review-head"><div><span class="eyebrow">${escapeHtml(application.status)} · ${escapeHtml(created)}</span><h3>${escapeHtml(application.full_name)}</h3><p>${escapeHtml(application.email_normalized)}</p></div><span class="admission-status">${escapeHtml(application.status)}</span></div>
+        <p><b>Demande :</b> ${escapeHtml(application.requested_scope)}</p>
+        ${application.motivation ? `<p><b>Objectif :</b> ${escapeHtml(application.motivation)}</p>` : ""}
+        ${application.approved_scope ? `<p class="admission-scope-summary"><b>Périmètre accordé :</b> <code>${escapeHtml(JSON.stringify(application.approved_scope))}</code></p>` : ""}
+        ${canReview ? `<form class="admission-review-form" data-access-review data-application-id="${escapeHtml(application.id)}">
+          <label>Décision<select name="status"><option value="UNDER_REVIEW" ${application.status==="UNDER_REVIEW"?"selected":""}>En examen</option><option value="APPROVED">Approuver</option><option value="REJECTED">Refuser</option><option value="WITHDRAWN">Clôturer</option></select></label>
+          <label class="wide">Périmètre accordé (JSON) <textarea name="approved_scope" rows="3" placeholder='Exemple : {"departments":["MYC"]}'></textarea><small>Obligatoire uniquement pour une approbation. L’exemple doit être adapté à la décision.</small></label>
+          <label class="wide">Note interne<textarea name="decision_note" rows="2" maxlength="1000"></textarea></label>
+          <button class="button button-primary" type="submit">Enregistrer la décision</button>
+          <p class="auth-feedback" data-access-review-feedback role="status" aria-live="polite"></p>
+        </form>` : application.status==="APPROVED" ? `<div class="admission-issue-panel"><button class="button button-outline" type="button" data-access-issue-code="${escapeHtml(application.id)}">Émettre ou renouveler le code</button><p class="auth-feedback" data-access-code-feedback role="status" aria-live="polite"></p></div>` : ""}
+      </article>`;
+    }).join("")}</div>` : emptyState("Aucune candidature à examiner","Les demandes reçues apparaîtront ici après activation du formulaire public.")}
+  </section>`;
 }
 
 function learnerPathCard(path) {
