@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const sql = await readFile(new URL("../docs/migrations/drafts/academy-entitlement-content-protection-v1.sql", import.meta.url), "utf8");
+const spec = await readFile(new URL("../docs/access/entitlement-content-protection-v1.md", import.meta.url), "utf8");
+
+test("entitlement RLS SQL remains an inactive draft", () => {
+  assert.match(sql, /DRAFT ONLY — NOT AN ACTIVE SUPABASE MIGRATION/);
+  assert.match(sql, /docs\/migrations\/drafts/);
+  assert.doesNotMatch(sql, /supabase db push|apply_migration/i);
+});
+
+test("access scope validation is closed, versioned, and fails closed", () => {
+  assert.match(sql, /academy_access_scope_is_valid/);
+  assert.match(sql, /p_scope->>'version' <> '1'/);
+  assert.match(sql, /p_scope - v_allowed/);
+  assert.match(sql, /'department_codes'.*'learning_path_codes'/s);
+  assert.match(sql, /upper\(v_value\) = 'ALL'/);
+  assert.match(sql, /when others then\s+return false/s);
+});
+
+test("entitlement resolvers bind access to the authenticated user and active grants", () => {
+  for (const fn of [
+    "academy_user_has_content_access",
+    "academy_user_has_path_access",
+    "academy_user_has_program_access",
+    "academy_user_has_assessment_access"
+  ]) {
+    assert.ok(sql.includes(fn), `missing resolver: ${fn}`);
+  }
+  assert.match(sql, /auth\.uid\(\)/);
+  assert.match(sql, /e\.status = 'ACTIVE'/);
+  assert.match(sql, /set search_path = ''/);
+  assert.match(sql, /security definer/i);
+});
+
+test("old permissive SELECT policies are removed before replacement", () => {
+  assert.match(sql, /drop policy %I on %I\.%I/i);
+  assert.match(sql, /cmd = 'SELECT'/);
+  assert.match(sql, /cmd = 'ALL'/);
+  assert.match(sql, /raise exception 'ALL policy found/);
+});
+
+test("public, editorial, and entitlement access paths remain separate", () => {
+  assert.match(sql, /Academy content public read/);
+  assert.match(sql, /Academy content editorial read/);
+  assert.match(sql, /Academy content entitlement read/);
+  assert.match(sql, /visibility in \('DISCOVERABLE','RESTRICTED'\)/);
+});
+
+test("assessment answer keys are not selectable by browser roles", () => {
+  assert.match(sql, /revoke select on public\.academy_assessment_answer_keys from anon, authenticated/i);
+  assert.match(sql, /grant select on public\.academy_assessment_answer_keys to service_role/i);
+  assert.match(spec, /academy_assessment_answer_keys/);
+});
+
+test("unresolved catalogue and asset surfaces remain explicitly excluded", () => {
+  assert.match(sql, /safe catalogue projection/i);
+  assert.match(sql, /academy_content_assets/i);
+  assert.match(spec, /vue catalogue dédiée/);
+  assert.match(spec, /ne traite pas encore.*academy_content_assets/s);
+});
