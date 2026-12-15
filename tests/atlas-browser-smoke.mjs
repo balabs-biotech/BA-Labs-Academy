@@ -32,14 +32,14 @@ try {
     }));
 
     await page.goto(siteBase + "#/atlas", { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("#academy-atlas-v2-canvas", { state: "visible", timeout: 30000 });
+    await page.waitForSelector("#academy-atlas-canvas", { state: "visible", timeout: 30000 });
     await page.waitForFunction(
-      () => document.querySelector("#atlas-v2-state")?.textContent.includes("Moteur biologique partagé actif"),
+      () => document.querySelector("#atlas-engine-state")?.textContent.includes("Moteur biologique partagé actif"),
       undefined,
       { timeout: 30000 }
     );
 
-    const canvas = page.locator("#academy-atlas-v2-canvas");
+    const canvas = page.locator("#academy-atlas-canvas");
     const surface = await canvas.evaluate((element) => ({
       renderer: element.dataset.renderer,
       width: element.width,
@@ -53,7 +53,7 @@ try {
       labelBoxes: JSON.parse(element.dataset.visibleNodeHitBoxes || "{}")
     }));
     assert.equal(surface.renderer, "pixijs-webgl");
-    assert.ok(surface.width > 0 && surface.height > 0, "V2 must create a real WebGL drawing surface");
+    assert.ok(surface.width > 0 && surface.height > 0, "The shared engine must create a real WebGL drawing surface");
     assert.ok(surface.rect.width >= surface.stage.width * 0.98, "Canvas must fill the stage width");
     assert.ok(surface.rect.height >= surface.stage.height * 0.98, "Canvas must fill the stage height");
     assert.equal(surface.sceneNodes, 330, "All canonical Academy nodes must be represented");
@@ -64,18 +64,18 @@ try {
       assert.ok(box.top >= 0 && box.bottom <= surface.rect.height, `Label ${id} must remain inside the vertical viewport`);
     }
     assert.equal(await page.locator(".atlas-root-chip").count(), 19, "All nine departments and ten pathways remain navigable");
-    assert.match(await page.locator(".atlas-topline-copy strong").innerText(), /9 univers/);
+    assert.match(await page.locator(".atlas-topline-copy strong").innerText(), /9 racines scientifiques/);
     assert.match(await page.locator(".atlas-topline-copy strong").innerText(), /noyau MYC central/);
     assert.match(await page.locator(".atlas-topline-copy strong").innerText(), /10 parcours/);
     await page.screenshot({ path: `artifacts/atlas-${viewport.name}.png`, fullPage: false });
 
-    await page.locator('[data-v2-focus="department:MYC"]').click();
-    await page.waitForFunction(() => document.querySelector("#atlas-v2-status")?.textContent.includes("MYCOLOGIE"));
-    assert.equal(await page.locator("#atlas-v2-selection").isVisible(), true);
+    await page.locator('[data-atlas-focus="department:MYC"]').click();
+    await page.waitForFunction(() => document.querySelector("#atlas-status")?.textContent.includes("MYCOLOGIE"));
+    assert.equal(await page.locator("#atlas-selection").isVisible(), true);
 
-    await page.locator('[data-v2-action="in"]').click();
-    await page.locator('[data-v2-action="out"]').click();
-    await page.locator('[data-v2-action="fit"]').click();
+    await page.locator('[data-atlas-action="in"]').click();
+    await page.locator('[data-atlas-action="out"]').click();
+    await page.locator('[data-atlas-action="fit"]').click();
     assert.equal(await canvas.getAttribute("data-renderer"), "pixijs-webgl");
 
     assert.deepEqual(errors, [], "No uncaught browser errors");
