@@ -151,7 +151,9 @@ Fichiers restaurés :
 - `20261121201431_academy_training_billing_controls_hardening_v1.sql`
 - `20261214211951_academy_rebootstrap_disciplinary_registry_v1.sql`
 
-**Effet :** les 15 sources qui n'étaient pas présentes localement sont désormais récupérées dans la branche de travail. Cette restauration ne résout pas les 18 différences d'empreinte, les deux fichiers locaux non enregistrés, les collisions de préfixes ni les deux noms dupliqués dans le journal. Ne pas lancer `supabase db push` à ce stade.
+**Effet :** les 15 sources qui n'étaient pas présentes localement sont désormais récupérées dans la branche de travail. Après restauration, l'arborescence contient 63 fichiers SQL pour 63 lignes dans le journal, mais seulement 61 préfixes de version locaux distincts. Le contrôle exact par version montre encore **39 versions du journal absentes comme préfixes locaux** et **39 préfixes locaux qui ne figurent pas dans le journal**. Cela recoupe les 37 fichiers dont le préfixe est décalé et les 2 fichiers locaux non enregistrés; les deux lignes DB dupliquées expliquent les deux versions DB supplémentaires non représentées individuellement.
+
+La restauration des 15 sources ne résout donc pas le problème de versionnement. Elle récupère les sources historiques manquantes, mais la migration directory n'est toujours pas sûre pour un `db push`. Ne pas lancer `supabase db push` ni fusionner cette branche avant d'avoir canonisé les 63 versions DB et archivé les fichiers locaux divergents.
 
 ## 5. Duplications et collisions
 
