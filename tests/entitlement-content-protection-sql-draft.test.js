@@ -102,10 +102,3 @@ test("premium assessments can start only after entitlement resolution", () => {
   assert.ok(sql.includes("Maximum number of attempts reached"));
   assert.ok(spec.includes("réponses ne sont lisibles qu'après soumission"));
 });
-
-test("premium assessments can start only after entitlement resolution", () => {
-  assert.match(sql, /create or replace function public\\.academy_start_assessment/i);
-  assert.match(sql, /a\\.visibility = 'PUBLIC'[\\s\\S]*private\\.academy_user_has_assessment_access\\(a\\.id\\)/);
-  assert.match(sql, /Maximum number of attempts reached/);
-  assert.match(spec, /réponses ne sont lisibles qu'après soumission/);
-});
