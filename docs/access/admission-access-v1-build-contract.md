@@ -30,6 +30,15 @@ Règles intégrées au brouillon :
 - Le code expiré, révoqué, déjà consommé, associé à une candidature non approuvée ou présenté par une autre adresse est refusé.
 - Le rejeu du même code par le même compte retourne un état idempotent uniquement si l'entitlement correspondant existe déjà.
 
+## RPC SQL préparées dans le brouillon
+
+- `academy_review_access_application(uuid,text,text,jsonb)` : Owner/Admin seulement; transitions depuis `SUBMITTED` ou `UNDER_REVIEW`; une approbation exige un périmètre `approved_scope` structuré.
+- `academy_register_access_code(uuid,uuid,text,timestamptz)` : service_role seulement; reçoit l'identifiant de l'administrateur vérifié, l'application, le HMAC et l'expiration; remplace proprement une émission active et journalise l'acteur.
+- `academy_redeem_access_code(text)` : compte authentifié; verrouille le code, vérifie l'e-mail confirmé, consomme une seule fois et crée l'entitlement avec le périmètre réellement approuvé.
+- `academy_manage_learner_entitlement(uuid,text,text)` : Owner/Admin seulement; suspension, réactivation après suspension ou révocation terminale, avec audit.
+
+L'état de candidature passe à `ENROLLED` après consommation du code. Une adresse ne peut donc pas ouvrir une deuxième candidature tant qu'une candidature est en cours ou approuvée avec un code non consommé.
+
 ## Interfaces serveur à construire
 
 | Interface | Appelant | Contrat |
