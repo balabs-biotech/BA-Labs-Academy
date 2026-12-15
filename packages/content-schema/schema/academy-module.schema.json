@@ -104,7 +104,8 @@
         "id",
         "verb",
         "description",
-        "competency_category"
+        "competency_category",
+        "evidence_criteria"
       ],
       "properties": {
         "id": {
@@ -131,7 +132,8 @@
           "items": {
             "type": "string",
             "minLength": 3
-          }
+          },
+          "minItems": 1
         }
       }
     },
