@@ -212,7 +212,7 @@ export function createVernpixiNetwork(tree,options={}){
   // Rebalance root territories, then relax local crowding. Leaf tips stay present
   // in the topology but receive a stronger minimum separation in visual space.
   packRootTerritories(nodes,tree,options);
-  relaxBiologicalMorphology(nodes,edges);
+  if(options.radialGrowth!==true)relaxBiologicalMorphology(nodes,edges);
   // Cross-universe connections come only from the Notion relation manifest.
   // page-content links are explicitly distinguished from direct Notion hyperlinks.
   relationIndex=new Map();const relationPairs=new Set();
