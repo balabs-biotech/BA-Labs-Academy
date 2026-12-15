@@ -64,9 +64,17 @@ test("asset metadata policies distinguish public external links from entitled st
   assert.match(spec, /les URLs externes ne doivent pas servir à livrer du premium/i);
 });
 
-test("catalogue projection and private Storage delivery remain explicit follow-ups", () => {
-  assert.match(sql, /safe catalogue projection/i);
+test("catalogue view exposes only metadata, not destinations or storage paths", () => {
+  assert.match(sql, /create or replace view public\.academy_content_catalog/i);
+  assert.match(sql, /security_invoker = false/i);
+  assert.match(sql, /security_barrier = true/i);
+  const view = sql.split("create or replace view public.academy_content_catalog")[1].split("-- FOLLOW-UP REQUIRED")[0];
+  assert.match(view, /visibility in \('PUBLIC','DISCOVERABLE'\)/);
+  assert.doesNotMatch(view, /destination_url|storage_bucket|storage_path|external_url/i);
+  assert.match(spec, /academy_content_catalog/);
+});
+
+test("private Storage delivery remains an explicit follow-up", () => {
   assert.match(sql, /Edge Function only signs SUPABASE_STORAGE objects/i);
-  assert.match(spec, /vue catalogue dédiée/);
   assert.match(spec, /bucket privé/);
 });
