@@ -34,3 +34,14 @@ test("duplicate public applications return the same neutral acceptance response"
   assert.ok(sql.includes("return jsonb_build_object('accepted',true)"));
   assert.ok(edge.includes("return response(202, { accepted: true }, origin)"));
 });
+
+test("public admission applies a persistent keyed-IP rate limit before Turnstile", () => {
+  assert.ok(edge.includes("RATE_LIMIT_HMAC_SECRET"));
+  assert.ok(edge.includes("academy_consume_access_submission_rate_limit"));
+  assert.ok(edge.includes("cf-connecting-ip"));
+  assert.ok(edge.includes("crypto.subtle.importKey"));
+  assert.ok(edge.includes("rateLimited"));
+  assert.ok(sql.includes("create table public.academy_access_submission_rate_limits"));
+  assert.ok(sql.includes("create or replace function public.academy_consume_access_submission_rate_limit"));
+  assert.ok(sql.includes("grant execute on function public.academy_consume_access_submission_rate_limit(text,integer,integer) to service_role"));
+});
