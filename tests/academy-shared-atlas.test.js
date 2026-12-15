@@ -108,3 +108,51 @@ test("committed Academy engine contains the pinned Petri-sphere implementation",
   assert.ok(network.includes("function createPetriSphereLayout"),
     "the committed shared engine must contain the nested Petri-sphere layout");
 });
+
+
+test("Petri-sphere roots and every biological generation lie on exact concentric rings", () => {
+  const graph = buildAcademyCatalogueGraph(catalogueMap, [], cataloguePathways);
+  const atlas = createAcademySharedAtlas({ graph, seed: "concentric-rings-regression" });
+  const center = atlas.byId.get("department:MYC");
+  assert.ok(center, "MYCOLOGIE must be the geometric center");
+  assert.ok(Math.hypot(center.x, center.y) < 1e-9);
+
+  const universes = atlas.nodes.filter((node) => node.level === 0 && node.id !== center.id);
+  const radii = universes.map((node) => Math.hypot(node.x - center.x, node.y - center.y));
+  assert.equal(universes.length, 8);
+  assert.ok(radii.every((radius) => Math.abs(radius - radii[0]) < 1e-8),
+    "all eight universes must have exactly the same center distance");
+
+  const rootAngles = universes.map((node) => Math.atan2(node.y - center.y, node.x - center.x))
+    .map((angle) => (angle + Math.PI * 2) % (Math.PI * 2)).sort((a, b) => a - b);
+  const gaps = rootAngles.map((angle, index) => {
+    const next = rootAngles[(index + 1) % rootAngles.length] + (index === rootAngles.length - 1 ? Math.PI * 2 : 0);
+    return next - angle;
+  });
+  assert.ok(gaps.every((gap) => Math.abs(gap - Math.PI / 4) < 1e-8),
+    "the eight universes must be separated by exact 45-degree intervals");
+
+  const generations = new Map();
+  for (const node of atlas.nodes) {
+    if (node.level === 0) continue;
+    const key = node.rootId + ":" + node.level;
+    const radius = Math.hypot(node.x - center.x, node.y - center.y);
+    if (!generations.has(key)) generations.set(key, []);
+    generations.get(key).push(radius);
+  }
+  for (const [generation, values] of generations) {
+    assert.ok(values.every((radius) => Math.abs(radius - values[0]) < 1e-8),
+      "generation " + generation + " must lie on one exact concentric ring");
+  }
+});
+
+test("Petri-sphere layout is deterministic and visual anastomoses do not alter Notion relations", () => {
+  const graph = buildAcademyCatalogueGraph(catalogueMap, [], cataloguePathways);
+  const before = graph.edges.map((edge) => edge.id);
+  const first = createAcademySharedAtlas({ graph, seed: "petri-determinism" });
+  const second = createAcademySharedAtlas({ graph, seed: "petri-determinism" });
+  assert.deepEqual(first.nodes.map(({ id, x, y, shell }) => [id, x, y, shell]),
+    second.nodes.map(({ id, x, y, shell }) => [id, x, y, shell]));
+  assert.deepEqual(graph.edges.map((edge) => edge.id), before);
+  assert.ok(first.edges.filter((edge) => edge.interterritory).every((edge) => edge.visualOnly && edge.anastomosis));
+});
