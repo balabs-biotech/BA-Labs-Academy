@@ -42,7 +42,7 @@ test("redemption is an authenticated atomic transaction with single-use code con
   assert.match(sql, /grant execute on function public\.academy_redeem_access_code\(text\) to authenticated/);
 });
 
-test("approved applications can be re-applied for after review while pending duplicates are blocked", () => {
+test("an approved application remains unique until its code is redeemed", () => {
   assert.match(sql, /one_open_per_email[\\s\\S]*where status in \\('SUBMITTED','UNDER_REVIEW','APPROVED'\\)/);
 });
 
