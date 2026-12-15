@@ -269,3 +269,17 @@ Chaque fichier actif a désormais le préfixe de version du journal. Les deux ve
 **Interprétation :** le dossier actif est maintenant une photographie canonique des 63 sources enregistrées dans le journal, pas une validation de leur qualité fonctionnelle ni du schéma distant actuel. Les variantes locales archivées ne doivent pas être réintroduites telles quelles. Toute amélioration de sécurité ou de logique doit être portée par une nouvelle migration corrective avec une version unique, après revue.
 
 **Limite de validation :** la correspondance structurelle versions/fichiers a été vérifiée dans Git et comparée au journal distant. Aucun `supabase migration list` local, `db diff`, `db push`, test PostgreSQL des migrations ou contrôle d'advisors n'a été exécuté. La branche ne doit donc pas être fusionnée ni déployée sur la seule base de cette canonisation.
+
+
+## 10. Contrôle structurel automatisé
+
+Un manifeste `supabase/migration-journal-manifest.json` a été ajouté à partir des 63 lignes du journal. Le script `scripts/validate-supabase-migrations.mjs` vérifie :
+
+- exactement 63 fichiers SQL actifs et une correspondance exacte avec les noms du manifeste;
+- 63 versions uniques au format numérique de 14 chiffres;
+- absence de fichier vide et de collision de nom/version;
+- conservation des 63 fichiers pré-canonisation dans l'archive.
+
+La commande `npm run validate:migrations` est ajoutée à `package.json` et au workflow Academy existant. Le workflow a aussi été élargi pour se déclencher lorsque les migrations, le manifeste ou le script changent.
+
+**État CI au dernier contrôle :** aucun run n'est encore remonté pour la tête actuelle de la PR #71. Le script et le câblage du workflow sont présents dans la branche, mais leur exécution n'est donc pas encore attestée. La validation automatisée reste en attente d'un run GitHub Actions.
