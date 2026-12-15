@@ -56,3 +56,22 @@ test("successful redemption closes the approved application to prevent duplicate
   assert.match(sql, /set status = 'ENROLLED', updated_at = now\(\)/);
   assert.match(sql, /'WITHDRAWN','ENROLLED'/);
 });
+
+test("application decisions are restricted to active Owner/Admin and valid transitions", () => {
+  assert.match(sql, /academy_review_access_application[\\s\\S]*academy_is_owner_or_admin\(\)/);
+  assert.match(sql, /v_old_status not in \\('SUBMITTED','UNDER_REVIEW'\\)/);
+  assert.match(sql, /decision_note = case when p_new_status in \\('APPROVED','REJECTED'\\)/);
+});
+
+test("code registration is service-role-only and requires an approved application", () => {
+  assert.match(sql, /academy_register_access_code[\\s\\S]*a\.status = 'APPROVED'/);
+  assert.match(sql, /revoke all on function public\.academy_register_access_code\\(uuid,text,timestamptz\\) from public, anon, authenticated/);
+  assert.match(sql, /grant execute on function public\.academy_register_access_code\\(uuid,text,timestamptz\\) to service_role/);
+});
+
+test("entitlement suspension and revocation are Owner/Admin-only and audited", () => {
+  assert.match(sql, /academy_manage_learner_entitlement[\\s\\S]*academy_is_owner_or_admin\(\)/);
+  assert.match(sql, /Revoked entitlements cannot be reactivated/);
+  assert.match(sql, /ENTITLEMENT_REACTIVATED/);
+  assert.match(sql, /ENTITLEMENT_REVOKED/);
+});
