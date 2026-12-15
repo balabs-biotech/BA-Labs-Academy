@@ -94,7 +94,31 @@ Un diff caractère par caractère a été exécuté sur les trois premiers fichi
 - `academy_learning_path_editorial_workflow_v1` : le SQL n'est pas identique après normalisation; l'écart dépasse une simple fin de ligne. Il reste à examiner fonction par fonction.
 - `academy_learning_path_editorial_structure_fix_v1` : le SQL n'est pas identique après normalisation; le début de la fonction diffère. Il reste à examiner fonction par fonction.
 
-Ainsi, sur les 18 empreintes différentes, **1 cas est déjà identifié comme format-only**, **2 cas présentent une divergence SQL réelle après normalisation**, et **15 cas restent à classifier**. « Divergence SQL réelle » signifie que le texte SQL normalisé diffère; la revue fonctionnelle reste nécessaire pour qualifier l'impact.
+La même comparaison normalisée a ensuite été exécutée sur les 18 couples. Résultat : **8/18 deviennent identiques** après retrait des commentaires de ligne et des espaces; **10/18 restent différents même après cette normalisation**.
+
+Cas normalisés identiques (écart probablement cosmétique, à confirmer par revue) :
+- `academy_learning_paths_competencies_progress_v1`
+- `academy_taxonomy_editor_read_access_v1`
+- `academy_content_assets_public_select_rls_v1`
+- `academy_training_enrollment_status_v1`
+- `academy_training_partner_agreement_governance_v1`
+- `academy_training_partner_scope_integrity_v1`
+- `academy_public_training_catalog_read_v1`
+- `academy_programme_node_identity_preservation_v1`
+
+Cas dont le SQL diffère encore après normalisation et qui exigent une revue fonctionnelle :
+- `academy_learning_path_editorial_workflow_v1`
+- `academy_learning_path_editorial_structure_fix_v1`
+- `academy_learning_path_items_null_validation_v1`
+- `academy_learning_path_atlas_publication_sync_v1`
+- `academy_learning_path_atomic_editorial_save_v1`
+- `academy_content_asset_versioning_v1`
+- `academy_training_document_lifecycle_v1`
+- `academy_training_attendance_evidence_integrity_v1`
+- `academy_programme_hierarchy_v1`
+- `academy_training_billing_controls_v1`
+
+Cette normalisation est un filtre de tri, pas une preuve d'équivalence fonctionnelle : elle retire les commentaires de ligne et les espaces, puis compare le SQL restant. Les dix divergences doivent être lues et validées avant de décider quelle version conserver.
 
 ## 2 ter. Recherche des migrations DB-only dans l'historique Git
 
