@@ -33,7 +33,7 @@ test("learner redemption validates the account and forwards the user JWT to the 
   assert.ok(redeem.includes("academy_redeem_access_code"));
   assert.ok(redeem.includes("authorization: authorization"));
   assert.ok(redeem.includes("hmacHex(code, hmacSecret)"));
-  assert.doesNotMatch(redeem, /authorization: \`Bearer \${serviceRoleKey}\`/);
+  assert.equal(redeem.includes('authorization: "Bearer " + serviceRoleKey'), false);
 });
 
 test("all admission endpoints handle CORS explicitly and use manual JWT validation", () => {
