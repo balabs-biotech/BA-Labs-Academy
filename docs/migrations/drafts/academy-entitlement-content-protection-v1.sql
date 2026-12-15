@@ -286,9 +286,13 @@ begin
         or exists (
           select 1
           from public.academy_learning_path_items i
+          join public.academy_learning_paths lp on lp.id = i.path_id
           join public.academy_program_node_paths pn on pn.learning_path_id = i.path_id
           join public.academy_programs p on p.id = pn.program_id
           where i.content_id = p_content_id
+            and lp.status = 'PUBLISHED'
+            and lp.visibility in ('DISCOVERABLE','RESTRICTED')
+            and lp.published_at is not null
             and p.status = 'PUBLISHED'
             and p.visibility in ('DISCOVERABLE','RESTRICTED')
             and p.published_at is not null
