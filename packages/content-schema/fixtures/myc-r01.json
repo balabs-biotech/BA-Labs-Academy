@@ -1,6 +1,5 @@
 {
   "schema_version": "1.2.0",
-  "business_id": "MYC-R01",
   "content_version": "0.1",
   "resource_type": "learning_module",
   "learning_level": "introductory",
@@ -239,5 +238,6 @@
       "url": "https://doi.org/10.1016/j.fbr.2021.09.001",
       "attribution": "Money, N. P. (2022). Fungal Biology Reviews, 41, 24–30."
     }
-  ]
+  ],
+  "editorial_ref": "MYC-R01"
 }
