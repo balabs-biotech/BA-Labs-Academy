@@ -335,6 +335,49 @@ as $function$
   ) or private.academy_user_has_assessment_access(p_assessment_id);
 $function$;
 
+create or replace function private.academy_user_has_competency_access(p_competency_id uuid)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_status text;
+  v_visibility text;
+begin
+  if v_user_id is null then return false; end if;
+
+  select c.status, c.visibility into v_status, v_visibility
+  from public.academy_competencies c
+  where c.id = p_competency_id;
+
+  if v_status <> 'PUBLISHED'
+     or v_visibility not in ('DISCOVERABLE','RESTRICTED') then
+    return false;
+  end if;
+
+  return exists (
+    select 1
+    from public.academy_content_competencies cc
+    join public.content_items c on c.id = cc.content_id
+    where cc.competency_id = p_competency_id
+      and (
+        (c.status = 'PUBLISHED' and c.editorial_status = 'PUBLISHED'
+         and c.visibility = 'PUBLIC' and c.published_at is not null)
+        or private.academy_user_has_content_access(c.id)
+      )
+  ) or exists (
+    select 1
+    from public.academy_assessment_competencies ac
+    join public.academy_assessments a on a.id = ac.assessment_id
+    where ac.competency_id = p_competency_id
+      and private.academy_user_can_read_assessment(a.id)
+  );
+end;
+$function$;
+
 -- Fail closed if a covered table has an ALL policy: it must be reviewed
 -- separately rather than silently removed by this SELECT-only draft.
 do $block$
@@ -348,7 +391,8 @@ begin
     'academy_program_node_resources','academy_program_node_paths',
     'academy_program_node_assessments','academy_assessments',
     'academy_assessment_questions','academy_assessment_options',
-    'academy_path_assessments'
+    'academy_path_assessments','academy_competencies',
+    'academy_content_competencies','academy_assessment_competencies'
   ] loop
     if exists (
       select 1 from pg_policies
@@ -380,7 +424,8 @@ begin
         'academy_program_node_resources','academy_program_node_paths',
         'academy_program_node_assessments','academy_assessments',
         'academy_assessment_questions','academy_assessment_options',
-        'academy_path_assessments'
+        'academy_path_assessments','academy_competencies',
+        'academy_content_competencies','academy_assessment_competencies'
       ])
   loop
     execute format('drop policy %I on %I.%I',
@@ -648,6 +693,109 @@ using (
   and private.academy_user_can_read_assessment(assessment_id)
 );
 
+-- Competency maps inherit access from the public or entitled resources
+-- they describe; competency visibility alone must not leak restricted maps.
+create policy "Academy competencies public read"
+on public.academy_competencies for select to anon, authenticated
+using (status = 'PUBLISHED' and visibility = 'PUBLIC');
+
+create policy "Academy competencies editorial read"
+on public.academy_competencies for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy competencies entitlement read"
+on public.academy_competencies for select to authenticated
+using (
+  status = 'PUBLISHED'
+  and visibility in ('DISCOVERABLE','RESTRICTED')
+  and private.academy_user_has_competency_access(id)
+);
+
+create policy "Academy content competency editorial read"
+on public.academy_content_competencies for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy content competencies public read"
+on public.academy_content_competencies for select to anon, authenticated
+using (
+  exists (
+    select 1 from public.content_items c
+    where c.id = academy_content_competencies.content_id
+      and c.status = 'PUBLISHED'
+      and c.editorial_status = 'PUBLISHED'
+      and c.visibility = 'PUBLIC'
+      and c.published_at is not null
+  )
+  and exists (
+    select 1 from public.academy_competencies skill
+    where skill.id = academy_content_competencies.competency_id
+      and skill.status = 'PUBLISHED'
+      and skill.visibility = 'PUBLIC'
+  )
+);
+
+create policy "Academy content competencies entitlement read"
+on public.academy_content_competencies for select to authenticated
+using (
+  (
+    exists (
+      select 1 from public.content_items c
+      where c.id = academy_content_competencies.content_id
+        and c.status = 'PUBLISHED'
+        and c.editorial_status = 'PUBLISHED'
+        and c.visibility = 'PUBLIC'
+        and c.published_at is not null
+    )
+    or private.academy_user_has_content_access(content_id)
+  )
+  and (
+    exists (
+      select 1 from public.academy_competencies skill
+      where skill.id = academy_content_competencies.competency_id
+        and skill.status = 'PUBLISHED'
+        and skill.visibility = 'PUBLIC'
+    )
+    or private.academy_user_has_competency_access(competency_id)
+  )
+);
+
+create policy "Academy assessment competency editorial read"
+on public.academy_assessment_competencies for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy assessment competencies public read"
+on public.academy_assessment_competencies for select to anon, authenticated
+using (
+  exists (
+    select 1 from public.academy_assessments a
+    where a.id = academy_assessment_competencies.assessment_id
+      and a.status = 'PUBLISHED'
+      and a.visibility = 'PUBLIC'
+      and a.published_at is not null
+  )
+  and exists (
+    select 1 from public.academy_competencies skill
+    where skill.id = academy_assessment_competencies.competency_id
+      and skill.status = 'PUBLISHED'
+      and skill.visibility = 'PUBLIC'
+  )
+);
+
+create policy "Academy assessment competencies entitlement read"
+on public.academy_assessment_competencies for select to authenticated
+using (
+  private.academy_user_can_read_assessment(assessment_id)
+  and (
+    exists (
+      select 1 from public.academy_competencies skill
+      where skill.id = academy_assessment_competencies.competency_id
+        and skill.status = 'PUBLISHED'
+        and skill.visibility = 'PUBLIC'
+    )
+    or private.academy_user_has_competency_access(competency_id)
+  )
+);
+
 -- Answer keys must never be SELECT-readable by anon or authenticated users.
 -- A server-side grading function with tightly scoped privileges is required.
 drop policy if exists "Editorial members can read assessment answer keys"
@@ -666,6 +814,7 @@ revoke all on function private.academy_user_has_content_access(uuid) from public
 revoke all on function private.academy_user_can_read_path(uuid) from public, anon, authenticated;
 revoke all on function private.academy_user_can_read_program(uuid) from public, anon, authenticated;
 revoke all on function private.academy_user_can_read_assessment(uuid) from public, anon, authenticated;
+revoke all on function private.academy_user_has_competency_access(uuid) from public, anon, authenticated;
 
 grant execute on function private.academy_user_has_program_access(uuid) to anon, authenticated;
 grant execute on function private.academy_user_has_path_access(uuid) to anon, authenticated;
@@ -674,6 +823,7 @@ grant execute on function private.academy_user_has_content_access(uuid) to anon,
 grant execute on function private.academy_user_can_read_path(uuid) to anon, authenticated;
 grant execute on function private.academy_user_can_read_program(uuid) to anon, authenticated;
 grant execute on function private.academy_user_can_read_assessment(uuid) to anon, authenticated;
+grant execute on function private.academy_user_has_competency_access(uuid) to anon, authenticated;
 
 commit;
 
