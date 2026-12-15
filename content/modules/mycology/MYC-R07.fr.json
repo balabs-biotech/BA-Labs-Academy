@@ -98,7 +98,7 @@
   "activities": [
     {
       "id": "MYC-R07-ACT01",
-      "activity_type": "classification_exercise",
+      "activity_type": "exercise",
       "title": "Construire une matrice comparative des grands groupes",
       "instructions": "À partir d'un ensemble de fiches documentaires validées, comparer Ascomycota, Basidiomycota, Chytridiomycota, Mucoromycota et la lignée des champignons mycorhiziens arbusculaires. Pour chaque groupe, relever les structures reproductives typiques, les formes connues et les limites ou exceptions. Signaler les rangs taxonomiques susceptibles de varier selon les classifications.",
       "deliverable": "Matrice comparative annotée avec les sources utilisées.",
@@ -109,7 +109,7 @@
     },
     {
       "id": "MYC-R07-ACT02",
-      "activity_type": "image_analysis",
+      "activity_type": "data_analysis",
       "title": "Relier une structure observée à une hypothèse biologique",
       "instructions": "Examiner des microphotographies documentées d'asques, de basides, de sporanges, de zoospores et de formes levuriennes ou filamenteuses. Décrire d'abord les caractères visibles, puis proposer une interprétation prudente et indiquer quelles informations supplémentaires seraient nécessaires.",
       "deliverable": "Planche annotée séparant observation, interprétation et incertitude.",
