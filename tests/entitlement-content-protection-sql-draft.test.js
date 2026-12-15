@@ -102,3 +102,17 @@ test("premium assessments can start only after entitlement resolution", () => {
   assert.ok(sql.includes("Maximum number of attempts reached"));
   assert.ok(spec.includes("réponses ne sont lisibles qu'après soumission"));
 });
+
+test("programme classification links inherit the programme entitlement", () => {
+  assert.ok(sql.includes("academy_program_departments"));
+  assert.ok(sql.includes("academy_program_domains"));
+  assert.ok(sql.includes("academy_program_node_competencies"));
+  assert.ok(sql.includes("Academy program departments learner read"));
+  assert.ok(sql.includes("Academy program domains learner read"));
+  assert.ok(sql.includes("Academy program node competencies learner read"));
+  assert.ok(spec.includes("academy_program_node_competencies"));
+});
+
+test("anonymous SELECT is revoked from learner certificates", () => {
+  assert.ok(sql.includes("revoke select on public.academy_certificates from anon;"));
+});
