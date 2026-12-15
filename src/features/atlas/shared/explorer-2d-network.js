@@ -157,9 +157,11 @@ export function createVernpixiNetwork(tree,options={}){
   const fixedRootIds=new Set(options.fixedRootIds||[]);
   tree.forEach((root,i)=>{
    const anchor=anchors[i%anchors.length],layoutId=rootLayoutIds[i%rootLayoutIds.length],seed=hash(layoutId),fixed=fixedRootIds.has(root.id);
-   const rx=anchor[0]*510+(fixed?0:((seed&255)/255-.5)*58);
-   const ry=anchor[1]*430+(fixed?0:(((seed>>>8)&255)/255-.5)*54);
-   const angle=fixed?0:Math.atan2(ry,rx)+(((seed>>>16)&255)/255-.5)*.34;
+   const radial=options.radialGrowth===true;
+   const ringAngle=(i-1)*Math.PI/4-Math.PI/2;
+   const rx=radial?(i===0?0:Math.cos(ringAngle)*420):anchor[0]*510+(fixed?0:((seed&255)/255-.5)*58);
+   const ry=radial?(i===0?0:Math.sin(ringAngle)*420):anchor[1]*430+(fixed?0:(((seed>>>8)&255)/255-.5)*54);
+   const angle=radial?ringAngle:fixed?0:Math.atan2(ry,rx)+(((seed>>>16)&255)/255-.5)*.34;
    const rootRadius=Number.isFinite(root.data?.r)?Math.max(12,root.data.r):Number.isFinite(root.r)?Math.max(12,root.r):12;
    const rootNode={id:root.id,title:root.title,x:rx,y:ry,r:rootRadius,level:0,data:root,rootId:root.id,colorKey:layoutId,parent:null,angle};
    nodes.push(rootNode);byId.set(root.id,rootNode);
