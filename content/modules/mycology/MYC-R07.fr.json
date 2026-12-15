@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.2.0",
+  "content_version": "0.1",
+  "resource_type": "learning_module",
+  "learning_level": "intermediate",
+  "language_code": "fr",
+  "title": "Diversité des champignons : grands groupes, structures et formes de croissance",
+  "summary": "Situer les principaux groupes fongiques à partir de leurs caractères biologiques et reproductifs, distinguer diversité taxonomique et formes de croissance, et reconnaître les limites des classifications ainsi que les organismes fongiformes non apparentés aux vrais champignons.",
+  "editorial_ref": "MYC-R07",
+  "learning_outcomes": [
+    {
+      "id": "MYC-R07-LO01",
+      "verb": "Caractériser",
+      "description": "Caractériser les principaux grands groupes fongiques à partir de leur organisation biologique et de leurs structures reproductives typiques.",
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Caractères distinctifs associés au bon groupe",
+        "Caractères présentés comme tendances et non comme règles universelles"
+      ]
+    },
+    {
+      "id": "MYC-R07-LO02",
+      "verb": "Comparer",
+      "description": "Comparer les grandes stratégies de reproduction et les structures associées chez différents groupes de champignons.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Structures sexuées et asexuées distinguées",
+        "Cycle de vie interprété sans extrapolation abusive"
+      ]
+    },
+    {
+      "id": "MYC-R07-LO03",
+      "verb": "Distinguer",
+      "description": "Distinguer les formes de croissance levurienne, filamenteuse et dimorphique des catégories taxonomiques.",
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Morphologie de croissance séparée de la classification",
+        "Plasticité morphologique replacée dans son contexte"
+      ]
+    },
+    {
+      "id": "MYC-R07-LO04",
+      "verb": "Évaluer",
+      "description": "Évaluer si un organisme ou une structure observée relève des Fungi ou d'un organisme fongiforme appartenant à une autre lignée.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Oomycètes et autres organismes fongiformes non assimilés aux Fungi",
+        "Limites d'une identification fondée sur un seul caractère explicitées"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "MYC-R07-L01",
+      "sequence_order": 1,
+      "title": "Lire la diversité fongique à l'échelle des grands groupes",
+      "estimated_duration_minutes": 55,
+      "body_markdown": "Le règne des Fungi rassemble une diversité évolutive importante. Les classifications contemporaines s'appuient sur les données phylogénétiques, notamment moléculaires, et sont révisées lorsque de nouvelles relations évolutives sont établies. Les rangs et les limites de certains groupes peuvent donc varier selon les systèmes de classification et la date des références utilisées.\\\\n\\\\nParmi les grands ensembles souvent présentés figurent les Ascomycota, les Basidiomycota, les Chytridiomycota et plusieurs lignées historiquement regroupées parmi les « zygomycètes », dont les classifications modernes distinguent notamment Mucoromycota et Zoopagomycota. Les champignons mycorhiziens arbusculaires sont associés à la lignée Glomeromycotina dans de nombreux systèmes récents, mais leur rang taxonomique et leur position ont fait l'objet de révisions. Cette vue d'ensemble est un outil pédagogique, pas une liste exhaustive ni une nomenclature définitive.\\\\n\\\\nUn groupe taxonomique se définit par son histoire évolutive et les caractères qui l'étayent. Un aspect macroscopique similaire ne suffit pas à démontrer une parenté. Les caractères morphologiques restent utiles, mais doivent être interprétés avec les données reproductives, écologiques et moléculaires disponibles.",
+      "learning_outcome_ids": [
+        "MYC-R07-LO01",
+        "MYC-R07-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R07-L02",
+      "sequence_order": 2,
+      "title": "Structures reproductives : asques, basides et autres dispositifs",
+      "estimated_duration_minutes": 60,
+      "body_markdown": "Chez les Ascomycota, la reproduction sexuée implique la formation de spores méiotiques, les ascospores, à l'intérieur de cellules spécialisées appelées asques. Les asques peuvent être organisés dans des structures fructifères variées ou être produits dans des dispositifs moins visibles. De nombreuses espèces produisent également des conidies ou d'autres propagules asexuées.\\\\n\\\\nChez les Basidiomycota, les basidiospores sont généralement formées à l'extérieur de cellules spécialisées, les basides. Les basides peuvent être portées par des basidiomes visibles, comme chez de nombreux champignons à chapeau, mais tous les Basidiomycota ne forment pas de grands sporophores. Levures, rouilles et charbons illustrent cette diversité de formes et de cycles.\\\\n\\\\nD'autres lignées présentent des stratégies différentes. Certains Chytridiomycota produisent des zoospores mobiles munies d'un flagelle. Plusieurs Mucoromycota forment des sporanges contenant des spores asexuées, tandis que leurs cycles sexués et leurs structures varient selon les lignées. Ces caractères sont des repères comparatifs : aucun caractère isolé ne permet à lui seul d'identifier sûrement tout organisme.",
+      "learning_outcome_ids": [
+        "MYC-R07-LO01",
+        "MYC-R07-LO02"
+      ]
+    },
+    {
+      "id": "MYC-R07-L03",
+      "sequence_order": 3,
+      "title": "Levures, filaments et dimorphisme : des formes de croissance",
+      "estimated_duration_minutes": 50,
+      "body_markdown": "Les termes levure et moisissure décrivent principalement des organisations morphologiques ou des modes de croissance, pas des embranchements taxonomiques. Une croissance levurienne est généralement dominée par des cellules unicellulaires qui se multiplient notamment par bourgeonnement ou fission. Une croissance filamenteuse repose sur des hyphes, dont l'ensemble constitue un mycélium. Les architectures hyphales, les septa et les modes de ramification varient selon les organismes.\\\\n\\\\nCertaines espèces peuvent passer d'une forme levurienne à une forme filamenteuse, ou présenter plusieurs états morphologiques selon les conditions. On parle alors de dimorphisme ou de plasticité morphologique, selon le système étudié. La température, les nutriments, le pH, les signaux de l'hôte et d'autres facteurs peuvent intervenir, mais les mécanismes et les réponses sont spécifiques à chaque espèce.\\\\n\\\\nIl ne faut donc pas déduire une position taxonomique de la seule apparence levurienne ou filamenteuse. Des organismes très éloignés peuvent adopter des formes comparables, et des membres d'un même groupe peuvent présenter des organisations différentes.",
+      "learning_outcome_ids": [
+        "MYC-R07-LO03",
+        "MYC-R07-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R07-L04",
+      "sequence_order": 4,
+      "title": "Champignons vrais et organismes fongiformes : éviter les confusions",
+      "estimated_duration_minutes": 55,
+      "body_markdown": "Plusieurs organismes non apparentés aux Fungi peuvent présenter un aspect filamenteux, produire des structures sporulantes ou occuper des niches écologiques comparables. Les oomycètes en sont un exemple important : ils appartiennent aux Stramenopiles et non au règne des Fungi. Certains sont des agents de maladies végétales et ont longtemps été étudiés avec les champignons en raison de ressemblances fonctionnelles et morphologiques.\\\\n\\\\nLes ressemblances entre hyphes, mycélium, sporanges ou symptômes ne démontrent pas une parenté évolutive. Des différences de composition de paroi, de réserves, de structures reproductives et surtout de données phylogénétiques aident à distinguer ces lignées. Aucun de ces caractères ne doit toutefois être utilisé isolément sans tenir compte de la diversité et des exceptions biologiques.\\\\n\\\\nPour examiner un organisme inconnu, il faut séparer les observations directes, les hypothèses taxonomiques et le niveau de certitude. Une photographie ou un caractère macroscopique peut orienter une recherche, mais ne constitue pas toujours une identification. Les marqueurs moléculaires et les bases de référence doivent être adaptés au groupe recherché et interprétés avec leurs limites.",
+      "learning_outcome_ids": [
+        "MYC-R07-LO01",
+        "MYC-R07-LO04"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "MYC-R07-ACT01",
+      "activity_type": "classification_exercise",
+      "title": "Construire une matrice comparative des grands groupes",
+      "instructions": "À partir d'un ensemble de fiches documentaires validées, comparer Ascomycota, Basidiomycota, Chytridiomycota, Mucoromycota et la lignée des champignons mycorhiziens arbusculaires. Pour chaque groupe, relever les structures reproductives typiques, les formes connues et les limites ou exceptions. Signaler les rangs taxonomiques susceptibles de varier selon les classifications.",
+      "deliverable": "Matrice comparative annotée avec les sources utilisées.",
+      "learning_outcome_ids": [
+        "MYC-R07-LO01",
+        "MYC-R07-LO02"
+      ]
+    },
+    {
+      "id": "MYC-R07-ACT02",
+      "activity_type": "image_analysis",
+      "title": "Relier une structure observée à une hypothèse biologique",
+      "instructions": "Examiner des microphotographies documentées d'asques, de basides, de sporanges, de zoospores et de formes levuriennes ou filamenteuses. Décrire d'abord les caractères visibles, puis proposer une interprétation prudente et indiquer quelles informations supplémentaires seraient nécessaires.",
+      "deliverable": "Planche annotée séparant observation, interprétation et incertitude.",
+      "learning_outcome_ids": [
+        "MYC-R07-LO02",
+        "MYC-R07-LO03"
+      ]
+    },
+    {
+      "id": "MYC-R07-ACT03",
+      "activity_type": "case_study",
+      "title": "Distinguer un champignon d'un organisme fongiforme",
+      "instructions": "Comparer un dossier pédagogique sur un champignon vrai et un dossier sur un oomycète. Identifier les caractères convergents, les différences biologiques et les éléments phylogénétiques pertinents. Expliquer pourquoi l'apparence filamenteuse ou le rôle phytopathogène ne suffisent pas à classer un organisme parmi les Fungi.",
+      "deliverable": "Note argumentée de différenciation taxonomique avec limites d'identification.",
+      "learning_outcome_ids": [
+        "MYC-R07-LO03",
+        "MYC-R07-LO04"
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "MYC-R07-AS01",
+      "assessment_type": "quiz",
+      "title": "Repères sur les grands groupes fongiques",
+      "weight_percent": 25,
+      "learning_outcome_ids": [
+        "MYC-R07-LO01"
+      ]
+    },
+    {
+      "id": "MYC-R07-AS02",
+      "assessment_type": "data_analysis",
+      "title": "Interprétation de structures et de formes de croissance",
+      "weight_percent": 35,
+      "learning_outcome_ids": [
+        "MYC-R07-LO02",
+        "MYC-R07-LO03"
+      ]
+    },
+    {
+      "id": "MYC-R07-AS03",
+      "assessment_type": "report",
+      "title": "Analyse critique d'un organisme fongiforme",
+      "weight_percent": 40,
+      "learning_outcome_ids": [
+        "MYC-R07-LO01",
+        "MYC-R07-LO04"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "resource_type": "article",
+      "title": "A higher-level phylogenetic classification of the Fungi",
+      "url": "https://doi.org/10.1016/j.mycres.2007.03.004",
+      "attribution": "Hibbett, D. S. et al. (2007). Mycological Research, 111(5), 509–547."
+    },
+    {
+      "resource_type": "article",
+      "title": "A phylum-level phylogenetic classification of zygomycete fungi based on genome-scale data",
+      "url": "https://doi.org/10.3852/16-042",
+      "attribution": "Spatafora, J. W. et al. (2016). Mycologia, 108(5), 1028–1046."
+    },
+    {
+      "resource_type": "article",
+      "title": "High-level classification of the Fungi and a tool for evolutionary ecological analyses",
+      "url": "https://doi.org/10.1007/s13225-018-0401-0",
+      "attribution": "Tedersoo, L. et al. (2018). Fungal Diversity, 90, 135–159."
+    },
+    {
+      "resource_type": "book",
+      "title": "Introduction to Fungi, 3rd edition",
+      "url": "https://doi.org/10.1017/CBO9780511809026",
+      "attribution": "Webster, J. & Weber, R. W. S. (2007). Cambridge University Press."
+    }
+  ]
+}
