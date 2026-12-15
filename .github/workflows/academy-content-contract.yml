@@ -33,3 +33,5 @@ jobs:
         run: npm test
       - name: Validate all pedagogical modules
         run: npm run validate:content
+      - name: Evaluate registry import readiness
+        run: npm run registry:readiness --workspace=@ba-labs-academy/content-schema
