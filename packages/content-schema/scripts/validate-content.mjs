@@ -8,18 +8,13 @@ const requireBusinessId = process.argv.includes("--require-business-id");
 const rootArg = process.argv.slice(2).find(arg => !arg.startsWith("--"));
 const root = rootArg ?? path.resolve("packages/content-schema");
 const schema = JSON.parse(fs.readFileSync(path.join(root, "schema/academy-module.schema.json"), "utf8"));
-const inputDirIndex = process.argv.indexOf("--input-dir");
-const inputDirArg = inputDirIndex >= 0 ? process.argv[inputDirIndex + 1] : null;
-if (inputDirIndex >= 0 && (!inputDirArg || inputDirArg.startsWith("--"))) throw new Error("--input-dir requires a directory path");
-const fixturesDir = inputDirArg ? path.resolve(process.cwd(), inputDirArg) : path.join(root, "fixtures");
-if (!fs.existsSync(fixturesDir) || !fs.statSync(fixturesDir).isDirectory()) throw new Error("Content input directory does not exist: " + fixturesDir);
+const fixturesDir = path.join(root, "fixtures");
 const ajv = new Ajv2020({ allErrors: true, strict: true });
 addFormats(ajv);
 const validateShape = ajv.compile(schema);
 const forbidden = new Set(["status","editorial_status","visibility","published_at","department_code","department_codes","domain_code","domain_codes","atlas_nodes","atlas_edges","relations","membership","editorial","notion_page_id","internal_notes","review_notes","editorial_history"]);
 const errors = [], businessIds = new Set(), editorialRefs = new Set(), entityIds = new Map();
-const collectJsonFiles = dir => fs.readdirSync(dir, { withFileTypes: true }).sort((a,b) => a.name.localeCompare(b.name)).flatMap(entry => { const full=path.join(dir,entry.name); return entry.isDirectory()?collectJsonFiles(full):entry.isFile()&&entry.name.endsWith(".json")?[full]:[]; });
-const files = collectJsonFiles(fixturesDir);
+const files = fs.readdirSync(fixturesDir).filter(f => f.endsWith(".json")).sort();
 if (!files.length) errors.push("No fixture JSON files found.");
 const register = (id,file,kind) => {
  if (typeof id !== "string" || !id) return;
@@ -27,8 +22,8 @@ const register = (id,file,kind) => {
  else entityIds.set(id,file + " " + kind);
 };
 for (const file of files) {
- const full=file; const relativeFile=path.relative(fixturesDir,file).split(path.sep).join("/"); let doc;
- try { doc=JSON.parse(fs.readFileSync(full,"utf8")); } catch(e) { errors.push(relativeFile+": invalid JSON: "+e.message); continue; }
+ const full=path.join(fixturesDir,file); let doc;
+ try { doc=JSON.parse(fs.readFileSync(full,"utf8")); } catch(e) { errors.push(file+": invalid JSON: "+e.message); continue; }
  if (!validateShape(doc)) errors.push(file+": schema: "+ajv.errorsText(validateShape.errors,{separator:"; "}));
  if (!doc || typeof doc!=="object" || Array.isArray(doc)) continue;
  errors.push(...validateTraceability(doc,file));
@@ -60,4 +55,4 @@ for (const file of files) {
  scan(doc);
 }
 if(errors.length){for(const e of errors)console.error("ERROR:",e);process.exitCode=1;}
-else console.log("Validated "+files.length+" pedagogical module(s) from "+fixturesDir+": schema + unique IDs + lesson order + assessment weights + lesson/activity/assessment outcome links + workflow isolation.");
+else console.log("Validated "+files.length+" module fixture(s): schema + unique IDs + lesson order + assessment weights + lesson/activity/assessment outcome links + workflow isolation.");
