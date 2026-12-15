@@ -97,6 +97,8 @@ La dérive historique des migrations a été traitée dans la branche de travail
 - Les 63 anciens fichiers locaux ont été conservés dans `supabase/migrations-archive/pre-canonicalization/`, hors du dossier actif.
 - Les variantes qui élargissaient certains droits ou contrats locaux n'ont pas été réintroduites dans les sources canoniques. Toute correction doit passer par une nouvelle migration versionnée.
 
+Un contrôle complémentaire du schéma a relevé un cas distinct : les grants et politiques RLS actuels des tables de mapping programme incluent des effets décrits par l'ancien fichier local `20261122019800`, absent du journal. Le fichier `20261122019700` semble redondant pour les grants. Les deux sources restent archivées; l'effet non journalisé doit être expliqué ou faire l'objet d'une réparation d'historique autorisée avant de déclarer le schéma entièrement reproductible.
+
 Le manifeste de référence est `supabase/migration-journal-manifest.json`. Le contrôle structurel est automatisé par `npm run validate:migrations`, intégré au workflow CI Academy existant. Le rapport de réconciliation conserve le détail des écarts et de la reconstruction : [rapport d'audit](../migrations/academy-migration-reconciliation-audit.md).
 
 **Limite actuelle :** la correspondance des versions et des fichiers a été contrôlée dans Git et comparée au journal distant. La validation par Supabase CLI (`migration list`, `db diff`), les advisors et les tests PostgreSQL n'ont pas encore été exécutés. La canonisation ne prouve donc pas que le schéma distant est identique à ce que produirait une reconstruction locale.
