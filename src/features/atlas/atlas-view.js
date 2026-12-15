@@ -15,37 +15,37 @@ export function renderAcademyAtlas(graph) {
     <div class="atlas-root-group atlas-root-group--${kind}">
       <span class="atlas-root-label">${label}</span>
       <div class="atlas-root-items">${items.map((node) => `
-        <button type="button" class="atlas-root-chip" data-v2-focus="${escapeText(node.id)}">
+        <button type="button" class="atlas-root-chip" data-atlas-focus="${escapeText(node.id)}">
           <small>${escapeText(node.entity_key)}</small><span>${escapeText(node.title)}</span>
         </button>`).join("")}</div>
     </div>`;
   return `
-    <section class="academy-atlas academy-atlas-v2" id="academy-atlas">
+    <section class="academy-atlas academy-atlas" id="academy-atlas">
       <div class="atlas-topline">
         <div class="atlas-topline-copy">
           <span class="eyebrow">BA LABS ACADEMY · MOTEUR BIOLOGIQUE PARTAGÉ</span>
-          <strong>${departmentRoots.length} univers scientifiques · noyau MYC central · ${pathways} parcours · ${sections} sections · ${modules} modules</strong>
+          <strong>${departmentRoots.length} racines scientifiques · MYC au centre + 8 univers satellites · ${pathways} parcours · ${sections} sections · ${modules} modules</strong>
         </div>
-        <span class="atlas-engine-state" id="atlas-v2-state">Initialisation du moteur biologique partagé…</span>
+        <span class="atlas-engine-state" id="atlas-engine-state">Initialisation du moteur biologique partagé…</span>
       </div>
-      <div class="atlas-stage" id="academy-atlas-v2-stage">
-        <canvas id="academy-atlas-v2-canvas" aria-label="Réseau mycélien interactif des connaissances de BA Labs Academy"></canvas>
+      <div class="atlas-stage" id="academy-atlas-stage">
+        <canvas id="academy-atlas-canvas" aria-label="Réseau mycélien interactif des connaissances de BA Labs Academy"></canvas>
         <div class="atlas-stage-heading">
           <span class="eyebrow">RÉSEAU RHIZOMORPHIQUE · MOTEUR COMMUN BA LABS</span>
           <p>Branches primaires, hyphes secondaires et anastomoses · Déplacer et zoomer pour explorer</p>
         </div>
         <nav class="atlas-controls" aria-label="Contrôles du réseau">
-          <button type="button" class="btn btn-square btn-sm" data-v2-action="in" aria-label="Zoom avant">＋</button>
-          <button type="button" class="btn btn-square btn-sm" data-v2-action="out" aria-label="Zoom arrière">−</button>
-          <button type="button" class="btn btn-square btn-sm" data-v2-action="fit" aria-label="Vue générale">⌖</button>
+          <button type="button" class="btn btn-square btn-sm" data-atlas-action="in" aria-label="Zoom avant">＋</button>
+          <button type="button" class="btn btn-square btn-sm" data-atlas-action="out" aria-label="Zoom arrière">−</button>
+          <button type="button" class="btn btn-square btn-sm" data-atlas-action="fit" aria-label="Vue générale">⌖</button>
         </nav>
-        <div class="atlas-breadcrumbs" id="atlas-v2-status" aria-live="polite">BA Labs Academy · Vue générale</div>
-        <aside class="atlas-selection card" id="atlas-v2-selection" aria-live="polite" hidden></aside>
-        <div class="atlas-loading" id="atlas-v2-loading"><span class="atlas-loading-pulse"></span><p>Construction du réseau mycélien…</p></div>
+        <div class="atlas-breadcrumbs" id="atlas-status" aria-live="polite">BA Labs Academy · Vue générale</div>
+        <aside class="atlas-selection card" id="atlas-selection" aria-live="polite" hidden></aside>
+        <div class="atlas-loading" id="atlas-loading"><span class="atlas-loading-pulse"></span><p>Construction du réseau mycélien…</p></div>
       </div>
       <nav class="atlas-root-navigation" aria-label="Accès direct aux territoires">
         ${mycologyCore ? rootChips([mycologyCore], "NOYAU CENTRAL", "core") : ""}
-        ${rootChips(universeRoots, "HUIT PÔLES SATELLITES", "departments")}
+        ${rootChips(universeRoots, "HUIT UNIVERS SATELLITES", "departments")}
         ${rootChips(pathwayRoots, "PARCOURS", "pathways")}
       </nav>
       <div class="atlas-legend">
@@ -58,16 +58,16 @@ export function renderAcademyAtlas(graph) {
     <section class="page-intro atlas-page-intro">
       <span class="eyebrow">BA LABS ACADEMY · CARTOGRAPHIE VIVANTE</span>
       <h1>Réseau des connaissances</h1>
-      <p>Le même moteur biologique que le site BA Labs organise les neuf univers scientifiques, avec la mycologie comme noyau central. Les ramifications représentent la structure pédagogique et les liens documentés.</p>
+      <p>Le même moteur biologique que le site BA Labs organise les neuf racines scientifiques : le noyau MYCOLOGIE et huit univers disciplinaires autonomes. Les ramifications représentent la structure pédagogique et les liens documentés.</p>
     </section>`;
 }
 
 export async function mountAcademyAtlasView(container, graph) {
-  const canvas = container.querySelector("#academy-atlas-v2-canvas");
-  const state = container.querySelector("#atlas-v2-state");
-  const status = container.querySelector("#atlas-v2-status");
-  const selection = container.querySelector("#atlas-v2-selection");
-  const loading = container.querySelector("#atlas-v2-loading");
+  const canvas = container.querySelector("#academy-atlas-canvas");
+  const state = container.querySelector("#atlas-engine-state");
+  const status = container.querySelector("#atlas-status");
+  const selection = container.querySelector("#atlas-selection");
+  const loading = container.querySelector("#atlas-loading");
   if (!canvas || !state || !status || !selection || !loading) return () => {};
   let mounted = null;
   let destroyed = false;
@@ -110,7 +110,7 @@ export async function mountAcademyAtlasView(container, graph) {
     state.textContent = "Moteur biologique partagé actif · " + mounted.composition.metrics.renderedNodeCount + " nœuds · " + mounted.composition.metrics.localAnastomoses + " anastomoses locales · " + mounted.composition.metrics.interterritoryAnastomoses + " ponts entre univers";
     status.textContent = "BA Labs Academy · Vue générale";
     const onControls = (event) => {
-      const action = event.target.closest("[data-v2-action]")?.dataset.v2Action;
+      const action = event.target.closest("[data-atlas-action]")?.dataset.atlasAction;
       if (!action) return;
       const camera = mounted.camera;
       const viewport = camera.getSnapshot().viewport;
@@ -120,7 +120,7 @@ export async function mountAcademyAtlasView(container, graph) {
       mounted.render();
     };
     const onRoot = (event) => {
-      const id = event.target.closest("[data-v2-focus]")?.dataset.v2Focus;
+      const id = event.target.closest("[data-atlas-focus]")?.dataset.atlasFocus;
       if (!id) return;
       if (mounted.select(id)) showSelection(mounted.scene.nodes.find((item) => item.id === id));
     };
@@ -133,10 +133,10 @@ export async function mountAcademyAtlasView(container, graph) {
       mounted?.destroy();
     };
   } catch (error) {
-    state.textContent = "Erreur d’initialisation V2";
+    state.textContent = "Erreur d’initialisation du moteur biologique";
     loading.classList.add("is-error");
     loading.querySelector("p").textContent = error?.message || "Initialisation impossible.";
-    console.error("[Academy Atlas V2]", error);
+    console.error("[Academy Atlas]", error);
     return () => { destroyed = true; mounted?.destroy(); };
   }
 }
