@@ -111,7 +111,7 @@ test("access code revocation is Owner/Admin-only, single-state and audited", () 
 });
 
 test("the draft is one coherent script with no duplicated RPC definitions", () => {
-  const definitions = [...sql.matchAll(/create or replace function public\\.(academy_[a-z_]+)/g)].map((match) => match[1]);
+  const definitions = [...sql.matchAll(/create or replace function public\.(academy_[a-z_]+)/g)].map((match) => match[1]);
   assert.equal(definitions.length, 7);
   assert.equal(new Set(definitions).size, 7);
   assert.equal((sql.match(/^commit;$/gm) ?? []).length, 1);
