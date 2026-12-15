@@ -26,6 +26,10 @@ export function evaluateRegistryReadiness(modules) {
     }
 
     if (businessId) {
+      if (editorialRefs.has(businessId)) {
+        report.errors.push(file + ": duplicate identity " + businessId + " (already used as editorial_ref by " + editorialRefs.get(businessId) + ")");
+        continue;
+      }
       if (businessIds.has(businessId)) {
         report.errors.push(file + ": duplicate business_id " + businessId + " (already used by " + businessIds.get(businessId) + ")");
         continue;
@@ -35,6 +39,10 @@ export function evaluateRegistryReadiness(modules) {
       continue;
     }
 
+    if (businessIds.has(editorialRef)) {
+      report.errors.push(file + ": duplicate identity " + editorialRef + " (already used as business_id by " + businessIds.get(editorialRef) + ")");
+      continue;
+    }
     if (editorialRefs.has(editorialRef)) {
       report.errors.push(file + ": duplicate editorial_ref " + editorialRef + " (already used by " + editorialRefs.get(editorialRef) + ")");
       continue;
