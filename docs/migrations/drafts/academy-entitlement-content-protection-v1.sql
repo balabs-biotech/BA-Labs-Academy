@@ -939,7 +939,7 @@ using (
 
 revoke select on public.academy_assessment_attempts from anon;
 revoke select on public.academy_assessment_responses from anon;
-revoke select on public.academy_certificates from anon;
+revoke all on public.academy_certificates from anon;
 revoke references, trigger, truncate
   on public.academy_assessment_attempts,
      public.academy_assessment_responses
