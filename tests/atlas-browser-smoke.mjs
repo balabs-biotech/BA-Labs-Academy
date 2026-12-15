@@ -39,6 +39,26 @@ try {
       { timeout: 30000 }
     );
 
+    if (viewport.name === "mobile") {
+      const nav = page.locator(".main-nav");
+      const navMetrics = await nav.evaluate((element) => ({
+        overflowX: getComputedStyle(element).overflowX,
+        flexWrap: getComputedStyle(element).flexWrap,
+        links: element.querySelectorAll("a").length
+      }));
+      assert.ok(["auto", "scroll"].includes(navMetrics.overflowX), "Mobile navigation must support horizontal scrolling");
+      assert.equal(navMetrics.flexWrap, "nowrap", "Mobile navigation links must remain on one scrollable row");
+      assert.ok(navMetrics.links >= 6, "All primary navigation destinations must remain present");
+      const statusMetrics = await page.locator(".atlas-topline").evaluate((element) => ({
+        statusWidth: element.querySelector(".atlas-engine-state").getBoundingClientRect().width,
+        containerWidth: element.getBoundingClientRect().width
+      }));
+      assert.ok(statusMetrics.statusWidth >= statusMetrics.containerWidth * 0.7,
+        "Mobile engine status must use a readable full-width row");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
+        "Mobile layout must not introduce page-level horizontal overflow");
+    }
+
     const canvas = page.locator("#academy-atlas-canvas");
     const surface = await canvas.evaluate((element) => ({
       renderer: element.dataset.renderer,
