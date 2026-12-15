@@ -20,6 +20,7 @@ test("storage object reads require matching entitled asset metadata", () => {
   assert.match(sql, /private\.academy_user_has_content_access\(a\.content_id\)/);
   assert.match(sql, /Academy entitled private asset object read/);
   assert.match(sql, /a\.storage_path = storage\.objects\.name/);
+  assert.match(sql, /a\.storage_path like a\.content_id::text \|\| '\/%'/);
   assert.match(sql, /on storage\.objects for select to authenticated/i);
   assert.doesNotMatch(sql, /for select to anon/i);
 });
