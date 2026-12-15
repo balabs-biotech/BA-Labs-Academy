@@ -65,7 +65,7 @@ try {
     }
     assert.equal(await page.locator(".atlas-root-chip").count(), 19, "All nine departments and ten pathways remain navigable");
     assert.match(await page.locator(".atlas-topline-copy strong").innerText(), /9 racines scientifiques/);
-    assert.match(await page.locator(".atlas-topline-copy strong").innerText(), /noyau MYC central/);
+    assert.match(await page.locator(".atlas-topline-copy strong").innerText(), /MYC au centre/);
     assert.match(await page.locator(".atlas-topline-copy strong").innerText(), /10 parcours/);
     await page.screenshot({ path: `artifacts/atlas-${viewport.name}.png`, fullPage: false });
 
