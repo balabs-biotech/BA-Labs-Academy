@@ -56,6 +56,7 @@ as $function$
       and a.delivery_type = 'SUPABASE_STORAGE'
       and a.storage_bucket = 'academy-private-assets'
       and a.storage_path is not null
+      and a.storage_path like a.content_id::text || '/%'
       and private.academy_user_has_content_access(a.content_id)
   );
 $function$;
@@ -78,6 +79,7 @@ using (
     where a.delivery_type = 'SUPABASE_STORAGE'
       and a.storage_bucket = storage.objects.bucket_id
       and a.storage_path = storage.objects.name
+      and a.storage_path like a.content_id::text || '/%'
       and private.academy_user_has_content_access(a.content_id)
   )
 );
