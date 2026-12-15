@@ -107,7 +107,7 @@ export async function refreshSession() {
         body: { refresh_token: current.refresh_token }
       });
       const session = storeSession(payload);
-      publishSession("TOKEN_REFRESHED", session);
+      publishSession(session, "TOKEN_REFRESHED");
       return session;
     } catch (error) {
       if (/refresh token|invalid grant|session.*not found|refresh_token_not_found/i.test(error.message)) {
@@ -203,7 +203,7 @@ export async function signUpWithPassword(email, password, redirectTo = null) {
 
   if (payload.access_token && payload.refresh_token) {
     const session = storeSession(payload);
-    publishSession("SIGNED_IN", session);
+    publishSession(session, "SIGNED_IN");
     return { session, user: payload.user || null };
   }
 
