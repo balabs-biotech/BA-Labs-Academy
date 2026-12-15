@@ -25,7 +25,7 @@ Règles intégrées au brouillon :
 - Candidatures et audit lisibles uniquement par Owner/Admin.
 - Entitlement lisible par le compte concerné et Owner/Admin.
 - Codes non lisibles directement par les rôles navigateur.
-- Un seul code émis actif par candidature.
+- Un seul code émis actif par candidature; une candidature approuvée reste unique par adresse jusqu'à consommation du code, puis passe à `ENROLLED`.
 - Consommation par RPC transactionnelle, avec verrouillage de la ligne, compte authentifié, e-mail confirmé et égalité stricte avec l'adresse approuvée.
 - Le code expiré, révoqué, déjà consommé, associé à une candidature non approuvée ou présenté par une autre adresse est refusé.
 - Le rejeu du même code par le même compte retourne un état idempotent uniquement si l'entitlement correspondant existe déjà.
