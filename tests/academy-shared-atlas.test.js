@@ -92,7 +92,7 @@ test("shared Atlas stylesheet no longer carries the retired SVG renderer", async
 test("Academy pins the exact merged public shared engine snapshot", async () => {
   const { readFile } = await import("node:fs/promises");
   const syncScript = await readFile(new URL("../scripts/sync-shared-2d-engine.mjs", import.meta.url), "utf8");
-  assert.match(syncScript, /const sourceCommit = "508da33e9ab0bc4790ffc583413c1e19798c5e24"/);
+  assert.match(syncScript, /const sourceCommit = "1f9f3b0618ef704e288e72d7e50cd7a9160a73e3"/);
   assert.ok(syncScript.includes("ecosystem-core/explorer-2d-network.js"));
   assert.ok(syncScript.includes("ecosystem-core/explorer-2d-pixi.js"));
 });
