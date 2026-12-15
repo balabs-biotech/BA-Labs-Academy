@@ -35,3 +35,23 @@ test("missing identity is an error, not an import candidate", () => {
   assert.equal(report.pending.length, 0);
   assert.match(report.errors[0], /missing business_id and editorial_ref/);
 });
+
+
+test("duplicate editorial references are reported as errors", () => {
+  const report = evaluateRegistryReadiness([
+    { file: "first.json", editorial_ref: "MIC-R01" },
+    { file: "second.json", editorial_ref: "MIC-R01" }
+  ]);
+  assert.equal(report.pending.length, 1);
+  assert.equal(report.errors.length, 1);
+  assert.match(report.errors[0], /duplicate editorial_ref MIC-R01/);
+});
+
+test("business ID and editorial reference cannot coexist", () => {
+  const report = evaluateRegistryReadiness([
+    { file: "mixed.json", business_id: "MIC-B01", editorial_ref: "MIC-R01" }
+  ]);
+  assert.equal(report.ready.length, 0);
+  assert.equal(report.pending.length, 0);
+  assert.match(report.errors[0], /business_id and editorial_ref are mutually exclusive/);
+});
