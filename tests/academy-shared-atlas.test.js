@@ -96,3 +96,16 @@ test("Academy pins the exact merged public shared engine snapshot", async () => 
   assert.ok(syncScript.includes("ecosystem-core/explorer-2d-network.js"));
   assert.ok(syncScript.includes("ecosystem-core/explorer-2d-pixi.js"));
 });
+
+test("eight Academy universes occupy one exact concentric ring around MYCOLOGIE", () => {
+  const graph = buildAcademyCatalogueGraph(catalogueMap, [], cataloguePathways);
+  const atlas = createAcademySharedAtlas({ graph, seed: "concentric-ring" });
+  const center = atlas.byId.get("department:MYC");
+  const universes = [...atlas.byId.values()].filter((node) => node.level === 0 && node.id !== center.id);
+  assert.equal(universes.length, 8);
+  const radii = universes.map((node) => Math.hypot(node.x - center.x, node.y - center.y));
+  assert.ok(Math.max(...radii) - Math.min(...radii) < 1e-6, "all eight universe origins must have exactly the same distance from MYCOLOGIE");
+  const angles = universes.map((node) => (Math.atan2(node.y - center.y, node.x - center.x) + Math.PI * 2) % (Math.PI * 2)).sort((a, b) => a - b);
+  const gaps = angles.map((angle, index) => (angles[(index + 1) % 8] - angle + Math.PI * 2) % (Math.PI * 2));
+  assert.ok(gaps.every((gap) => Math.abs(gap - Math.PI / 4) < 1e-6), "universe origins must be separated by exactly 45 degrees");
+});
