@@ -22,6 +22,28 @@ async function readTable(table, params, accessToken = null) {
   return response.json();
 }
 
+async function readPublicContentCatalog() {
+  const select = "id,business_id,slug,title,summary,resource_type,language_code,learning_level,visibility,version_label,published_at";
+  try {
+    // Preferred projection: PUBLIC and DISCOVERABLE metadata only, with no
+    // destination URL or private Storage path.
+    return await readTable("academy_content_catalog", {
+      select,
+      order: "published_at.desc"
+    });
+  } catch {
+    // Backward-compatible fallback until the view migration is approved and
+    // applied. This fallback deliberately exposes PUBLIC rows only.
+    return readTable("content_items", {
+      select,
+      status: "eq.PUBLISHED",
+      editorial_status: "eq.PUBLISHED",
+      visibility: "eq.PUBLIC",
+      order: "published_at.desc"
+    });
+  }
+}
+
 function resolveAtlasTitles(nodes, departments, domains, content, learningPaths, competencies) {
   const titles = new Map();
   for (const item of departments) titles.set(`DEPARTMENT:${item.code}`, item.title);
@@ -93,13 +115,7 @@ export async function loadAcademyData() {
       visibility: "eq.PUBLIC",
       order: "sort_order.asc"
     }),
-    readTable("content_items", {
-      select: "id,business_id,slug,title,summary,resource_type,language_code,learning_level,version_label,published_at,destination_url",
-      status: "eq.PUBLISHED",
-      editorial_status: "eq.PUBLISHED",
-      visibility: "eq.PUBLIC",
-      order: "published_at.desc"
-    }),
+    readPublicContentCatalog(),
     readTable("content_department_links", {
       select: "content_id,department_code,is_primary"
     }),
