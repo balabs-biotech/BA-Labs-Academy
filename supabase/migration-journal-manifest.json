@@ -1,0 +1,323 @@
+{
+  "schema_version": 1,
+  "source": "supabase_migrations.schema_migrations",
+  "project_ref": "xmqxrqdeywfdstyedcwu",
+  "observed_at": "2026-12-15",
+  "migrations": [
+    {
+      "version": "20261120232353",
+      "journal_name": "academy_public_registry_v1",
+      "filename": "20261120232353_academy_public_registry_v1.sql"
+    },
+    {
+      "version": "20261120232837",
+      "journal_name": "academy_fk_performance_indexes_v1",
+      "filename": "20261120232837_academy_fk_performance_indexes_v1.sql"
+    },
+    {
+      "version": "20261120232937",
+      "journal_name": "academy_public_readonly_grants_v1",
+      "filename": "20261120232937_academy_public_readonly_grants_v1.sql"
+    },
+    {
+      "version": "20261120233059",
+      "journal_name": "academy_membership_foundation_v1",
+      "filename": "20261120233059_academy_membership_foundation_v1.sql"
+    },
+    {
+      "version": "20261120233346",
+      "journal_name": "academy_editorial_workflow_v1",
+      "filename": "20261120233346_academy_editorial_workflow_v1.sql"
+    },
+    {
+      "version": "20261120233353",
+      "journal_name": "academy_editorial_workflow_lockdown_v1",
+      "filename": "20261120233353_academy_editorial_workflow_lockdown_v1.sql"
+    },
+    {
+      "version": "20261120233410",
+      "journal_name": "academy_editorial_role_guard_fix_v1",
+      "filename": "20261120233410_academy_editorial_role_guard_fix_v1.sql"
+    },
+    {
+      "version": "20261120233424",
+      "journal_name": "academy_editorial_audit_index_v1",
+      "filename": "20261120233424_academy_editorial_audit_index_v1.sql"
+    },
+    {
+      "version": "20261120233539",
+      "journal_name": "academy_graph_publication_v1",
+      "filename": "20261120233539_academy_graph_publication_v1.sql"
+    },
+    {
+      "version": "20261120233552",
+      "journal_name": "academy_editorial_security_hardening_v2",
+      "filename": "20261120233552_academy_editorial_security_hardening_v2.sql"
+    },
+    {
+      "version": "20261120233721",
+      "journal_name": "academy_release_validation_and_audit_fix_v1",
+      "filename": "20261120233721_academy_release_validation_and_audit_fix_v1.sql"
+    },
+    {
+      "version": "20261120233823",
+      "journal_name": "academy_first_owner_bootstrap_v1",
+      "filename": "20261120233823_academy_first_owner_bootstrap_v1.sql"
+    },
+    {
+      "version": "20261121170934",
+      "journal_name": "academy_learning_paths_competencies_progress_v1",
+      "filename": "20261121170934_academy_learning_paths_competencies_progress_v1.sql"
+    },
+    {
+      "version": "20261121171321",
+      "journal_name": "academy_competency_public_policy_hardening_v1",
+      "filename": "20261121171321_academy_competency_public_policy_hardening_v1.sql"
+    },
+    {
+      "version": "20261121174648",
+      "journal_name": "academy_learner_table_least_privilege_v1",
+      "filename": "20261121174648_academy_learner_table_least_privilege_v1.sql"
+    },
+    {
+      "version": "20261121174943",
+      "journal_name": "academy_path_item_progress_backend_v1",
+      "filename": "20261121174943_academy_path_item_progress_backend_v1.sql"
+    },
+    {
+      "version": "20261121183144",
+      "journal_name": "academy_learning_path_editorial_workflow_v1",
+      "filename": "20261121183144_academy_learning_path_editorial_workflow_v1.sql"
+    },
+    {
+      "version": "20261121183158",
+      "journal_name": "academy_learning_path_editorial_structure_fix_v1",
+      "filename": "20261121183158_academy_learning_path_editorial_structure_fix_v1.sql"
+    },
+    {
+      "version": "20261121183355",
+      "journal_name": "academy_learning_path_items_null_validation_v1",
+      "filename": "20261121183355_academy_learning_path_items_null_validation_v1.sql"
+    },
+    {
+      "version": "20261121183442",
+      "journal_name": "academy_learning_path_atlas_publication_sync_v1",
+      "filename": "20261121183442_academy_learning_path_atlas_publication_sync_v1.sql"
+    },
+    {
+      "version": "20261121183619",
+      "journal_name": "academy_learning_path_atomic_editorial_save_v1",
+      "filename": "20261121183619_academy_learning_path_atomic_editorial_save_v1.sql"
+    },
+    {
+      "version": "20261121185015",
+      "journal_name": "academy_taxonomy_editor_read_access_v1",
+      "filename": "20261121185015_academy_taxonomy_editor_read_access_v1.sql"
+    },
+    {
+      "version": "20261121185336",
+      "journal_name": "academy_competency_editorial_atlas_sync_v1",
+      "filename": "20261121185336_academy_competency_editorial_atlas_sync_v1.sql"
+    },
+    {
+      "version": "20261121185517",
+      "journal_name": "20261121191500_academy_competency_editorial_atlas_sync_v1",
+      "filename": "20261121185517_academy_competency_editorial_atlas_sync_v1.sql"
+    },
+    {
+      "version": "20261121185819",
+      "journal_name": "20261121200000_academy_content_editorial_classification_v1",
+      "filename": "20261121185819_academy_content_editorial_classification_v1.sql"
+    },
+    {
+      "version": "20261121185859",
+      "journal_name": "20261121200000_academy_content_editorial_classification_v1",
+      "filename": "20261121185859_academy_content_editorial_classification_v1.sql"
+    },
+    {
+      "version": "20261121185939",
+      "journal_name": "20261121201500_academy_content_editor_read_access_v1",
+      "filename": "20261121185939_academy_content_editor_read_access_v1.sql"
+    },
+    {
+      "version": "20261121190247",
+      "journal_name": "20261121213000_academy_membership_governance_v1",
+      "filename": "20261121190247_academy_membership_governance_v1.sql"
+    },
+    {
+      "version": "20261121190333",
+      "journal_name": "20261121214500_academy_membership_policy_no_recursion_v1",
+      "filename": "20261121190333_academy_membership_policy_no_recursion_v1.sql"
+    },
+    {
+      "version": "20261121190354",
+      "journal_name": "20261121215500_academy_membership_validation_hardening_v1",
+      "filename": "20261121190354_academy_membership_validation_hardening_v1.sql"
+    },
+    {
+      "version": "20261121190654",
+      "journal_name": "20261121223000_academy_assessment_certification_engine_v1",
+      "filename": "20261121190654_academy_assessment_certification_engine_v1.sql"
+    },
+    {
+      "version": "20261121190719",
+      "journal_name": "20261121224500_academy_assessment_editor_read_access_v1",
+      "filename": "20261121190719_academy_assessment_editor_read_access_v1.sql"
+    },
+    {
+      "version": "20261121190851",
+      "journal_name": "20261121230000_academy_assessment_rpc_hardening_v1",
+      "filename": "20261121190851_academy_assessment_rpc_hardening_v1.sql"
+    },
+    {
+      "version": "20261121190948",
+      "journal_name": "20261121231500_academy_assessment_editor_answer_key_access_v1",
+      "filename": "20261121190948_academy_assessment_editor_answer_key_access_v1.sql"
+    },
+    {
+      "version": "20261121191210",
+      "journal_name": "20261121233000_academy_path_assessment_link_validation_v1",
+      "filename": "20261121191210_academy_path_assessment_link_validation_v1.sql"
+    },
+    {
+      "version": "20261121191302",
+      "journal_name": "20261121234500_academy_audit_vocabulary_and_certificate_events_v1",
+      "filename": "20261121191302_academy_audit_vocabulary_and_certificate_events_v1.sql"
+    },
+    {
+      "version": "20261121191515",
+      "journal_name": "20261122001000_academy_disciplinary_architecture_v2",
+      "filename": "20261121191515_academy_disciplinary_architecture_v2.sql"
+    },
+    {
+      "version": "20261121191549",
+      "journal_name": "20261122002000_academy_disciplinary_atlas_sync_v1",
+      "filename": "20261121191549_academy_disciplinary_atlas_sync_v1.sql"
+    },
+    {
+      "version": "20261121191835",
+      "journal_name": "20261122010000_academy_competency_evidence_graph_v1",
+      "filename": "20261121191835_academy_competency_evidence_graph_v1.sql"
+    },
+    {
+      "version": "20261121192039",
+      "journal_name": "20261122011000_academy_competency_atlas_anchor_integrity_v1",
+      "filename": "20261121192039_academy_competency_atlas_anchor_integrity_v1.sql"
+    },
+    {
+      "version": "20261121192124",
+      "journal_name": "20261122012000_academy_competency_prerequisite_graph_v1",
+      "filename": "20261121192124_academy_competency_prerequisite_graph_v1.sql"
+    },
+    {
+      "version": "20261121192501",
+      "journal_name": "academy_content_asset_versioning_v1",
+      "filename": "20261121192501_academy_content_asset_versioning_v1.sql"
+    },
+    {
+      "version": "20261121192530",
+      "journal_name": "academy_content_asset_versioning_audit_fix_v1",
+      "filename": "20261121192530_academy_content_asset_versioning_audit_fix_v1.sql"
+    },
+    {
+      "version": "20261121192720",
+      "journal_name": "academy_content_assets_public_select_rls_v1",
+      "filename": "20261121192720_academy_content_assets_public_select_rls_v1.sql"
+    },
+    {
+      "version": "20261121194321",
+      "journal_name": "academy_training_operations_schema_v1",
+      "filename": "20261121194321_academy_training_operations_schema_v1.sql"
+    },
+    {
+      "version": "20261121194414",
+      "journal_name": "academy_training_document_issuer_guard_v1",
+      "filename": "20261121194414_academy_training_document_issuer_guard_v1.sql"
+    },
+    {
+      "version": "20261121194609",
+      "journal_name": "academy_training_operations_rpc_v1",
+      "filename": "20261121194609_academy_training_operations_rpc_v1.sql"
+    },
+    {
+      "version": "20261121194637",
+      "journal_name": "academy_training_lifecycle_controls_v1",
+      "filename": "20261121194637_academy_training_lifecycle_controls_v1.sql"
+    },
+    {
+      "version": "20261121195139",
+      "journal_name": "academy_training_document_lifecycle_v1",
+      "filename": "20261121195139_academy_training_document_lifecycle_v1.sql"
+    },
+    {
+      "version": "20261121200015",
+      "journal_name": "academy_training_enrollment_status_v1",
+      "filename": "20261121200015_academy_training_enrollment_status_v1.sql"
+    },
+    {
+      "version": "20261121200436",
+      "journal_name": "academy_training_partner_agreement_governance_v1",
+      "filename": "20261121200436_academy_training_partner_agreement_governance_v1.sql"
+    },
+    {
+      "version": "20261121200625",
+      "journal_name": "academy_training_partner_scope_integrity_v1",
+      "filename": "20261121200625_academy_training_partner_scope_integrity_v1.sql"
+    },
+    {
+      "version": "20261121200934",
+      "journal_name": "academy_training_attendance_evidence_integrity_v1",
+      "filename": "20261121200934_academy_training_attendance_evidence_integrity_v1.sql"
+    },
+    {
+      "version": "20261121201129",
+      "journal_name": "academy_public_training_catalog_read_v1",
+      "filename": "20261121201129_academy_public_training_catalog_read_v1.sql"
+    },
+    {
+      "version": "20261121201342",
+      "journal_name": "academy_training_billing_controls_v1",
+      "filename": "20261121201342_academy_training_billing_controls_v1.sql"
+    },
+    {
+      "version": "20261121201431",
+      "journal_name": "academy_training_billing_controls_hardening_v1",
+      "filename": "20261121201431_academy_training_billing_controls_hardening_v1.sql"
+    },
+    {
+      "version": "20261121202928",
+      "journal_name": "academy_programme_hierarchy_v1",
+      "filename": "20261121202928_academy_programme_hierarchy_v1.sql"
+    },
+    {
+      "version": "20261121203237",
+      "journal_name": "academy_programme_audit_entity_v1",
+      "filename": "20261121203237_academy_programme_audit_entity_v1.sql"
+    },
+    {
+      "version": "20261121203509",
+      "journal_name": "academy_programme_hierarchy_depth_v1",
+      "filename": "20261121203509_academy_programme_hierarchy_depth_v1.sql"
+    },
+    {
+      "version": "20261121203742",
+      "journal_name": "academy_programme_curriculum_mapping_v1",
+      "filename": "20261121203742_academy_programme_curriculum_mapping_v1.sql"
+    },
+    {
+      "version": "20261121203845",
+      "journal_name": "academy_programme_node_paths_v1",
+      "filename": "20261121203845_academy_programme_node_paths_v1.sql"
+    },
+    {
+      "version": "20261121203858",
+      "journal_name": "academy_programme_node_identity_preservation_v1",
+      "filename": "20261121203858_academy_programme_node_identity_preservation_v1.sql"
+    },
+    {
+      "version": "20261214211951",
+      "journal_name": "academy_rebootstrap_disciplinary_registry_v1",
+      "filename": "20261214211951_academy_rebootstrap_disciplinary_registry_v1.sql"
+    }
+  ]
+}
