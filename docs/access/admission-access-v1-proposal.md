@@ -107,15 +107,14 @@ Aucun `db push`, `migration repair`, `apply_migration`, changement de schéma ou
 
 ## 7 bis. Décisions à figer avant activation
 
-Les choix suivants restent des paramètres métier à valider avant d'appliquer la migration ou d'ouvrir le formulaire public :
+Les paramètres suivants restent à valider avant activation :
 
 - Durée de conservation des candidatures rejetées ou abandonnées (`retention_until`).
 - Durée de validité du code individuel et procédure de réémission.
 - Définition du périmètre d'accès (`access_scope`) : univers, parcours, catalogue ou combinaison de ces niveaux.
-- Politique d'invitation et de confirmation de l'adresse e-mail.
-- Solution anti-robot et limites de débit adaptées à l'exposition publique.
+- Fournisseur anti-robot et limites de débit adaptées à l'exposition publique.
 
-En attendant ces décisions, les durées et les mécanismes restent des paramètres de conception, pas des valeurs codées ni des réglages actifs.
+**Décision de première tranche :** remise manuelle du code par BA Labs après émission côté serveur; l'invitation du compte reste une opération distincte côté serveur. L'automatisation de l'envoi du code par e-mail est reportée, sans bloquer l'évolution future du canal de remise.
 
 
 
@@ -130,7 +129,15 @@ Inventaire en lecture seule du projet Academy :
 
 Le workflow nécessitera donc une nouvelle migration SQL, au moins une Edge Function serveur pour les opérations publiques/administratives sensibles, un mécanisme d'envoi d'e-mail configuré et des tests d'autorisation. Le navigateur GitHub Pages ne recevra jamais de secret privilégié. Aucune de ces ressources n'a été créée ou déployée dans cette étape.
 
-## 10. Hors périmètre de cette proposition
+## 10. Première tranche préparée
+
+Le schéma SQL de départ est rédigé dans `docs/migrations/drafts/academy-learner-admission-v1.sql`. Il sépare les candidatures, les codes, les entitlements apprenants et les événements d'audit; il inclut RLS et une RPC de consommation transactionnelle d'un code après confirmation de l'adresse e-mail.
+
+Le contrat d'implémentation et les interfaces serveur prévues sont décrits dans [le contrat de construction V1](admission-access-v1-build-contract.md). Les tests statiques sont dans `tests/access-admission-draft.test.js`.
+
+**Important :** ce SQL reste un brouillon hors du dossier de migrations actives. Aucune table n'a été créée dans Supabase, aucun compte ou code n'a été émis, et aucune fonction Edge n'a été déployée. Les tests statiques ne remplacent pas une validation PostgreSQL/RLS réelle.
+
+## 11. Hors périmètre de cette proposition
 
 - Aucun changement de rôle Owner/Admin/Editor/Reviewer.
 - Aucun auto-enregistrement public.
