@@ -677,9 +677,37 @@ grant execute on function private.academy_user_can_read_assessment(uuid) to anon
 
 commit;
 
+-- Safe catalogue projection. This deliberately uses the trusted view owner
+-- (PostgreSQL 17 supports security_invoker=false) to expose only approved
+-- metadata from PUBLIC and DISCOVERABLE rows. Do not add destination_url,
+-- external_url, storage_bucket, storage_path, or course-body fields here.
+create or replace view public.academy_content_catalog
+with (security_invoker = false, security_barrier = true)
+as
+select
+  c.id,
+  c.business_id,
+  c.slug,
+  c.title,
+  c.summary,
+  c.resource_type,
+  c.language_code,
+  c.learning_level,
+  c.visibility,
+  c.version_label,
+  c.published_at
+from public.content_items c
+where c.status = 'PUBLISHED'
+  and c.editorial_status = 'PUBLISHED'
+  and c.visibility in ('PUBLIC','DISCOVERABLE')
+  and c.published_at is not null;
+
+revoke all on public.academy_content_catalog from public;
+grant select on public.academy_content_catalog to anon, authenticated;
+
 -- FOLLOW-UP REQUIRED BEFORE THIS DRAFT CAN BE CONSIDERED COMPLETE:
--- 1. Add a safe catalogue projection for DISCOVERABLE metadata that excludes
---    destination_url and any asset path. Update the frontend to use that view.
+-- 1. Update the public catalogue frontend to query academy_content_catalog
+--    instead of querying content_items for DISCOVERABLE metadata.
 -- 2. Review competency, attempt, response, and grading RPC policies separately.
 -- 3. Build a private Storage bucket + Edge delivery contract and test signed URL
 --    expiry/revocation. No bucket is created by this draft.
