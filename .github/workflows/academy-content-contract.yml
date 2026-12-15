@@ -5,6 +5,7 @@ on:
     paths:
       - "package.json"
       - "packages/content-schema/**"
+      - "content/modules/**"
       - ".github/workflows/academy-content-contract.yml"
   push:
     branches: [main]
@@ -33,3 +34,9 @@ jobs:
         run: npm test
       - name: Validate all pedagogical modules
         run: npm run validate:content
+      - name: Validate canonical pedagogical modules
+        run: npm run validate:modules --workspace=@ba-labs-academy/content-schema
+      - name: Evaluate fixture registry readiness
+        run: npm run registry:readiness --workspace=@ba-labs-academy/content-schema
+      - name: Evaluate canonical module registry readiness
+        run: npm run registry:readiness:modules --workspace=@ba-labs-academy/content-schema
