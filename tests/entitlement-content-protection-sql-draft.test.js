@@ -119,6 +119,6 @@ test("anonymous SELECT is revoked from learner certificates", () => {
 
 test("programme entitlement propagates to path-linked content and competencies", () => {
   assert.ok(sql.includes("join public.academy_program_node_paths pn on pn.learning_path_id = i.path_id"));
-  assert.ok(sql.includes("join public.academy_program_node_competencies pc"));
+  assert.ok(sql.includes("from public.academy_program_node_competencies pc"));
   assert.ok(sql.includes("private.academy_user_has_program_access(p.id)"));
 });
