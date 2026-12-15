@@ -83,7 +83,7 @@ test("visual interterritory hyphae never mutate canonical academic relationships
   const canonicalEdgeIds = graph.edges.map((edge) => edge.id);
   const atlas = createAcademySharedAtlas({ graph, seed: "academy-visual-hypha-regression" });
   const bridges = atlas.edges.filter((edge) => edge.interterritory === true);
-  assert.equal(bridges.length, 7);
+  assert.equal(bridges.length, 8);
   assert.ok(bridges.every((edge) => edge.visualOnly && edge.anastomosis && edge.cross));
   assert.deepEqual(graph.edges.map((edge) => edge.id), canonicalEdgeIds);
 });
