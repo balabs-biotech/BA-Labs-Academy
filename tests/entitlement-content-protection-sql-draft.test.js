@@ -74,9 +74,9 @@ test("catalogue view exposes only metadata, not destinations or storage paths", 
   assert.match(spec, /academy_content_catalog/);
 });
 
-test("private Storage delivery remains an explicit follow-up", () => {
-  assert.match(sql, /Edge Function only signs SUPABASE_STORAGE objects/i);
-  assert.match(spec, /bucket privé/);
+test("private Storage delivery remains a separate draft, not active", () => {
+  assert.match(sql, /private Storage bucket creation/i);
+  assert.match(spec, /bucket Supabase Storage privé/);
 });
 
 test("competency records and mappings inherit content or assessment access", () => {
