@@ -27,7 +27,7 @@ test("only a digest is stored and only one code can be issued per application", 
 });
 
 test("redemption requires a confirmed matching email and active approved application", () => {
-  assert.match(sql, /u\.email_confirmed_at is null/);
+  assert.match(sql, /v_email_confirmed_at is null/);
   assert.match(sql, /v_application_email <> v_email/);
   assert.match(sql, /a\.status = 'APPROVED'/);
   assert.match(sql, /c\.expires_at > now\(\)/);
