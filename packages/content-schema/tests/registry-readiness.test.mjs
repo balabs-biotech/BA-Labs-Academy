@@ -66,3 +66,49 @@ test("rejects an identity reused across business_id and editorial_ref", () => {
   assert.equal(report.ready.length, 1);
   assert.equal(report.pending.length, 0);
 });
+
+import { spawnSync } from "node:child_process";
+import os from "node:os";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+test("CLI scans a caller-selected nested content directory instead of fixtures", () => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "academy-registry-"));
+  const contentDir = path.join(tempRoot, "modules");
+  const nestedDir = path.join(contentDir, "mycology");
+  fs.mkdirSync(nestedDir, { recursive: true });
+  fs.writeFileSync(path.join(nestedDir, "myc-b01.json"), JSON.stringify({
+    business_id: "MYC-B01",
+    title: "Biologie fongique"
+  }));
+
+  const scriptPath = fileURLToPath(new URL("../scripts/registry-readiness.mjs", import.meta.url));
+  try {
+    const result = spawnSync(process.execPath, [scriptPath, "--input-dir", contentDir], {
+      encoding: "utf8"
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.totals.files_scanned, 1);
+    assert.equal(report.totals.ready_for_registry_import, 1);
+    assert.equal(report.ready[0].file, "mycology/myc-b01.json");
+    assert.equal(report.ready[0].business_id, "MYC-B01");
+  } finally {
+    fs.rmSync(tempRoot, { recursive: true, force: true });
+  }
+});
+
+test("CLI rejects an empty content directory instead of reporting a false clean result", () => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "academy-registry-empty-"));
+  const scriptPath = fileURLToPath(new URL("../scripts/registry-readiness.mjs", import.meta.url));
+  try {
+    const result = spawnSync(process.execPath, [scriptPath, "--input-dir", tempRoot], {
+      encoding: "utf8"
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /No JSON content modules found/);
+  } finally {
+    fs.rmSync(tempRoot, { recursive: true, force: true });
+  }
+});
