@@ -6,6 +6,7 @@ on:
       - "package.json"
       - "packages/content-schema/**"
       - "content/modules/**"
+      - "tests/**"
       - "supabase/migrations/**"
       - "supabase/migrations-archive/**"
       - "supabase/migration-journal-manifest.json"
@@ -16,6 +17,7 @@ on:
     paths:
       - "package.json"
       - "packages/content-schema/**"
+      - "tests/**"
       - "supabase/migrations/**"
       - "supabase/migration-journal-manifest.json"
       - "scripts/validate-supabase-migrations.mjs"
