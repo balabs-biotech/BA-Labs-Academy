@@ -80,3 +80,11 @@ test("entitlement suspension and revocation are Owner/Admin-only and audited", (
   assert.ok(sql.includes("ENTITLEMENT_REACTIVATED"));
   assert.ok(sql.includes("ENTITLEMENT_REVOKED"));
 });
+
+test("access code revocation is Owner/Admin-only, single-state and audited", () => {
+  assert.ok(sql.includes("create or replace function public.academy_revoke_access_code"));
+  assert.ok(sql.includes("where id = p_code_id and status = 'ISSUED'"));
+  assert.ok(sql.includes("set status = 'REVOKED', revoked_at = now()"));
+  assert.ok(sql.includes("values (v_application_id,v_actor,'CODE_REVOKED'"));
+  assert.ok(sql.includes("grant execute on function public.academy_revoke_access_code(uuid,text) to authenticated"));
+});
