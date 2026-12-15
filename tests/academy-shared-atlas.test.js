@@ -76,3 +76,13 @@ test("Academy universes are joined by seven visual-only interterritory hyphae", 
   }
   assert.equal(visited.size, 8);
 });
+
+test("shared Atlas stylesheet no longer carries the retired SVG renderer", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const styles = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
+  for (const selector of [".atlas-svg", ".atlas-edge", ".atlas-node", ".atlas-panel", ".atlas-toolbar"]) {
+    assert.ok(!styles.includes(selector), "retired selector remains: " + selector);
+  }
+  assert.ok(styles.includes(".atlas-stage"), "shared biological stage styling must remain");
+  assert.ok(styles.includes(".atlas-controls"), "shared Atlas controls styling must remain");
+});
