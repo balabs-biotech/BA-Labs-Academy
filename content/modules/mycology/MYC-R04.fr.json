@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.2.0",
+  "content_version": "0.1",
+  "resource_type": "learning_module",
+  "learning_level": "intermediate",
+  "language_code": "fr",
+  "title": "Systématique et identification des champignons : morphologie, phylogénie et codes-barres ADN",
+  "summary": "Comprendre comment les champignons sont délimités, nommés et identifiés en combinant caractères morphologiques, écologiques et moléculaires, tout en évaluant la résolution et les limites des méthodes.",
+  "editorial_ref": "MYC-R04",
+  "learning_outcomes": [
+    {
+      "id": "MYC-R04-LO01",
+      "verb": "Distinguer",
+      "description": "Distinguer classification, nomenclature, délimitation d'espèce et identification d'un spécimen fongique.",
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Les quatre notions sont définies sans confusion",
+        "La portée d'une identification est explicitée"
+      ]
+    },
+    {
+      "id": "MYC-R04-LO02",
+      "verb": "Évaluer",
+      "description": "Évaluer la valeur et les limites des caractères morphologiques et écologiques pour l'identification d'un champignon.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Caractères diagnostiques et variables distingués",
+        "Limites liées au stade et à l'environnement reconnues"
+      ]
+    },
+    {
+      "id": "MYC-R04-LO03",
+      "verb": "Expliquer",
+      "description": "Expliquer le rôle des marqueurs moléculaires et des bases de données dans l'identification et la phylogénie des champignons.",
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Fonction des marqueurs et bases de référence décrite",
+        "Résolution taxonomique non surestimée"
+      ]
+    },
+    {
+      "id": "MYC-R04-LO04",
+      "verb": "Interpréter",
+      "description": "Interpréter un résultat d'identification moléculaire en considérant qualité de séquence, couverture, références et concordance des preuves.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Résultat replacé dans son contexte",
+        "Incertitudes et vérifications complémentaires identifiées"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "MYC-R04-L01",
+      "sequence_order": 1,
+      "title": "Taxonomie, nomenclature et concepts d'espèce",
+      "estimated_duration_minutes": 50,
+      "body_markdown": "La systématique étudie la diversité et les relations évolutives des organismes. La classification organise les organismes en groupes, la nomenclature régit leurs noms, la délimitation cherche à établir les frontières des entités taxonomiques et l'identification attribue un spécimen à une entité déjà décrite. Ces opérations sont liées mais ne sont pas interchangeables.\\n\\nLes espèces fongiques peuvent présenter une diversité morphologique, écologique et génétique importante. Les concepts d'espèce et les critères utilisés varient selon les groupes et les questions de recherche. Une ressemblance morphologique ne garantit pas une identité spécifique, et une différence observée ne suffit pas toujours à démontrer deux espèces distinctes. Les classifications évoluent avec l'accumulation de données et la révision des hypothèses phylogénétiques.",
+      "learning_outcome_ids": [
+        "MYC-R04-LO01"
+      ]
+    },
+    {
+      "id": "MYC-R04-L02",
+      "sequence_order": 2,
+      "title": "Caractères morphologiques et écologiques",
+      "estimated_duration_minutes": 55,
+      "body_markdown": "L'identification traditionnelle s'appuie sur des caractères macroscopiques et microscopiques : forme, structures reproductrices, spores, organisation des hyphes et autres caractères diagnostiques propres aux groupes. Les données écologiques, l'hôte, le substrat et la distribution peuvent apporter un contexte utile.\\n\\nLes caractères doivent être évalués en tenant compte de l'âge, du stade de développement, de l'état de conservation et des conditions environnementales. Certains caractères sont convergents ou variables. Une description documentée doit séparer les observations, les comparaisons avec des descriptions de référence et la conclusion taxonomique. L'identification peut rester au niveau du genre ou d'un groupe d'espèces lorsque les caractères disponibles ne permettent pas une résolution plus fine.",
+      "learning_outcome_ids": [
+        "MYC-R04-LO02"
+      ]
+    },
+    {
+      "id": "MYC-R04-L03",
+      "sequence_order": 3,
+      "title": "Marqueurs moléculaires et codes-barres fongiques",
+      "estimated_duration_minutes": 60,
+      "body_markdown": "Les données moléculaires complètent les approches morphologiques. La région ITS de l'ADN ribosomique est largement utilisée comme code-barres primaire pour les champignons, mais son pouvoir discriminant varie selon les lignées et les groupes proches. D'autres régions, comme LSU, SSU ou des gènes protéiques, peuvent être nécessaires selon la question taxonomique.\\n\\nUn marqueur n'est pas une clé universelle garantissant une identification au niveau de l'espèce. La qualité de la séquence, la présence de régions ambiguës, la sélection du locus, la qualité des séquences de référence et la représentation des taxons dans les bases influencent le résultat. Les analyses phylogénétiques répondent à des questions de relations évolutives et exigent un alignement et un échantillonnage appropriés ; une simple similarité de séquence n'est pas à elle seule une démonstration phylogénétique.",
+      "learning_outcome_ids": [
+        "MYC-R04-LO03",
+        "MYC-R04-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R04-L04",
+      "sequence_order": 4,
+      "title": "Interpréter un résultat et documenter une identification",
+      "estimated_duration_minutes": 55,
+      "body_markdown": "Les outils de comparaison de séquences proposent des correspondances avec des entrées de référence. L'interprétation doit examiner la couverture, la similarité, les positions ambiguës, la longueur de séquence, le locus, les métadonnées et la fiabilité de l'identification du matériel de référence. Une correspondance élevée ne compense pas une référence mal identifiée ou un groupe insuffisamment résolu par le marqueur.\\n\\nUne conclusion rigoureuse indique le niveau taxonomique soutenu, la méthode, les références utilisées et les incertitudes. Lorsque les résultats morphologiques, écologiques et moléculaires divergent, il faut conserver cette divergence comme un problème à résoudre plutôt que sélectionner arbitrairement un résultat. Les identifications à enjeu sanitaire, réglementaire ou agronomique nécessitent des procédures validées et une expertise adaptée.",
+      "learning_outcome_ids": [
+        "MYC-R04-LO01",
+        "MYC-R04-LO03",
+        "MYC-R04-LO04"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "MYC-R04-ACT01",
+      "activity_type": "case_study",
+      "title": "Évaluer une identification morphologique",
+      "instructions": "À partir de deux descriptions et d'images pédagogiques documentées, relever les caractères concordants et divergents. Déterminer le niveau d'identification raisonnablement soutenu et lister les informations complémentaires nécessaires.",
+      "deliverable": "Fiche comparative avec conclusion taxonomique prudente.",
+      "learning_outcome_ids": [
+        "MYC-R04-LO01",
+        "MYC-R04-LO02"
+      ]
+    },
+    {
+      "id": "MYC-R04-ACT02",
+      "activity_type": "data_analysis",
+      "title": "Lire un résultat de comparaison de séquences",
+      "instructions": "Utiliser un tableau pédagogique fictif de résultats de comparaison comprenant couverture, similarité, longueur et provenance des références. Comparer les correspondances et expliquer pourquoi le meilleur score ne suffit pas toujours à établir une identification spécifique.",
+      "deliverable": "Rapport d'interprétation indiquant le niveau de confiance et les limites.",
+      "learning_outcome_ids": [
+        "MYC-R04-LO03",
+        "MYC-R04-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R04-ACT03",
+      "activity_type": "exercise",
+      "title": "Construire une chaîne de preuve taxonomique",
+      "instructions": "Pour un cas documentaire, organiser les preuves morphologiques, écologiques et moléculaires. Signaler les éventuelles contradictions et proposer les vérifications qui permettraient de renforcer ou de réviser l'identification.",
+      "deliverable": "Matrice de preuves et justification de la conclusion.",
+      "learning_outcome_ids": [
+        "MYC-R04-LO01",
+        "MYC-R04-LO02",
+        "MYC-R04-LO04"
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "MYC-R04-AS01",
+      "assessment_type": "quiz",
+      "title": "Concepts de systématique et nomenclature",
+      "weight_percent": 20,
+      "learning_outcome_ids": [
+        "MYC-R04-LO01"
+      ]
+    },
+    {
+      "id": "MYC-R04-AS02",
+      "assessment_type": "report",
+      "title": "Évaluation de caractères morphologiques et écologiques",
+      "weight_percent": 30,
+      "learning_outcome_ids": [
+        "MYC-R04-LO02"
+      ]
+    },
+    {
+      "id": "MYC-R04-AS03",
+      "assessment_type": "data_analysis",
+      "title": "Interprétation critique de données moléculaires",
+      "weight_percent": 50,
+      "learning_outcome_ids": [
+        "MYC-R04-LO03",
+        "MYC-R04-LO04"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "resource_type": "article",
+      "title": "Nuclear ribosomal internal transcribed spacer (ITS) region as a universal DNA barcode marker for Fungi",
+      "url": "https://doi.org/10.1073/pnas.1117018109",
+      "attribution": "Schoch, C. L. et al. (2012). Proceedings of the National Academy of Sciences, 109(16), 6241–6246."
+    },
+    {
+      "resource_type": "article",
+      "title": "Unambiguous identification of fungi: where do we stand and how accurate and precise is fungal DNA barcoding?",
+      "url": "https://doi.org/10.1186/s43008-020-00033-z",
+      "attribution": "Lücking, R. et al. (2020). IMA Fungus, 11, 14."
+    },
+    {
+      "resource_type": "article",
+      "title": "Fungal identification using molecular tools: a primer for the natural products research community",
+      "url": "https://doi.org/10.1021/acs.jnatprod.6b01085",
+      "attribution": "Raja, H. A. et al. (2017). Journal of Natural Products, 80(3), 756–770."
+    }
+  ]
+}
