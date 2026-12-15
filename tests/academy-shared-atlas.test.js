@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { catalogueMap } from "../src/catalogue-map.js";
 import { cataloguePathways } from "../src/catalogue-pathways.js";
 import { buildAcademyCatalogueGraph } from "../src/features/atlas/adapters/academy-catalogue-graph.js";
@@ -105,7 +106,7 @@ test("shared Atlas stylesheet no longer carries the retired SVG renderer", async
 test("Academy pins the exact merged public shared engine snapshot", async () => {
   const { readFile } = await import("node:fs/promises");
   const syncScript = await readFile(new URL("../scripts/sync-shared-2d-engine.mjs", import.meta.url), "utf8");
-  assert.match(syncScript, /const sourceCommit = "1f9f3b0618ef704e288e72d7e50cd7a9160a73e3"/);
+  assert.match(syncScript, /const sourceCommit = "3c2c2f4a441d9ac5aeb28d275f65d0eb15a1c948"/);
   assert.ok(syncScript.includes("ecosystem-core/explorer-2d-network.js"));
   assert.ok(syncScript.includes("ecosystem-core/explorer-2d-pixi.js"));
 });
@@ -168,4 +169,17 @@ test("Petri-sphere layout is deterministic and visual anastomoses do not alter N
     second.nodes.map(({ id, x, y, shell }) => [id, x, y, shell]));
   assert.deepEqual(graph.edges.map((edge) => edge.id), before);
   assert.ok(first.edges.filter((edge) => edge.interterritory).every((edge) => edge.visualOnly && edge.anastomosis));
+});
+
+
+test("Academy keeps the pinned shared Petri engine and enables sector-local hyphae", () => {
+  const network = readFileSync(new URL("../src/features/atlas/shared/explorer-2d-network.js", import.meta.url), "utf8");
+  const renderer = readFileSync(new URL("../src/features/atlas/shared/explorer-2d-pixi.js", import.meta.url), "utf8");
+  const syncScript = readFileSync(new URL("../scripts/sync-shared-2d-engine.mjs", import.meta.url), "utf8");
+  assert.ok(syncScript.includes("3c2c2f4a441d9ac5aeb28d275f65d0eb15a1c948"));
+  assert.ok(network.includes('options.layoutMode === "petri-sphere"'));
+  assert.ok(network.includes("options.petriLocalAnastomoses === true"));
+  assert.ok(network.includes("const radial = Math.max(24, radialBase);"));
+  assert.ok(renderer.includes("canvas.dataset.visibleNodeLabels="));
+  assert.ok(renderer.includes("n.data?.shortLabel"));
 });

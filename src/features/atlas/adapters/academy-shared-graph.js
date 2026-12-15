@@ -121,6 +121,8 @@ export function createAcademySharedAtlas({ graph, seed = "ba-labs-academy-shared
 
   const network = createVernpixiNetwork(roots, {
     layoutMode: "petri-sphere",
+    // Academy opts into sector-local hyphae; other shared-engine consumers keep their own link policy.
+    petriLocalAnastomoses: true,
     coreRootId: core.id,
     rootLayoutIds: ["myco", ...universeSources.map((source) => source.layoutId)],
     rootAnchors: ANCHORS,

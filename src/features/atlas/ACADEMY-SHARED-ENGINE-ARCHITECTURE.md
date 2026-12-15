@@ -12,11 +12,11 @@ The Atlas is a **radially layered, recursively sectorized mycelial colony**, not
 2. **First sphere:** exactly eight disciplinary universes occupy one circular shell at equal angular intervals.
 3. **Second sphere:** each universe expands outward inside its own reserved angular territory.
 4. **Further spheres:** every child divides its parent's angular territory into weighted sub-sectors; descendants remain inside that territory at every depth.
-5. **Biological texture:** branch curvature, small bounded angular/radial variation, tapered terminal hyphae and a restrained ring of inter-universe anastomoses soften the geometry without destroying its hierarchy.
+5. **Biological texture:** curved primary hyphae, tapered terminal branches, deterministic angular variation, sector-local sibling anastomoses and a restrained ring of eight inter-universe bridges soften the geometry without destroying its hierarchy. Radial jitter is disabled: each generation occupies an exact concentric shell.
 
-Sector widths are proportional to descendant mass. Positive angular gaps are reserved between siblings, including the circular wrap gap around the MYCOLOGIE core. Deterministic jitter is strictly bounded by each assigned sector. No relaxation or territory-packing step may move a node across its assigned sector.
+Sector widths are proportional to descendant mass. Positive angular gaps are reserved between siblings, including the circular wrap gap around the MYCOLOGIE core. Deterministic angular variation is strictly bounded by each assigned sector. Radial coordinates are exact per generation. No relaxation or territory-packing step may move a node across its assigned sector.
 
-The MYCOLOGIE subtree occupies a compact inner colony around the central nucleus. The eight disciplinary universes begin on the first outer shell and grow through subsequent shells. This keeps the central mycological identity legible while preserving the full academic hierarchy.
+The MYCOLOGIE subtree occupies a compact inner colony around the central nucleus. The eight disciplinary universes begin on the first outer shell and grow through subsequent exact shells. Within each universe, visual-only local anastomoses connect sibling hyphae under the same parent; their curves bend inward and remain inside that parent's angular sector. This creates a reticulated colony without changing academic parentage.
 
 ## Scientific roots
 
@@ -39,7 +39,7 @@ The canonical Academy catalogue remains the source of truth. The eight source bi
 
 ## Rendering and interaction
 
-The shared PixiJS renderer owns filaments, junctions, tapered terminal hyphae, labels, zoom-dependent detail and motion. Label placement must avoid overlap and remain inside the viewport on desktop and mobile. Camera, pointer interaction, selection and route navigation remain independent of geometry.
+The shared PixiJS renderer owns filaments, junctions, tapered terminal hyphae, local and inter-universe anastomoses, labels, zoom-dependent detail and motion. Academy opts into sector-local hyphae with `petriLocalAnastomoses: true`; consumers with their own local-link policy leave this option disabled. Label placement must avoid overlap and remain inside the viewport on desktop and mobile. Camera, pointer interaction, selection and route navigation remain independent of geometry.
 
 ## Acceptance checks
 
@@ -48,7 +48,7 @@ The shared PixiJS renderer owns filaments, junctions, tapered terminal hyphae, l
 - Every hierarchy child remains within its parent's recursively allocated angular sector.
 - Every generation expands to a larger shell within its territory.
 - Sibling sectors retain positive gaps, with adaptive reduction only when mathematically necessary.
-- The eight universe territories connect through a controlled ring of visual-only anastomoses.
+- Every universe contains local visual-only anastomoses between sibling branches under the same parent sector.
 - All canonical Academy IDs, relations and routes remain unchanged.
 - Identical inputs produce identical coordinates.
 - Desktop, mobile, reduced-motion, keyboard and label-collision checks pass before publication.

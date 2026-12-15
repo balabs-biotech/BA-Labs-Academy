@@ -22,15 +22,15 @@ Chaque univers reçoit un secteur angulaire réservé sur la sphère suivante. S
 - Les limites de secteur sont explicites et conservées dans les métadonnées géométriques.
 - Un enfant ne peut jamais sortir du secteur de son parent.
 - Un espace angulaire positif sépare les secteurs frères ; l'écart est réduit uniformément si la densité rend la marge initiale impossible.
-- La variation déterministe d'angle et de rayon reste bornée à l'intérieur du secteur.
-- Chaque génération progresse vers une sphère de rayon supérieur.
+- La variation déterministe d'angle reste bornée à l'intérieur du secteur.
+- Le rayon est exact pour chaque génération : tous les nœuds d'une même génération occupent la même sphère concentrique.
 - L'ajout d'un contenu dans un univers ne doit pas redistribuer arbitrairement les autres univers.
 
 Les courbes de Bézier asymétriques, les épaisseurs décroissantes et les hyphes secondaires fines donnent l'apparence biologique. Elles ne modifient jamais la topologie académique.
 
 ## 4. Anastomoses
 
-Les territoires restent distincts et lisibles. Les connexions inter-univers sont limitées à un anneau de huit anastomoses visuelles entre territoires voisins. Elles sont explicitement marquées comme visuelles et ne créent aucune relation pédagogique ou parenté Notion. Les relations documentées conservent leur provenance et sont rendues séparément.
+Les territoires restent distincts et lisibles. À l'intérieur de chaque univers, des anastomoses locales relient des hyphes frères issus du même parent. Les extrémités restent dans le même secteur et les courbes se replient vers le parent. Ces liens sont visuels, n'altèrent pas la parenté et sont activés explicitement pour Academy. Les connexions inter-univers restent limitées à un anneau de huit anastomoses visuelles entre territoires voisins. Elles ne créent aucune relation pédagogique ou parenté Notion. Les relations documentées conservent leur provenance et sont rendues séparément.
 
 Aucune relaxation globale ni aucun solveur de répulsion ne peut déplacer les nœuds hors de leurs secteurs.
 
@@ -55,7 +55,8 @@ Les huit univers gardent leurs adaptateurs et sources indépendants. Les identif
 3. Les secteurs hiérarchiques sont récursifs, disjoints et sans fuite entre univers.
 4. Les générations s'étendent sur des rayons croissants.
 5. Les hyphes restent organiques sans détruire la lecture sphérique.
-6. Les anastomoses forment un maillage périphérique contrôlé.
-7. Les 330 identifiants canoniques, les relations et les routes sont préservés.
-8. La géométrie est déterministe.
-9. Tests, build et vérifications Chromium/WebGL desktop et mobile passent avant publication.
+6. Chaque univers possède un maillage hyphal local, limité à ses secteurs parents.
+7. Les huit univers sont reliés par huit anastomoses périphériques visuelles.
+8. Les 330 identifiants canoniques, les relations et les routes sont préservés.
+9. La géométrie est déterministe.
+10. Tests, build et vérifications Chromium/WebGL desktop et mobile passent avant publication.

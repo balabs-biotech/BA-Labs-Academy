@@ -62,6 +62,37 @@ test("successive generations expand through ordered concentric shells", () => {
   }
 });
 
+test("each scientific universe receives local hyphal anastomoses inside its own parent sectors", () => {
+  const atlas = atlasFixture();
+  const local = atlas.edges.filter((edge) => edge.localAnastomosis === true);
+  assert.ok(local.length >= 8);
+  const universes = atlas.nodes.filter((node) => node.level === 0 && node.id !== "department:MYC");
+  assert.equal(universes.length, 8);
+  for (const root of universes) {
+    assert.ok(local.some((edge) => edge.a.rootId === root.id),
+      root.id + " must contain at least one local hyphal connection");
+  }
+  for (const edge of local) {
+    assert.equal(edge.a.rootId, edge.b.rootId);
+    assert.equal(edge.a.parent, edge.b.parent);
+    assert.equal(edge.parentId, edge.a.parent);
+    assert.ok(edge.visualOnly && edge.anastomosis && edge.cross);
+    const parent = atlas.byId.get(edge.parentId);
+    assert.ok(parent);
+    for (const endpoint of [edge.a, edge.b]) {
+      assert.ok(endpoint.sector.start >= parent.sector.start - 1e-10);
+      assert.ok(endpoint.sector.end <= parent.sector.end + 1e-10);
+    }
+    const midpoint = { x: (edge.a.x + edge.b.x) / 2, y: (edge.a.y + edge.b.y) / 2 };
+    const towardParent = { x: parent.x - midpoint.x, y: parent.y - midpoint.y };
+    assert.ok(edge.tangentA.x * towardParent.x + edge.tangentA.y * towardParent.y > 0);
+    assert.ok(Math.abs(edge.tangentA.x + edge.tangentB.x) < 1e-10);
+    assert.ok(Math.abs(edge.tangentA.y + edge.tangentB.y) < 1e-10);
+  }
+  assert.equal(atlas.metrics.localAnastomoses, local.length);
+  assert.equal(atlas.metrics.interterritoryAnastomoses, 8);
+});
+
 test("the eight satellite territories connect through a controlled Petri-ring of eight anastomoses", () => {
   const atlas = atlasFixture();
   const bridges = atlas.edges.filter((edge) => edge.interterritory === true);
