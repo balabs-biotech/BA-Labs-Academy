@@ -88,11 +88,19 @@ test("competency records and mappings inherit content or assessment access", () 
 });
 
 test("anonymous roles cannot read assessment attempts or responses", () => {
-  assert.match(sql, /revoke select on public\\.academy_assessment_attempts from anon/i);
-  assert.match(sql, /revoke select on public\\.academy_assessment_responses from anon/i);
-  assert.match(sql, /Academy learner reads own attempts/);
-  assert.match(sql, /Academy learner reads submitted own responses/);
-  assert.match(sql, /t\\.status = 'SUBMITTED'/);
+  assert.ok(sql.includes("revoke select on public.academy_assessment_attempts from anon;"));
+  assert.ok(sql.includes("revoke select on public.academy_assessment_responses from anon;"));
+  assert.ok(sql.includes("Academy learner reads own attempts"));
+  assert.ok(sql.includes("Academy learner reads submitted own responses"));
+  assert.ok(sql.includes("t.status = 'SUBMITTED'"));
+});
+
+test("premium assessments can start only after entitlement resolution", () => {
+  assert.ok(sql.includes("create or replace function public.academy_start_assessment"));
+  assert.ok(sql.includes("a.visibility = 'PUBLIC'"));
+  assert.ok(sql.includes("private.academy_user_has_assessment_access(a.id)"));
+  assert.ok(sql.includes("Maximum number of attempts reached"));
+  assert.ok(spec.includes("réponses ne sont lisibles qu'après soumission"));
 });
 
 test("premium assessments can start only after entitlement resolution", () => {
