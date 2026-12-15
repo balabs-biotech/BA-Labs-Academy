@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.2.0",
+  "content_version": "0.1",
+  "resource_type": "learning_module",
+  "learning_level": "intermediate",
+  "language_code": "fr",
+  "title": "Champignons et plantes : mycorhizes, endophytes et maladies",
+  "summary": "Étudier les principales formes d'association entre champignons et plantes, leurs mécanismes écologiques, leurs bénéfices ou effets délétères et les limites de leur interprétation en contexte naturel et appliqué.",
+  "editorial_ref": "MYC-R06",
+  "learning_outcomes": [
+    {
+      "id": "MYC-R06-LO01",
+      "verb": "Distinguer",
+      "description": "Distinguer les principales formes d'associations entre champignons et plantes selon leur localisation, leur fonctionnement et leurs effets.",
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Types d'association différenciés",
+        "Effets replacés dans leur contexte écologique"
+      ]
+    },
+    {
+      "id": "MYC-R06-LO02",
+      "verb": "Expliquer",
+      "description": "Expliquer les échanges et les mécanismes généraux impliqués dans les symbioses mycorhiziennes.",
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Partenaires et ressources échangées identifiés",
+        "Variabilité des associations signalée"
+      ]
+    },
+    {
+      "id": "MYC-R06-LO03",
+      "verb": "Analyser",
+      "description": "Analyser les effets possibles des champignons endophytes et phytopathogènes sur la physiologie et la santé des plantes.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Bénéfices et effets négatifs distingués",
+        "Influence de l'hôte et de l'environnement prise en compte"
+      ]
+    },
+    {
+      "id": "MYC-R06-LO04",
+      "verb": "Évaluer",
+      "description": "Évaluer la solidité d'une affirmation sur un effet bénéfique ou pathogène d'un champignon associé à une plante.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Preuves et niveau d'organisation distingués",
+        "Limites de généralisation explicitées"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "MYC-R06-L01",
+      "sequence_order": 1,
+      "title": "Panorama des associations champignons–plantes",
+      "estimated_duration_minutes": 50,
+      "body_markdown": "Les champignons associés aux plantes comprennent des symbiotes mutualistes, des endophytes, des pathogènes et des organismes opportunistes. Ces catégories décrivent des relations ou des localisations et ne sont pas toujours exclusives. Un champignon peut avoir des effets différents selon l'hôte, le tissu, le stade de développement et les conditions environnementales.\\n\\nLe terme endophyte désigne généralement un organisme vivant à l'intérieur des tissus végétaux sans symptômes apparents au moment de l'observation. L'absence de symptômes ne démontre pas à elle seule un bénéfice pour la plante. De même, la présence d'un champignon dans un tissu ne suffit pas à établir son rôle fonctionnel. Il faut distinguer localisation, identité taxonomique, fonction et effet net sur l'hôte.",
+      "learning_outcome_ids": [
+        "MYC-R06-LO01",
+        "MYC-R06-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R06-L02",
+      "sequence_order": 2,
+      "title": "Mycorhizes et échanges entre partenaires",
+      "estimated_duration_minutes": 60,
+      "body_markdown": "Les mycorhizes sont des associations entre des champignons et les racines de plantes. Dans de nombreuses associations, le champignon reçoit des composés carbonés de la plante et contribue à l'acquisition de nutriments minéraux, notamment le phosphore et parfois l'azote. Les réseaux fongiques peuvent étendre la zone d'exploration au-delà de la surface racinaire immédiate.\\n\\nOn distingue plusieurs grands types de mycorhizes, dont les ectomycorhizes et les mycorhizes arbusculaires, qui diffèrent par leur organisation et leurs partenaires. Les bénéfices ne sont pas constants : ils dépendent de la disponibilité des ressources, de l'identité des partenaires, du contexte du sol et des coûts de l'association. Il faut éviter de présenter toute mycorhize comme systématiquement bénéfique ou de généraliser un type d'association à toutes les plantes.",
+      "learning_outcome_ids": [
+        "MYC-R06-LO01",
+        "MYC-R06-LO02"
+      ]
+    },
+    {
+      "id": "MYC-R06-L03",
+      "sequence_order": 3,
+      "title": "Endophytes et effets dépendants du contexte",
+      "estimated_duration_minutes": 55,
+      "body_markdown": "Les champignons endophytes colonisent des tissus végétaux sans provoquer nécessairement de symptômes visibles au moment de l'étude. Certains peuvent contribuer à la tolérance à des stress, modifier les interactions avec les herbivores ou influencer la croissance. D'autres peuvent rester neutres dans un contexte donné, devenir opportunistes ou être associés à des effets défavorables.\\n\\nLes effets dépendent de la combinaison hôte–champignon–environnement et peuvent changer au cours du temps. Une association observée dans une plante ne prouve pas que l'organisme améliore sa performance. Pour établir un effet, il faut des comparaisons adaptées, des témoins pertinents et des indicateurs définis. Les résultats obtenus sur une espèce végétale ou un environnement ne sont pas automatiquement transférables à d'autres systèmes.",
+      "learning_outcome_ids": [
+        "MYC-R06-LO03",
+        "MYC-R06-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R06-L04",
+      "sequence_order": 4,
+      "title": "Phytopathogènes fongiques et interprétation des symptômes",
+      "estimated_duration_minutes": 60,
+      "body_markdown": "Les champignons phytopathogènes peuvent affecter différents organes végétaux et provoquer des symptômes tels que nécroses, flétrissements, pourritures, taches ou déformations. Les symptômes sont des réponses de la plante et ne constituent pas toujours des signes spécifiques de l'agent causal. Des facteurs abiotiques, des bactéries, des oomycètes, des virus ou plusieurs agents combinés peuvent produire des manifestations proches.\\n\\nL'analyse phytopathologique distingue symptôme, signe de l'agent, association statistique et causalité démontrée. L'identification repose sur un faisceau d'indices adaptés au contexte et peut nécessiter des analyses spécialisées. Une observation visuelle seule ne justifie pas un diagnostic définitif ni une recommandation de traitement. La prévention et la gestion doivent s'appuyer sur des diagnostics validés, la connaissance de l'hôte et une évaluation des risques.",
+      "learning_outcome_ids": [
+        "MYC-R06-LO01",
+        "MYC-R06-LO03",
+        "MYC-R06-LO04"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "MYC-R06-ACT01",
+      "activity_type": "case_study",
+      "title": "Comparer trois associations plante–champignon",
+      "instructions": "À partir de dossiers documentaires sur une mycorhize, un endophyte et un champignon pathogène, comparer localisation, partenaires, effets rapportés et niveau de preuve. Identifier les informations qui manquent pour conclure à un bénéfice ou à un dommage.",
+      "deliverable": "Tableau comparatif avec évaluation du niveau de preuve.",
+      "learning_outcome_ids": [
+        "MYC-R06-LO01",
+        "MYC-R06-LO02",
+        "MYC-R06-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R06-ACT02",
+      "activity_type": "data_analysis",
+      "title": "Interpréter un essai de symbiose mycorhizienne",
+      "instructions": "Analyser un jeu de données pédagogique comparant plusieurs combinaisons plante–champignon et niveaux de disponibilité en nutriments. Distinguer effet principal, interaction et variabilité, puis préciser les limites de généralisation à d'autres sols ou espèces.",
+      "deliverable": "Graphique commenté et interprétation écologique prudente.",
+      "learning_outcome_ids": [
+        "MYC-R06-LO02",
+        "MYC-R06-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R06-ACT03",
+      "activity_type": "exercise",
+      "title": "Distinguer symptômes et diagnostic phytopathologique",
+      "instructions": "À partir de photographies et de descriptions de symptômes, proposer plusieurs hypothèses explicatives et indiquer les informations ou examens qui permettraient de les départager. Ne pas attribuer un agent causal sur la seule apparence d'un symptôme.",
+      "deliverable": "Arbre d'hypothèses diagnostiques et justification des limites.",
+      "learning_outcome_ids": [
+        "MYC-R06-LO03",
+        "MYC-R06-LO04"
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "MYC-R06-AS01",
+      "assessment_type": "quiz",
+      "title": "Types d'associations champignons–plantes",
+      "weight_percent": 20,
+      "learning_outcome_ids": [
+        "MYC-R06-LO01"
+      ]
+    },
+    {
+      "id": "MYC-R06-AS02",
+      "assessment_type": "data_analysis",
+      "title": "Analyse d'un système mycorhizien",
+      "weight_percent": 35,
+      "learning_outcome_ids": [
+        "MYC-R06-LO02",
+        "MYC-R06-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R06-AS03",
+      "assessment_type": "report",
+      "title": "Étude critique d'une association endophytique ou pathogène",
+      "weight_percent": 45,
+      "learning_outcome_ids": [
+        "MYC-R06-LO03",
+        "MYC-R06-LO04"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "resource_type": "article",
+      "title": "The ecology of mycorrhizal symbioses",
+      "url": "https://doi.org/10.1146/annurev.ecolsys.38.091206.095924",
+      "attribution": "Smith, S. E. & Read, D. J. (2008). Mycorrhizal Symbiosis, 3rd edition. Référence générale sur les associations mycorhiziennes."
+    },
+    {
+      "resource_type": "article",
+      "title": "The fungal endophyte continuum",
+      "url": "https://doi.org/10.1016/j.funeco.2009.01.004",
+      "attribution": "Schulz, B. & Boyle, C. (2005). Mycological Research, 109(6), 661–686."
+    },
+    {
+      "resource_type": "article",
+      "title": "Fungal endophytes: diversity and functional roles",
+      "url": "https://doi.org/10.1016/j.funeco.2014.01.003",
+      "attribution": "Rodriguez et al. Référence de synthèse sur la diversité et les fonctions des endophytes."
+    },
+    {
+      "resource_type": "book",
+      "title": "Plant Pathology, 5th edition",
+      "url": "https://doi.org/10.1016/C2009-0-02037-6",
+      "attribution": "Agrios, G. N. (2005). Elsevier Academic Press."
+    }
+  ]
+}
