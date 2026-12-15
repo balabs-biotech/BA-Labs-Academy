@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const edge = await readFile(new URL("../supabase/functions/academy-submit-access-application/index.ts", import.meta.url), "utf8");
 const sql = await readFile(new URL("../docs/migrations/drafts/academy-learner-admission-v1.sql", import.meta.url), "utf8");
+const config = await readFile(new URL("../supabase/config.toml", import.meta.url), "utf8");
 
 test("public application Edge Function fails closed on unlisted origins and unsupported methods", () => {
   assert.ok(edge.includes("ACADEMY_ALLOWED_ORIGINS"));
@@ -44,4 +45,9 @@ test("public admission applies a persistent keyed-IP rate limit before Turnstile
   assert.ok(sql.includes("create table public.academy_access_submission_rate_limits"));
   assert.ok(sql.includes("create or replace function public.academy_consume_access_submission_rate_limit"));
   assert.ok(sql.includes("grant execute on function public.academy_consume_access_submission_rate_limit(text,integer,integer) to service_role"));
+});
+
+test("only the public application endpoint disables platform JWT verification", () => {
+  assert.match(config, /\[functions\.academy-submit-access-application\][\s\S]*verify_jwt\s*=\s*false/);
+  assert.doesNotMatch(config, /\[functions\.(academy-issue-access-code|academy-redeem-access-code)\][\s\S]*verify_jwt\s*=\s*false/);
 });
