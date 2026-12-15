@@ -129,6 +129,30 @@ Ils ne doivent pas être poussés automatiquement. Il faut d'abord vérifier si 
 
 Ces entrées peuvent correspondre à des migrations historiques supprimées ou non versionnées dans le dépôt actuel. Elles ne doivent pas être recréées sous un nouveau nom sans preuve.
 
+## 4 bis. Restauration des 15 sources historiques
+
+Les 15 migrations DB-only ont été extraites du champ `statements[1]` du journal Supabase, puis recréées dans `supabase/migrations/` sur la branche de travail `docs/learner-admission-access-contract-v1`, avec le numéro de version réellement enregistré. La longueur de chaque fichier recréé a été vérifiée contre la longueur de la source stockée.
+
+Fichiers restaurés :
+
+- `20261120232353_academy_public_registry_v1.sql`
+- `20261120232837_academy_fk_performance_indexes_v1.sql`
+- `20261120232937_academy_public_readonly_grants_v1.sql`
+- `20261120233059_academy_membership_foundation_v1.sql`
+- `20261120233346_academy_editorial_workflow_v1.sql`
+- `20261120233353_academy_editorial_workflow_lockdown_v1.sql`
+- `20261120233410_academy_editorial_role_guard_fix_v1.sql`
+- `20261120233424_academy_editorial_audit_index_v1.sql`
+- `20261120233539_academy_graph_publication_v1.sql`
+- `20261120233552_academy_editorial_security_hardening_v2.sql`
+- `20261120233721_academy_release_validation_and_audit_fix_v1.sql`
+- `20261120233823_academy_first_owner_bootstrap_v1.sql`
+- `20261121192530_academy_content_asset_versioning_audit_fix_v1.sql`
+- `20261121201431_academy_training_billing_controls_hardening_v1.sql`
+- `20261214211951_academy_rebootstrap_disciplinary_registry_v1.sql`
+
+**Effet :** les 15 sources qui n'étaient pas présentes localement sont désormais récupérées dans la branche de travail. Cette restauration ne résout pas les 18 différences d'empreinte, les deux fichiers locaux non enregistrés, les collisions de préfixes ni les deux noms dupliqués dans le journal. Ne pas lancer `supabase db push` à ce stade.
+
 ## 5. Duplications et collisions
 
 ### Préfixes locaux réutilisés
