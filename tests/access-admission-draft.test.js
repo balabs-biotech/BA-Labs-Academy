@@ -61,9 +61,11 @@ test("application decisions are Owner/Admin-only and use reviewable states", () 
 
 test("code registration is service-role-only and requires an approved application", () => {
   assert.ok(sql.includes("where a.id = p_application_id and a.status = 'APPROVED'"));
+  assert.ok(sql.includes("p_actor_user_id uuid"));
+  assert.ok(sql.includes("values (p_application_id,p_actor_user_id,'CODE_ISSUED'"));
   assert.ok(sql.includes("p_code_hash !~ '^[0-9a-f]{64}$' or p_expires_at <= now() then"));
-  assert.ok(sql.includes("revoke all on function public.academy_register_access_code(uuid,text,timestamptz) from public, anon, authenticated"));
-  assert.ok(sql.includes("grant execute on function public.academy_register_access_code(uuid,text,timestamptz) to service_role"));
+  assert.ok(sql.includes("revoke all on function public.academy_register_access_code(uuid,uuid,text,timestamptz) from public, anon, authenticated"));
+  assert.ok(sql.includes("grant execute on function public.academy_register_access_code(uuid,uuid,text,timestamptz) to service_role"));
 });
 
 test("entitlement suspension and revocation are Owner/Admin-only and audited", () => {
