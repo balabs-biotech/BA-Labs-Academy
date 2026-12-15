@@ -70,7 +70,7 @@ export async function loadAcademyData() {
           order: "started_at.desc"
         }, accessToken),
         readTable("academy_certificates", {
-          select: "id,certificate_code,path_id,path_version,certificate_title,result_snapshot,issued_at,revoked_at",
+          select: "certificate_code,path_id,certificate_title,revoked_at",
           order: "issued_at.desc"
         }, accessToken)
       ]).then(([enrollments, progress, memberships, pathItemProgress, assessmentAttempts, certificates]) => ({
@@ -175,7 +175,7 @@ export async function loadAcademyData() {
         readTable("academy_assessment_questions", { select: "id,assessment_id,prompt,sort_order,question_type", order: "sort_order.asc" }, accessToken).catch(() => []),
         readTable("academy_assessment_options", { select: "id,question_id,option_text,sort_order", order: "sort_order.asc" }, accessToken).catch(() => []),
         readTable("academy_path_assessments", { select: "path_id,assessment_id,sort_order,is_required,minimum_score" }, accessToken).catch(() => []),
-        readTable("academy_assessment_answer_keys", { select: "question_id,option_id" }, accessToken).catch(() => []),
+        (["OWNER","ADMIN","EDITOR"].includes(membership?.role) ? readTable("academy_assessment_answer_keys", { select: "question_id,option_id" }, accessToken).catch(() => []) : Promise.resolve([])),
         readTable("academy_assessment_competencies", { select: "assessment_id,competency_id,expected_level,minimum_score" }, accessToken).catch(() => []),
         readTable("academy_competency_prerequisites", { select: "competency_id,prerequisite_competency_id" }, accessToken).catch(() => []),
         readTable("academy_programs", { select: "id,code,slug,title,summary,objectives,program_type,target_audience,difficulty_level,estimated_duration_hours,version_label,status,visibility,published_at,updated_at", order: "updated_at.desc" }, accessToken).catch(() => []),
@@ -188,18 +188,29 @@ export async function loadAcademyData() {
         readTable("academy_program_node_paths", { select: "program_id,program_node_id,learning_path_id,path_role,sort_order,is_required" }, accessToken).catch(() => [])
       ])
     : [[], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []];
-  const [trainingPartners, trainingAgreements, trainingOfferings, trainingSessions, trainingEnrollments, trainingAttendance, trainingDocuments, trainingBilling] = accessToken
+  const isTrainingManager = ["OWNER", "ADMIN"].includes(membership?.role);
+  const isTrainingEditor = membership?.role === "EDITOR";
+  const [trainingOfferings, trainingSessions] = accessToken
     ? await Promise.all([
-        readTable("academy_training_partners", { select: "id,partner_code,legal_name,approval_number,approval_authority,approval_valid_from,approval_valid_until,approved_specialties,approved_delivery_modes,status", order: "legal_name.asc" }, accessToken).catch(() => []),
-        readTable("academy_training_agreements", { select: "id,partner_id,agreement_code,agreement_title,status,valid_from,valid_until,permitted_specialties,permitted_venues,permitted_delivery_modes,billing_responsibility,document_issuer,signed_at", order: "agreement_code.asc" }, accessToken).catch(() => []),
         readTable("academy_training_offerings", { select: "id,offering_code,title,description,specialty_code,audience_profile,delivery_regime,partner_id,agreement_id,default_duration_days,default_capacity,status", order: "created_at.desc" }, accessToken).catch(() => []),
-        readTable("academy_training_sessions", { select: "id,offering_id,session_code,starts_at,ends_at,venue_code,delivery_mode,capacity,status,registration_opens_at,registration_closes_at", order: "starts_at.desc" }, accessToken).catch(() => []),
-        readTable("academy_training_enrollments", { select: "id,session_id,user_id,participant_name,participant_email,participant_category,enrollment_status,contract_reference,invoice_reference,enrolled_at", order: "enrolled_at.desc" }, accessToken).catch(() => []),
-        readTable("academy_training_attendance", { select: "id,enrollment_id,training_date,attendance_status,attended_minutes,note,recorded_at", order: "training_date.desc" }, accessToken).catch(() => []),
-        readTable("academy_training_documents", { select: "id,enrollment_id,document_code,document_type,issuer_kind,issuer_name,issuer_reference,title,issued_at,revoked_at,revocation_reason,evidence_snapshot", order: "issued_at.desc" }, accessToken).catch(() => []),
-        readTable("academy_training_billing_records", { select: "id,enrollment_id,billing_owner,external_invoice_reference,currency_code,amount_minor_units,payment_status,accounting_note,recorded_at", order: "recorded_at.desc" }, accessToken).catch(() => [])
+        readTable("academy_training_sessions", { select: "id,offering_id,session_code,starts_at,ends_at,venue_code,delivery_mode,capacity,status,registration_opens_at,registration_closes_at", order: "starts_at.desc" }, accessToken).catch(() => [])
       ])
-    : [[], [], [], [], [], [], [], []];
+    : [[], []];
+  let trainingPartners = [], trainingAgreements = [], trainingEnrollments = [], trainingAttendance = [], trainingDocuments = [], trainingBilling = [];
+  if (accessToken && isTrainingManager) {
+    [trainingPartners, trainingAgreements, trainingEnrollments, trainingAttendance, trainingDocuments, trainingBilling] = await Promise.all([
+      readTable("academy_training_partners", { select: "id,partner_code,legal_name,approval_number,approval_authority,approval_valid_from,approval_valid_until,approved_specialties,approved_delivery_modes,status", order: "legal_name.asc" }, accessToken).catch(() => []),
+      readTable("academy_training_agreements", { select: "id,partner_id,agreement_code,agreement_title,status,valid_from,valid_until,permitted_specialties,permitted_venues,permitted_delivery_modes,billing_responsibility,document_issuer,signed_at", order: "agreement_code.asc" }, accessToken).catch(() => []),
+      readTable("academy_training_enrollments", { select: "id,session_id,user_id,participant_name,participant_email,participant_category,enrollment_status,contract_reference,invoice_reference,enrolled_at", order: "enrolled_at.desc" }, accessToken).catch(() => []),
+      readTable("academy_training_attendance", { select: "id,enrollment_id,training_date,attendance_status,attended_minutes,note,recorded_at", order: "training_date.desc" }, accessToken).catch(() => []),
+      readTable("academy_training_documents", { select: "id,enrollment_id,document_code,document_type,issuer_kind,issuer_name,issuer_reference,title,issued_at,revoked_at,revocation_reason,evidence_snapshot", order: "issued_at.desc" }, accessToken).catch(() => []),
+      readTable("academy_training_billing_records", { select: "id,enrollment_id,billing_owner,external_invoice_reference,currency_code,amount_minor_units,payment_status,accounting_note,recorded_at", order: "recorded_at.desc" }, accessToken).catch(() => [])
+    ]);
+  } else if (accessToken && isTrainingEditor) {
+    const workspace = await callEditorialRpc("academy_get_training_attendance_workspace", {}, "Chargement des présences impossible").catch(() => ({}));
+    trainingEnrollments = workspace.enrollments || [];
+    trainingAttendance = workspace.attendance || [];
+  }
   const [publicTrainingOfferings, publicTrainingSessions] = await Promise.all([
     readTable("academy_training_offerings", { select: "id,offering_code,title,description,specialty_code,audience_profile,delivery_regime,default_duration_days", status: "eq.ACTIVE", order: "title.asc" }).catch(() => []),
     readTable("academy_training_sessions", { select: "id,offering_id,session_code,starts_at,ends_at,delivery_mode,registration_opens_at,registration_closes_at", status: "eq.OPEN", order: "starts_at.asc" }).catch(() => [])
@@ -292,6 +303,19 @@ async function callEditorialRpc(name, payload, errorLabel) {
   const response = await fetch(`${API}/rpc/${name}`, {
     method: "POST",
     headers: { ...headers, Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`${errorLabel} (HTTP ${response.status})${detail ? `: ${detail.slice(0, 220)}` : ""}`);
+  }
+  return response.json();
+}
+
+async function callPublicRpc(name, payload, errorLabel) {
+  const response = await fetch(`${API}/rpc/${name}`, {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   });
   if (!response.ok) {
@@ -404,7 +428,7 @@ export function issuePathCertificate(pathId) {
  return callEditorialRpc("academy_issue_path_certificate",{p_path_id:pathId},"Émission du certificat impossible");
 }
 export function verifyCertificate(code) {
- return callEditorialRpc("academy_verify_certificate",{p_certificate_code:code},"Vérification du certificat impossible");
+ return callPublicRpc("academy_verify_certificate",{p_certificate_code:code},"Vérification du certificat impossible");
 }
 
 export function saveCompetencyDomains(competencyId, domainCodes) {
@@ -458,11 +482,10 @@ export async function verifyTrainingDocument(token) {
   return Array.isArray(rows) ? (rows[0] || null) : rows;
 }
 
-export function enrollInTrainingSession(sessionId, participantName, participantEmail, participantCategory = "OTHER") {
+export function enrollInTrainingSession(sessionId, participantName, participantCategory = "OTHER") {
   return callEditorialRpc("academy_enroll_training_session", {
     p_session_id: sessionId,
     p_participant_name: participantName,
-    p_participant_email: participantEmail,
     p_participant_category: participantCategory
   }, "Inscription à la session impossible");
 }
