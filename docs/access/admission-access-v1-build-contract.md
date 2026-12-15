@@ -67,11 +67,23 @@ L'état de candidature passe à `ENROLLED` après consommation du code. Une adre
 
 Les secrets Supabase privilégiés et le secret HMAC restent exclusivement dans les secrets Edge Function. Le navigateur GitHub Pages ne reçoit jamais ces secrets.
 
+## Limitation de débit persistante préparée
+
+- Clé de regroupement : HMAC-SHA-256 de l'adresse IP reçue dans `cf-connecting-ip`; aucune adresse IP brute n'est envoyée à Postgres ni conservée dans la table.
+- Fenêtre fixe : 1 heure; seuil : 10 soumissions par IP et par fenêtre.
+- Stockage : `academy_access_submission_rate_limits`; RPC atomique `academy_consume_access_submission_rate_limit`, exécutable uniquement par `service_role`.
+- La fonction Edge échoue fermée si l'en-tête IP manque/est invalide, si le secret HMAC manque, ou si la RPC est indisponible. Une réponse `429` inclut `Retry-After`.
+- Nettoyage opportuniste des lignes inactives depuis 48 heures; ce mécanisme doit être surveillé et pourra être remplacé par une tâche de maintenance dédiée si le volume augmente.
+
+Secret Edge requis : `RATE_LIMIT_HMAC_SECRET` (au moins 32 caractères aléatoires, distinct du secret Turnstile).
+
+**Vérification obligatoire avant activation :** Supabase documente la présence de `cf-connecting-ip` dans les métadonnées d'ingress, mais ne formule pas dans sa documentation une garantie complète de résistance à l'usurpation pour tous les chemins d'accès. Avant ouverture publique, tester l'endpoint sur le domaine réel avec une valeur `CF-Connecting-IP` forgée et vérifier que l'en-tête reçu par la fonction correspond toujours à l'IP de connexion réelle. Si ce contrôle échoue ou si le chemin n'est pas couvert, ne pas utiliser cette source comme identité de limitation.
+
 ## Contrôles avant activation
 
 1. Vérifier la provenance et l'état réel du schéma distant, notamment l'écart RLS non journalisé décrit dans le rapport de migration.
 2. Valider la politique de conservation des candidatures closes, la durée de validité du code et la représentation finale de `access_scope`.
-3. Compléter les Edge Functions et les tests d'autorisation, d'anti-énumération, de limitation de débit, d'invitation, de rejeu et de concurrence.
+3. Compléter les Edge Functions et les tests d'autorisation, d'anti-énumération, de limitation de débit, d'invitation, de rejeu et de concurrence; vérifier expérimentalement la fiabilité de l'en-tête IP avant d'activer le formulaire.
 4. Faire relire le SQL puis déplacer une migration validée dans `supabase/migrations/`; le manifeste devra alors être synchronisé avec le journal seulement après application explicitement autorisée.
 5. Appliquer la migration et déployer les fonctions uniquement après approbation explicite.
 
