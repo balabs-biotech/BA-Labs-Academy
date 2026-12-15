@@ -5,7 +5,7 @@
 ## Décisions de première tranche
 
 - **Remise du code : manuelle au départ.** L'émission côté serveur produit le code une seule fois et le restitue à l'administrateur autorisé. BA Labs le transmet au candidat approuvé par son canal de choix. Aucun code en clair n'est stocké.
-- **Invitation du compte :** opération distincte de la remise du code. Elle sera réalisée côté serveur par Supabase Auth Admin après validation de l'adresse. Aucun compte n'est créé lors du dépôt public de candidature.
+- **Création du compte :** elle est laissée à l'apprenant via la route d'activation, avec confirmation d'e-mail Supabase Auth. L'inscription ne crée aucun entitlement. L'accès n'est accordé qu'après approbation et consommation du code lié à l'adresse confirmée. L'invitation Auth Admin automatique n'est pas implémentée dans cette tranche.
 - **Automatisation e-mail du code :** reportée. Le mécanisme d'émission doit rester indépendant du canal de remise afin de permettre un adaptateur e-mail ultérieur sans changer le modèle d'autorisation.
 - **Entitlement :** distinct de `academy_memberships`. Les rôles `OWNER/ADMIN/EDITOR/REVIEWER` ne sont jamais attribués à un apprenant.
 
@@ -22,7 +22,7 @@ Le brouillon `academy-learner-admission-v1.sql` contient cinq tables :
 | `academy_access_submission_rate_limits` | Compteur persistant par IP pseudonymisée HMAC |
 
 Règles intégrées au brouillon :
-- RLS activée sur les quatre tables; aucune lecture publique.
+- RLS activée sur les cinq tables; aucune lecture publique.
 - Candidatures et audit lisibles uniquement par Owner/Admin.
 - Entitlement lisible par le compte concerné et Owner/Admin.
 - Codes non lisibles directement par les rôles navigateur.
@@ -56,7 +56,9 @@ Secrets/configuration requis au déploiement : `SUPABASE_URL`, `SUPABASE_SERVICE
 
 L'état de candidature passe à `ENROLLED` après consommation du code. Une adresse ne peut donc pas ouvrir une deuxième candidature tant qu'une candidature est en cours ou approuvée avec un code non consommé.
 
-## Interfaces serveur à construire
+## Interfaces serveur préparées
+
+Les trois fonctions Edge de candidature, d'émission et de consommation ont du code source dans le dépôt, mais ne sont pas déployées.
 
 | Interface | Appelant | Contrat |
 |---|---|---|
