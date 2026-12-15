@@ -78,3 +78,11 @@ test("private Storage delivery remains an explicit follow-up", () => {
   assert.match(sql, /Edge Function only signs SUPABASE_STORAGE objects/i);
   assert.match(spec, /bucket privé/);
 });
+
+test("competency records and mappings inherit content or assessment access", () => {
+  assert.match(sql, /academy_user_has_competency_access/);
+  assert.match(sql, /Academy competencies entitlement read/);
+  assert.match(sql, /Academy content competencies entitlement read/);
+  assert.match(sql, /Academy assessment competencies entitlement read/);
+  assert.match(spec, /compétences et leurs liens/);
+});
