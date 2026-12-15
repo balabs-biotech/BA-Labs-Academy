@@ -21,6 +21,7 @@ on:
       - "tests/atlas-engine/**"
       - "tests/academy-graph.test.js"
       - "tests/academy-shared-atlas.test.js"
+      - "scripts/sync-shared-2d-engine.mjs"
       - "package.json"
       - ".github/workflows/atlas-shared-engine-validation.yml"
   workflow_dispatch:
@@ -38,6 +39,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Synchronize the pinned public biological engine
+        run: npm run sync:shared-engine
       - name: Install workspace dependencies
         run: npm install --no-package-lock
       - name: Run complete test suite
