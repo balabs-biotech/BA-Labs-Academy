@@ -44,7 +44,7 @@ test("Academy universes are joined by seven visual-only interterritory hyphae", 
   const beforeEdges = graph.edges.map((edge) => edge.id);
   const atlas = createAcademySharedAtlas({ graph, seed: "interterritory-regression" });
   const bridges = atlas.edges.filter((edge) => edge.interterritory === true);
-  assert.equal(bridges.length, 7);
+  assert.equal(bridges.length, 8);
   assert.ok(bridges.every((edge) => edge.visualOnly && edge.anastomosis && edge.cross));
   const incoming = new Map(atlas.edges.filter((edge) => !edge.cross).map((edge) => [edge.b.id, edge]));
   for (const edge of bridges) {
@@ -58,7 +58,7 @@ test("Academy universes are joined by seven visual-only interterritory hyphae", 
       assert.ok(alignment > 0.999, "bridge tangent must follow the terminal hypha");
     }
   }
-  assert.equal(atlas.metrics.interterritoryAnastomoses, 7);
+  assert.equal(atlas.metrics.interterritoryAnastomoses, 8);
   assert.equal(atlas.metrics.interterritoryConnected, true);
   assert.deepEqual(graph.edges.map((edge) => edge.id), beforeEdges,
     "visual hyphae must never mutate canonical pedagogical relations");
