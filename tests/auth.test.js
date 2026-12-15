@@ -23,6 +23,8 @@ test("auth errors have a stable fallback", () => {
 test("learner signup sends the configured confirmation redirect and does not assume an immediate session", async () => {
   const auth = await import("../src/core/auth.js");
   assert.equal(typeof auth.signUpWithPassword, "function");
+  const originalWindow = globalThis.window;
+  globalThis.window = { location: { origin: "https://balabs-biotech.github.io" } };
   const originalFetch = globalThis.fetch;
   let requestUrl;
   let requestOptions;
@@ -47,5 +49,7 @@ test("learner signup sends the configured confirmation redirect and does not ass
     assert.equal(result.user.id, "learner-user-id");
   } finally {
     globalThis.fetch = originalFetch;
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
   }
 });
