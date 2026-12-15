@@ -145,6 +145,12 @@ export async function loadAcademyData() {
   ]);
   const { enrollments, progress, pathItemProgress, assessmentAttempts, certificates, membership, error: memberError } = memberRecords;
   const editorialMembers = accessToken && ['OWNER','ADMIN'].includes(membership?.role) ? await callEditorialRpc('academy_list_members', {}, 'Chargement des membres impossible').catch(() => []) : [];
+  const accessApplications = accessToken && ['OWNER','ADMIN'].includes(membership?.role)
+    ? await readTable("academy_access_applications", {
+        select: "id,full_name,email_normalized,requested_scope,approved_scope,status,reviewed_by,reviewed_at,decision_note,created_at,updated_at",
+        order: "created_at.desc"
+      }, accessToken).catch(() => [])
+    : [];
   const [editorialPaths, editorialDepartments, editorialDomains, editorialCompetencies, editorialContentCompetencies, editorialCompetencyDomains, editorialContent, editorialDepartmentLinks, editorialDomainLinks, editorialContentAssets, editorialAssessments, editorialAssessmentQuestions, editorialAssessmentOptions, editorialPathAssessments, editorialAssessmentAnswerKeys, editorialAssessmentCompetencies, editorialCompetencyPrerequisites, editorialPrograms, editorialProgramDepartments, editorialProgramDomains, editorialProgramNodes, editorialProgramNodeCompetencies, editorialProgramNodeResources, editorialProgramNodeAssessments, editorialProgramNodePaths] = accessToken
     ? await Promise.all([
         readTable("academy_learning_paths", {
@@ -212,8 +218,73 @@ export async function loadAcademyData() {
     enrollments, progress, pathItemProgress, assessmentAttempts, certificates, membership, memberError, editorialMembers, nodes, edges,
     assessments, assessmentQuestions, assessmentOptions, pathAssessments,
     editorialAssessments, editorialAssessmentQuestions, editorialAssessmentOptions, editorialPathAssessments, editorialAssessmentCompetencies, editorialCompetencyPrerequisites, editorialPrograms, editorialProgramDepartments, editorialProgramDomains, editorialProgramNodes, editorialProgramNodeCompetencies, editorialProgramNodeResources, editorialProgramNodeAssessments, editorialProgramNodePaths,
-    trainingPartners, trainingAgreements, trainingOfferings, trainingSessions, trainingEnrollments, trainingAttendance, trainingDocuments, trainingBilling
+    trainingPartners, trainingAgreements, trainingOfferings, trainingSessions, trainingEnrollments, trainingAttendance, trainingDocuments, trainingBilling,
+    accessApplications
   };
+}
+
+
+async function callAdmissionEdgeFunction(name, payload, requiresAuth = false) {
+  const accessToken = requiresAuth ? await getAccessToken() : null;
+  if (requiresAuth && !accessToken) throw new Error("Connecte-toi pour effectuer cette opération.");
+  const requestHeaders = {
+    apikey: SUPABASE_PUBLISHABLE_KEY,
+    "Content-Type": "application/json",
+    Accept: "application/json"
+  };
+  if (accessToken) requestHeaders.Authorization = `Bearer ${accessToken}`;
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
+    method: "POST",
+    headers: requestHeaders,
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(result.error || `Opération d’accès impossible (HTTP ${response.status}).`);
+  }
+  return result;
+}
+
+export function submitAccessApplication(application) {
+  return callAdmissionEdgeFunction("academy-submit-access-application", {
+    fullName: application.fullName,
+    email: application.email,
+    requestedScope: application.requestedScope,
+    motivation: application.motivation || "",
+    turnstileToken: application.turnstileToken
+  });
+}
+
+export function issueAccessCode(applicationId) {
+  return callAdmissionEdgeFunction("academy-issue-access-code", { applicationId }, true);
+}
+
+export function redeemAccessCode(code) {
+  return callAdmissionEdgeFunction("academy-redeem-access-code", { code }, true);
+}
+
+export function reviewAccessApplication(applicationId, status, decisionNote = "", approvedScope = null) {
+  return callEditorialRpc("academy_review_access_application", {
+    p_application_id: applicationId,
+    p_new_status: status,
+    p_decision_note: decisionNote || null,
+    p_approved_scope: approvedScope
+  }, "Décision sur la candidature impossible");
+}
+
+export function revokeAccessCode(codeId, note = "") {
+  return callEditorialRpc("academy_revoke_access_code", {
+    p_code_id: codeId,
+    p_note: note || null
+  }, "Révocation du code impossible");
+}
+
+export function manageLearnerEntitlement(userId, status, note = "") {
+  return callEditorialRpc("academy_manage_learner_entitlement", {
+    p_user_id: userId,
+    p_new_status: status,
+    p_note: note || null
+  }, "Modification de l’accès apprenant impossible");
 }
 
 async function writeMemberRecord(table, payload, conflictColumns) {
