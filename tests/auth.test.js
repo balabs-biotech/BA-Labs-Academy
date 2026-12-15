@@ -53,3 +53,57 @@ test("learner signup sends the configured confirmation redirect and does not ass
     else globalThis.window = originalWindow;
   }
 });
+
+test("confirmed signup redirects restore the session and route the learner to activation", async () => {
+  const auth = await import("../src/core/auth.js");
+  const originalFetch = globalThis.fetch;
+  const originalWindow = globalThis.window;
+  const originalStorage = globalThis.sessionStorage;
+  const originalCustomEvent = globalThis.CustomEvent;
+  const values = new Map();
+  globalThis.sessionStorage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key)
+  };
+  globalThis.CustomEvent = class CustomEvent {
+    constructor(type, options) { this.type = type; this.detail = options.detail; }
+  };
+  globalThis.window = {
+    location: {
+      hash: "#access_token=confirmed-access&refresh_token=confirmed-refresh&expires_in=3600&type=signup",
+      pathname: "/BA-Labs-Academy/",
+      search: ""
+    },
+    history: {
+      replaceState(_state, _title, url) {
+        globalThis.window.location.hash = url.slice(url.indexOf("#"));
+      }
+    },
+    dispatchEvent() {}
+  };
+  globalThis.fetch = async (url) => {
+    assert.match(String(url), /\/auth\/v1\/user$/);
+    return new Response(JSON.stringify({
+      id: "learner-user-id",
+      email: "learner@example.test",
+      email_confirmed_at: "2026-12-15T00:00:00.000Z"
+    }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const session = await auth.getSession();
+    assert.equal(session.access_token, "confirmed-access");
+    assert.equal(session.user.id, "learner-user-id");
+    assert.equal(globalThis.window.location.hash, "#/activation");
+    assert.ok(values.values().next().value.includes("confirmed-refresh"));
+    await auth.signOut();
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+    if (originalStorage === undefined) delete globalThis.sessionStorage;
+    else globalThis.sessionStorage = originalStorage;
+    if (originalCustomEvent === undefined) delete globalThis.CustomEvent;
+    else globalThis.CustomEvent = originalCustomEvent;
+  }
+});
