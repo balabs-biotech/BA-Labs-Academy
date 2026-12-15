@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.2.0",
+  "content_version": "0.1",
+  "resource_type": "learning_module",
+  "learning_level": "intermediate",
+  "language_code": "fr",
+  "title": "Physiologie fongique : nutrition, métabolisme et réponses environnementales",
+  "summary": "Comprendre les mécanismes physiologiques qui relient l’acquisition des nutriments, le métabolisme énergétique, l’intégrité cellulaire et les réponses des champignons aux variations de leur environnement.",
+  "editorial_ref": "MYC-R03",
+  "learning_outcomes": [
+    {
+      "id": "MYC-R03-LO01",
+      "verb": "Décrire",
+      "description": "Décrire les principales fonctions de la membrane plasmique, de la paroi et des compartiments cellulaires dans le fonctionnement d'une cellule fongique.",
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Fonctions des structures correctement distinguées",
+        "Variations entre groupes fongiques signalées"
+      ]
+    },
+    {
+      "id": "MYC-R03-LO02",
+      "verb": "Expliquer",
+      "description": "Expliquer les grandes voies d'acquisition et d'utilisation du carbone et de l'énergie chez les champignons.",
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Absorption et métabolisme distingués",
+        "Rôle du contexte nutritionnel pris en compte"
+      ]
+    },
+    {
+      "id": "MYC-R03-LO03",
+      "verb": "Analyser",
+      "description": "Analyser les effets possibles de facteurs environnementaux sur la physiologie fongique en tenant compte des interactions entre facteurs.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Facteurs et réponses physiologiques reliés avec prudence",
+        "Dépendance au taxon et au stade explicitée"
+      ]
+    },
+    {
+      "id": "MYC-R03-LO04",
+      "verb": "Interpréter",
+      "description": "Interpréter des données physiologiques simples en distinguant réponse adaptative, dommage cellulaire et variation de croissance.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Indicateurs correctement interprétés",
+        "Limites expérimentales et causales identifiées"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "MYC-R03-L01",
+      "sequence_order": 1,
+      "title": "Organisation fonctionnelle de la cellule fongique",
+      "estimated_duration_minutes": 55,
+      "body_markdown": "La cellule fongique est une cellule eucaryote. La membrane plasmique contrôle les échanges et participe à la perception de signaux. La paroi, constituée notamment de glucanes, de chitine et de glycoprotéines selon les groupes et les stades, contribue à la forme et à la résistance mécanique. Ces structures ne sont pas de simples enveloppes passives : elles participent à l'homéostasie et aux interactions avec l'environnement.\\n\\nLe cytoplasme contient des organites et des systèmes de régulation du métabolisme. Les mitochondries contribuent à la respiration et à la production d'énergie dans de nombreux champignons, tandis que les voies fermentaires peuvent contribuer au métabolisme selon l'organisme et les conditions. L'organisation cellulaire varie entre levures, hyphes et autres formes fongiques ; il faut éviter de généraliser un modèle cellulaire unique à l'ensemble des Fungi.",
+      "learning_outcome_ids": [
+        "MYC-R03-LO01"
+      ]
+    },
+    {
+      "id": "MYC-R03-L02",
+      "sequence_order": 2,
+      "title": "Absorption des nutriments et métabolisme énergétique",
+      "estimated_duration_minutes": 60,
+      "body_markdown": "Les champignons obtiennent de nombreux nutriments par absorption après transformation extracellulaire de molécules complexes. Des transporteurs membranaires permettent ensuite l'entrée de composés utilisables. Les sources de carbone peuvent inclure des sucres simples ou des molécules libérées lors de la dégradation de polymères ; les capacités varient entre espèces.\\n\\nLe métabolisme énergétique comprend des voies respiratoires et, chez certains organismes ou dans certaines conditions, des voies fermentaires. La disponibilité en oxygène, la nature du substrat carboné, l'état physiologique et les besoins de biosynthèse influencent les flux métaboliques. La croissance visible n'est pas une mesure directe de la production d'énergie : biomasse, consommation de substrat, respiration et produits métaboliques sont des indicateurs différents.",
+      "learning_outcome_ids": [
+        "MYC-R03-LO02"
+      ]
+    },
+    {
+      "id": "MYC-R03-L03",
+      "sequence_order": 3,
+      "title": "Homéostasie et réponses aux contraintes environnementales",
+      "estimated_duration_minutes": 60,
+      "body_markdown": "Les cellules maintiennent un équilibre interne malgré les variations du milieu. Les changements d'osmolarité, de température, de pH, de disponibilité en eau ou d'oxygène peuvent modifier le fonctionnement membranaire, l'activité enzymatique, l'équilibre ionique et l'intégrité des structures cellulaires. Les réponses impliquent des mécanismes de signalisation et de régulation qui diffèrent selon les lignées.\\n\\nUne réponse au stress peut inclure des ajustements physiologiques, une modification de l'expression de gènes, un ralentissement de croissance ou, si la contrainte dépasse les capacités de tolérance, des dommages cellulaires. Une réponse observée dans une levure modèle ne doit pas être transposée sans preuve à un champignon filamenteux ou à une autre espèce. Les facteurs environnementaux interagissent : leurs effets combinés ne sont pas nécessairement la somme de leurs effets isolés.",
+      "learning_outcome_ids": [
+        "MYC-R03-LO03",
+        "MYC-R03-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R03-L04",
+      "sequence_order": 4,
+      "title": "Lire et comparer des indicateurs physiologiques",
+      "estimated_duration_minutes": 50,
+      "body_markdown": "Les études physiologiques peuvent mesurer croissance, biomasse, consommation d'un nutriment, production de CO₂, activité enzymatique, viabilité ou intégrité membranaire. Chaque indicateur renseigne sur une dimension particulière et possède ses propres limites. Par exemple, une activité métabolique détectée ne prouve pas nécessairement une augmentation de biomasse, et une croissance ralentie ne signifie pas automatiquement une perte de viabilité.\\n\\nL'interprétation exige de connaître le plan expérimental, les témoins, les unités, la durée, le taxon et le stade étudiés. Il faut distinguer corrélation et causalité, réponse réversible et dommage, ainsi que résultat mesuré et mécanisme supposé. Les comparaisons entre espèces ou laboratoires nécessitent une attention particulière aux méthodes et aux conditions.",
+      "learning_outcome_ids": [
+        "MYC-R03-LO03",
+        "MYC-R03-LO04"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "MYC-R03-ACT01",
+      "activity_type": "exercise",
+      "title": "Relier structure cellulaire et fonction",
+      "instructions": "À partir d'un schéma de cellule fongique documenté, associer membrane, paroi, mitochondrie et cytoplasme à leurs fonctions principales. Ajouter une note sur les limites d'une représentation simplifiée et sur les différences possibles entre levures et formes filamenteuses.",
+      "deliverable": "Schéma annoté avec tableau structure–fonction.",
+      "learning_outcome_ids": [
+        "MYC-R03-LO01"
+      ]
+    },
+    {
+      "id": "MYC-R03-ACT02",
+      "activity_type": "data_analysis",
+      "title": "Comparer des profils métaboliques",
+      "instructions": "Analyser un jeu de données pédagogique présentant consommation de substrat, production de CO₂ et évolution de biomasse dans plusieurs conditions. Identifier ce que chaque variable permet de conclure et ce qu'elle ne permet pas d'affirmer isolément.",
+      "deliverable": "Graphique commenté et note d'interprétation des indicateurs.",
+      "learning_outcome_ids": [
+        "MYC-R03-LO02",
+        "MYC-R03-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R03-ACT03",
+      "activity_type": "case_study",
+      "title": "Interpréter une réponse à une contrainte",
+      "instructions": "Étudier un cas documentaire dans lequel un organisme fongique est exposé à une variation de température, d'osmolarité ou de pH. Distinguer ajustement physiologique, diminution de croissance et dommage potentiel. Préciser quelles mesures supplémentaires seraient nécessaires pour départager les hypothèses.",
+      "deliverable": "Rapport court structuré en observations, hypothèses, limites et mesures complémentaires.",
+      "learning_outcome_ids": [
+        "MYC-R03-LO03",
+        "MYC-R03-LO04"
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "MYC-R03-AS01",
+      "assessment_type": "quiz",
+      "title": "Structures cellulaires et fonctions physiologiques",
+      "weight_percent": 25,
+      "learning_outcome_ids": [
+        "MYC-R03-LO01"
+      ]
+    },
+    {
+      "id": "MYC-R03-AS02",
+      "assessment_type": "data_analysis",
+      "title": "Analyse de données nutritionnelles et métaboliques",
+      "weight_percent": 35,
+      "learning_outcome_ids": [
+        "MYC-R03-LO02",
+        "MYC-R03-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R03-AS03",
+      "assessment_type": "report",
+      "title": "Étude critique d'une réponse au stress",
+      "weight_percent": 40,
+      "learning_outcome_ids": [
+        "MYC-R03-LO03",
+        "MYC-R03-LO04"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "resource_type": "book",
+      "title": "Fungal Biology, 4th edition",
+      "url": "https://doi.org/10.1002/9781118685068",
+      "attribution": "Deacon, J. W. (2006). Blackwell Publishing."
+    },
+    {
+      "resource_type": "article",
+      "title": "The Fungal Cell Wall: Structure, Biosynthesis, and Function",
+      "url": "https://doi.org/10.1128/CMR.00016-10",
+      "attribution": "Gow, N. A. R., Latgé, J.-P. & Munro, C. A. (2012). Clinical Microbiology Reviews, 25(3)."
+    },
+    {
+      "resource_type": "article",
+      "title": "Osmotic stress signaling and osmoadaptation in yeasts",
+      "url": "https://doi.org/10.1128/MMBR.66.2.300-372.2002",
+      "attribution": "Hohmann, S. (2002). Microbiology and Molecular Biology Reviews, 66(2), 300–372. Cette référence porte sur les levures et ne constitue pas un modèle universel des champignons."
+    },
+    {
+      "resource_type": "article",
+      "title": "Cell Biology of Hyphal Growth",
+      "url": "https://doi.org/10.1128/microspec.FUNK-0034-2016",
+      "attribution": "Steinberg et al. (2017). Microbiology Spectrum, 5(2)."
+    }
+  ]
+}
