@@ -92,7 +92,19 @@ test("shared Atlas stylesheet no longer carries the retired SVG renderer", async
 test("Academy pins the exact merged public shared engine snapshot", async () => {
   const { readFile } = await import("node:fs/promises");
   const syncScript = await readFile(new URL("../scripts/sync-shared-2d-engine.mjs", import.meta.url), "utf8");
-  assert.match(syncScript, /const sourceCommit = "b7d16898277259d3037482c61bb5db8147e1ab57"/);
+  assert.match(syncScript, /const sourceCommit = "508da33e9ab0bc4790ffc583413c1e19798c5e24"/);
   assert.ok(syncScript.includes("ecosystem-core/explorer-2d-network.js"));
   assert.ok(syncScript.includes("ecosystem-core/explorer-2d-pixi.js"));
+});
+
+
+test("shared renderer exposes the compact root labels actually drawn on the Atlas", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const renderer = await readFile(new URL("../src/features/atlas/shared/explorer-2d-pixi.js", import.meta.url), "utf8");
+  assert.ok(renderer.includes("canvas.dataset.visibleNodeLabels="),
+    "the renderer must expose the labels used for the visible root hitboxes");
+  assert.ok(renderer.includes("n.data?.shortLabel"),
+    "the renderer must prefer Academy's canonical short labels");
+  assert.ok(renderer.includes("coreRoot?Math.PI"),
+    "the MYCOLOGIE core label must anchor to the left of the central nucleus");
 });
