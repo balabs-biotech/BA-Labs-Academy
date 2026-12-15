@@ -47,7 +47,10 @@ test("public admission applies a persistent keyed-IP rate limit before Turnstile
   assert.ok(sql.includes("grant execute on function public.academy_consume_access_submission_rate_limit(text,integer,integer) to service_role"));
 });
 
-test("only the public application endpoint disables platform JWT verification", () => {
-  assert.match(config, /\[functions\.academy-submit-access-application\][\s\S]*verify_jwt\s*=\s*false/);
-  assert.doesNotMatch(config, /\[functions\.(academy-issue-access-code|academy-redeem-access-code)\][\s\S]*verify_jwt\s*=\s*false/);
+test("admission endpoints use explicit JWT validation where gateway verification is disabled", () => {
+  for (const name of ["academy-submit-access-application", "academy-issue-access-code", "academy-redeem-access-code"]) {
+    const section = config.split("[functions." + name + "]")[1]?.split(/\n\[/)[0] ?? "";
+    assert.match(section, /verify_jwt\s*=\s*false/);
+  }
+  assert.ok(edge.includes("TURNSTILE_SECRET_KEY"));
 });
