@@ -116,3 +116,9 @@ test("programme classification links inherit the programme entitlement", () => {
 test("anonymous SELECT is revoked from learner certificates", () => {
   assert.ok(sql.includes("revoke select on public.academy_certificates from anon;"));
 });
+
+test("programme entitlement propagates to path-linked content and competencies", () => {
+  assert.ok(sql.includes("join public.academy_program_node_paths pn on pn.learning_path_id = i.path_id"));
+  assert.ok(sql.includes("join public.academy_program_node_competencies pc"));
+  assert.ok(sql.includes("private.academy_user_has_program_access(p.id)"));
+});
