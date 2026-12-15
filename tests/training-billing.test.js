@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-const migration=await readFile(new URL("../supabase/migrations/20261122018500_academy_training_billing_controls_v1.sql",import.meta.url),"utf8");
+const migration=await readFile(new URL("../supabase/migrations/20261121201342_academy_training_billing_controls_v1.sql",import.meta.url),"utf8");
 const data=await readFile(new URL("../src/data.js",import.meta.url),"utf8");
 test("billing writes are Owner/Admin-only and audited",()=>{assert.match(migration,/academy_assert_role\(array\['OWNER','ADMIN'\]\)/);assert.match(migration,/TRAINING_BILLING/);assert.match(migration,/academy_save_training_billing_record/);});
 test("billing owner must match workshop or signed agreement responsibility",()=>{assert.match(migration,/PRIVATE_WORKSHOP/);assert.match(migration,/v_responsibility='UNDECIDED'/);assert.match(migration,/v_responsibility<>'SPLIT'/);});
