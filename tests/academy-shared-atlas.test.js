@@ -108,3 +108,18 @@ test("shared renderer exposes the compact root labels actually drawn on the Atla
   assert.ok(renderer.includes("coreRoot?Math.PI"),
     "the MYCOLOGIE core label must anchor to the left of the central nucleus");
 });
+
+
+test("committed shared engine matches the pinned Petri-sphere and label-rendering contract", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const network = await readFile(new URL("../src/features/atlas/shared/explorer-2d-network.js", import.meta.url), "utf8");
+  const renderer = await readFile(new URL("../src/features/atlas/shared/explorer-2d-pixi.js", import.meta.url), "utf8");
+  const syncScript = await readFile(new URL("../scripts/sync-shared-2d-engine.mjs", import.meta.url), "utf8");
+  assert.ok(syncScript.includes("1f9f3b0618ef704e288e72d7e50cd7a9160a73e3"));
+  assert.ok(network.includes('options.layoutMode === "petri-sphere"'));
+  assert.ok(network.includes("const radial = Math.max(24, radialBase);"),
+    "the committed layout must use exact generation radii");
+  assert.ok(renderer.includes("canvas.dataset.visibleNodeLabels="));
+  assert.ok(renderer.includes("n.data?.shortLabel"));
+  assert.ok(renderer.includes("coreRoot?Math.PI"));
+});
