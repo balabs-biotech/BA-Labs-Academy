@@ -29,7 +29,7 @@ test("access codes are generated cryptographically and HMACed before database st
 
 test("learner redemption validates the account and forwards the user JWT to the RPC", () => {
   assert.ok(redeem.includes("/auth/v1/user"));
-  assert.ok(redeem.includes("email_confirmed_at"));
+  assert.ok(shared.includes("email_confirmed_at"));
   assert.ok(redeem.includes("academy_redeem_access_code"));
   assert.ok(redeem.includes("authorization: authorization"));
   assert.ok(redeem.includes("hmacHex(code, hmacSecret)"));
