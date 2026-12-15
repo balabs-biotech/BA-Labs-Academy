@@ -1,5 +1,3 @@
-const encoder = new TextEncoder();
-
 function allowedOrigins() {
   return (Deno.env.get("ACADEMY_ALLOWED_ORIGINS") ?? "")
     .split(",")
@@ -26,7 +24,7 @@ function validEmail(value: string) {
   return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-async function verifyTurnstile(token: string, secret: string) {
+async function verifyTurnstile(token: string, secret: string, expectedHostname: string) {
   const body = new FormData();
   body.set("secret", secret);
   body.set("response", token);
@@ -36,7 +34,7 @@ async function verifyTurnstile(token: string, secret: string) {
   });
   if (!result.ok) return false;
   const payload = await result.json().catch(() => ({}));
-  return payload.success === true;
+  return payload.success === true && payload.hostname === expectedHostname;
 }
 
 Deno.serve(async (request: Request) => {
@@ -90,7 +88,8 @@ Deno.serve(async (request: Request) => {
   }
 
   try {
-    if (!await verifyTurnstile(turnstileToken, turnstileSecret)) {
+    const expectedHostname = new URL(origin).hostname;
+    if (!await verifyTurnstile(turnstileToken, turnstileSecret, expectedHostname)) {
       return response(400, { error: "Application could not be verified" }, origin);
     }
 
