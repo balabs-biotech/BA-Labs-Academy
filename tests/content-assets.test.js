@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const [migration,dataSource,mainSource] = await Promise.all([
-  readFile(new URL("../supabase/migrations/20261122013000_academy_content_asset_versioning_v1.sql", import.meta.url), "utf8").catch(()=> ""),
+  readFile(new URL("../supabase/migrations/20261121192501_academy_content_asset_versioning_v1.sql", import.meta.url), "utf8").catch(()=> ""),
   readFile(new URL("../src/data.js", import.meta.url), "utf8"),
   readFile(new URL("../src/main.js", import.meta.url), "utf8")
 ]);
