@@ -1,0 +1,332 @@
+{
+  "schema_version": "1.2.0",
+  "business_id": "AGR-B01",
+  "content_version": "0.1",
+  "resource_type": "learning_module",
+  "learning_level": "introductory",
+  "language_code": "fr",
+  "title": "Sols et pédologie",
+  "summary": "Décrire un site et un profil de sol, distinguer les propriétés physiques, chimiques et biologiques, choisir des indicateurs et interpréter un diagnostic en explicitant les limites et les incertitudes.",
+  "learning_outcomes": [
+    {
+      "id": "AGR-B01-LO01",
+      "verb": "Décrire",
+      "description": "Décrire le contexte d’un site en documentant relief, pente, occupation, végétation, drainage apparent et historique connu.",
+      "competency_category": "analysis"
+    },
+    {
+      "id": "AGR-B01-LO02",
+      "verb": "Identifier",
+      "description": "Identifier les principales couches et les horizons observables d’un profil sans prétendre réaliser seul une classification taxonomique complète.",
+      "competency_category": "knowledge"
+    },
+    {
+      "id": "AGR-B01-LO03",
+      "verb": "Distinguer",
+      "description": "Distinguer texture, structure, porosité, consistance et densité apparente.",
+      "competency_category": "knowledge"
+    },
+    {
+      "id": "AGR-B01-LO04",
+      "verb": "Expliquer",
+      "description": "Expliquer les relations entre eau, air, racines et organisation des particules.",
+      "competency_category": "knowledge"
+    },
+    {
+      "id": "AGR-B01-LO05",
+      "verb": "Interpréter",
+      "description": "Interpréter le rôle du pH, de la salinité, de la matière organique et des éléments nutritifs sans confondre leurs fonctions.",
+      "competency_category": "knowledge"
+    },
+    {
+      "id": "AGR-B01-LO06",
+      "verb": "Sélectionner",
+      "description": "Sélectionner des indicateurs physiques, chimiques et biologiques adaptés à une question agronomique.",
+      "competency_category": "analysis"
+    },
+    {
+      "id": "AGR-B01-LO07",
+      "verb": "Documenter",
+      "description": "Prélever, étiqueter et documenter des échantillons de manière traçable.",
+      "competency_category": "practical_skill"
+    },
+    {
+      "id": "AGR-B01-LO08",
+      "verb": "Argumenter",
+      "description": "Présenter un diagnostic argumenté en indiquant les incertitudes, les limites et les analyses complémentaires nécessaires.",
+      "competency_category": "analysis"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "AGR-B01-L01",
+      "sequence_order": 1,
+      "title": "Le sol comme système",
+      "estimated_duration_minutes": 45,
+      "body_markdown": "# 4. Leçon 1 — Le sol comme système\n\n## 4.1 Constituants et organisation\n\nUn sol minéral comprend généralement :\n\n- une phase solide minérale (sables, limons, argiles et éléments grossiers) ;\n- une phase solide organique (résidus transformés, matière organique) ;\n- une phase liquide (eau et substances dissoutes) ;\n- une phase gazeuse (air du sol).\n\nLes proportions relatives varient selon le type de sol, son état hydrique, sa structure, sa profondeur et la saison. Il ne faut pas enseigner une proportion unique comme si elle s'appliquait à tous les sols.\n\n## 4.2 Fonctions agronomiques et écologiques\n\n- Ancrage et exploration racinaire.\n- Stockage, infiltration, redistribution et drainage de l'eau.\n- Circulation de l'air et échanges gazeux.\n- Rétention, transformation et mise à disposition d'éléments nutritifs.\n- Habitat et ressource pour les organismes du sol.\n- Stockage et transformation du carbone.\n- Filtration, adsorption et transformation de certaines substances, avec des limites et des risques de contamination.\n\n## 4.3 Facteurs de formation\n\nLa pédogenèse dépend notamment du climat, des organismes, du relief, du matériau parental, du temps et des usages humains. Ces facteurs interagissent ; une propriété observée ne doit pas être attribuée automatiquement à une cause unique.\n\n**Question de contrôle :** pourquoi deux parcelles voisines peuvent-elles présenter des sols différents ? Réponse attendue : variations de matériau parental, pente, drainage, érosion/dépôt, historique cultural, apports et autres facteurs locaux.",
+      "learning_outcome_ids": [
+        "AGR-B01-LO01",
+        "AGR-B01-LO03",
+        "AGR-B01-LO04",
+        "AGR-B01-LO05",
+        "AGR-B01-LO06"
+      ]
+    },
+    {
+      "id": "AGR-B01-L02",
+      "sequence_order": 2,
+      "title": "Lire un profil de sol",
+      "estimated_duration_minutes": 60,
+      "body_markdown": "# 5. Leçon 2 — Lire un profil de sol\n\n## 5.1 Avant l'observation\n\nDocumenter :\n\n- identifiant de la station ;\n- date, observateur et conditions météorologiques récentes ;\n- localisation et altitude si disponibles ;\n- pente, exposition, position topographique ;\n- occupation et végétation ;\n- historique d'irrigation, travail du sol, apports et incidents connus.\n\n## 5.2 Description de terrain\n\nSur une coupe ou une fosse sécurisée et autorisée, relever :\n\n- profondeur et limites des couches ;\n- couleur à l'état et à l'humidité précisés ;\n- texture estimée ;\n- structure et taille des agrégats ;\n- éléments grossiers ;\n- consistance, adhérence et plasticité ;\n- porosité visible, fissures et galeries ;\n- répartition des racines ;\n- traces d'hydromorphie, de carbonates, de gypse ou de sels si observables.\n\nNe pas descendre dans une excavation non sécurisée. La description peut être faite depuis la surface ou sur un profil préparé et stabilisé par une personne compétente.\n\n## 5.3 Horizons\n\nLes lettres O, A, E, B, C et R sont des désignations générales utilisées dans la description des sols, mais leur présence, leur expression et leur succession varient. Une simple différence de couleur ne suffit pas à identifier un horizon diagnostique.\n\n## 5.4 Couleur : utilité et limites\n\nLa couleur peut aider à délimiter des couches et fournir des indices sur la matière organique, les conditions d'oxydation-réduction, le drainage ou certains matériaux. Elle ne permet pas, à elle seule, de quantifier la fertilité, la teneur en matière organique ou la salinité.",
+      "learning_outcome_ids": [
+        "AGR-B01-LO01",
+        "AGR-B01-LO02",
+        "AGR-B01-LO03",
+        "AGR-B01-LO04"
+      ]
+    },
+    {
+      "id": "AGR-B01-L03",
+      "sequence_order": 3,
+      "title": "Propriétés physiques",
+      "estimated_duration_minutes": 75,
+      "body_markdown": "# 6. Leçon 3 — Propriétés physiques\n\n## 6.1 Texture\n\nLa texture correspond à la distribution granulométrique de la terre fine, principalement sable, limon et argile, selon une convention granulométrique donnée. Les éléments grossiers doivent être décrits séparément.\n\nTendances générales :\n\n- sable : sensation rugueuse, drainage souvent rapide, faible rétention d'eau disponible dans de nombreux contextes ;\n- limon : sensation douce ou farineuse, comportement dépendant fortement de la structure et de la matière organique ;\n- argile : particules fines, forte surface spécifique, plasticité et cohésion possibles, sensibilité à la compaction selon l'état hydrique et le type d'argile.\n\nLa texture ne change pas rapidement par les pratiques culturales. La structure, la porosité et la stabilité des agrégats, elles, peuvent évoluer avec la gestion.\n\n## 6.2 Structure\n\nLa structure décrit l'organisation des particules en agrégats et les vides associés. Elle influence l'enracinement, l'infiltration, l'aération et la résistance à l'érosion.\n\nDécrire la forme, la taille et le degré de développement des agrégats ; éviter de résumer la structure par « bonne » ou « mauvaise » sans observations.\n\n## 6.3 Porosité et compaction\n\nLes pores assurent stockage et circulation de l'eau et de l'air. La compaction peut réduire certains pores, limiter l'enracinement et modifier infiltration et drainage. Une résistance élevée à la pénétration doit être interprétée en tenant compte de l'humidité, de la texture et de la méthode.\n\n## 6.4 Infiltration et réserve en eau\n\nL'infiltration décrit l'entrée de l'eau à la surface. Elle dépend de la texture, de la structure, de la couverture, de l'humidité initiale, de la croûte de surface et de l'intensité de l'apport. La vitesse mesurée sur un point ne représente pas automatiquement toute la parcelle.\n\nLa réserve en eau utile dépend notamment de la profondeur exploitable, de la texture, de la structure et des propriétés de rétention. Une estimation fiable peut nécessiter des mesures en laboratoire.",
+      "learning_outcome_ids": [
+        "AGR-B01-LO03",
+        "AGR-B01-LO04",
+        "AGR-B01-LO06"
+      ]
+    },
+    {
+      "id": "AGR-B01-L04",
+      "sequence_order": 4,
+      "title": "Propriétés chimiques",
+      "estimated_duration_minutes": 60,
+      "body_markdown": "# 7. Leçon 4 — Propriétés chimiques\n\n## 7.1 pH\n\nLe pH caractérise l'activité des ions hydrogène dans une solution selon une méthode de mesure définie. Il influence la disponibilité de nombreux éléments, l'activité biologique et certains équilibres chimiques.\n\nToute valeur doit être accompagnée de la méthode : rapport sol/eau ou autre solution, préparation de l'échantillon, instrument et étalonnage. Les seuils d'interprétation dépendent du contexte pédologique, de la culture et du protocole analytique.\n\n## 7.2 Conductivité électrique et salinité\n\nLa conductivité électrique renseigne sur la quantité d'ions dissous dans une solution d'extraction ou un extrait de pâte saturée selon la méthode. Les résultats ne sont comparables que si la méthode, la température et le protocole sont connus.\n\nNe pas appliquer directement un seuil d'une méthode à une autre. L'interprétation agronomique doit considérer culture, stade, texture, drainage, qualité de l'eau et conditions d'échantillonnage.\n\n## 7.3 Matière organique et carbone\n\nLa matière organique contribue à la stabilité structurale, à la rétention de certains nutriments et à l'activité biologique. Les méthodes analytiques ne mesurent pas toutes la même fraction. La teneur en carbone organique ne doit pas être confondue sans précaution avec la matière organique totale.\n\n## 7.4 Nutriments\n\nLes éléments nutritifs sont présents sous des formes et dans des compartiments dont la disponibilité varie. Une analyse de sol doit être interprétée selon la méthode d'extraction, la culture, le stade, le climat, l'irrigation et les pratiques antérieures. Une valeur totale n'est pas équivalente à une quantité immédiatement assimilable.",
+      "learning_outcome_ids": [
+        "AGR-B01-LO05",
+        "AGR-B01-LO06"
+      ]
+    },
+    {
+      "id": "AGR-B01-L05",
+      "sequence_order": 5,
+      "title": "Indicateurs biologiques",
+      "estimated_duration_minutes": 45,
+      "body_markdown": "# 8. Leçon 5 — Indicateurs biologiques\n\nLes indicateurs biologiques peuvent inclure :\n\n- présence et activité de la faune du sol ;\n- racines et résidus végétaux ;\n- respiration du sol ;\n- biomasse microbienne ;\n- enzymes et transformations biologiques ;\n- matière organique particulaire et autres fractions.\n\nIls sont sensibles à la saison, l'humidité, la température, la gestion et au délai entre prélèvement et analyse. Une mesure ponctuelle ne décrit pas à elle seule la biodiversité ou la santé globale du sol.",
+      "learning_outcome_ids": [
+        "AGR-B01-LO06"
+      ]
+    },
+    {
+      "id": "AGR-B01-L06",
+      "sequence_order": 6,
+      "title": "Échantillonnage et traçabilité",
+      "estimated_duration_minutes": 60,
+      "body_markdown": "# 10. Échantillonnage et traçabilité\n\nUne bonne analyse commence par un prélèvement adapté à la question.\n\nChaque échantillon doit porter :\n\n- identifiant unique ;\n- parcelle et coordonnées ou repère cartographique ;\n- profondeur ;\n- date et heure ;\n- culture et stade éventuel ;\n- stratégie de prélèvement (points, composite ou prélèvement ciblé) ;\n- humidité et conditions particulières ;\n- outil et méthode ;\n- nom de l'opérateur ;\n- analyses demandées et conditions de conservation.\n\nNe pas mélanger des zones visiblement différentes ou des profondeurs distinctes dans un même échantillon composite. Les prélèvements destinés à des analyses biologiques ou chimiques spécifiques peuvent exiger des conditions de conservation différentes : suivre les consignes du laboratoire destinataire.",
+      "learning_outcome_ids": [
+        "AGR-B01-LO01",
+        "AGR-B01-LO06",
+        "AGR-B01-LO07",
+        "AGR-B01-LO08"
+      ]
+    },
+    {
+      "id": "AGR-B01-L07",
+      "sequence_order": 7,
+      "title": "Étude de cas — Deux parcelles, deux comportements hydriques",
+      "estimated_duration_minutes": 75,
+      "body_markdown": "# 11. Étude de cas — Deux parcelles, deux comportements hydriques\n\n**Scénario fictif :** deux parcelles de même exploitation présentent des réponses différentes après un apport d'eau. La parcelle A montre une entrée de l'eau lente et des zones de ruissellement ; la parcelle B présente une infiltration rapide mais un dessèchement apparent plus précoce.\n\nDonnées à fournir aux apprenants : description des sites, texture estimée, état de surface, couverture, humidité initiale, mesures répétées d'infiltration, profondeur observée et résultats analytiques disponibles.\n\nQuestions :\n\n1. Quelles observations sont certaines et quelles interprétations restent hypothétiques ?\n2. Quelles propriétés pourraient expliquer les différences ?\n3. Quelles mesures complémentaires permettraient de départager les hypothèses ?\n4. Quels risques apparaissent pour l'érosion, l'aération, le stockage d'eau ou l'enracinement ?\n5. Pourquoi serait-il incorrect de prescrire une intervention sur la base de la seule vitesse d'infiltration ?\n\nRéponse attendue : diagnostic structuré, hypothèses hiérarchisées, limites des données, plan de mesures complémentaires. Aucune recommandation universelle ne doit être déduite de ce scénario fictif.",
+      "learning_outcome_ids": [
+        "AGR-B01-LO04",
+        "AGR-B01-LO05",
+        "AGR-B01-LO06",
+        "AGR-B01-LO08"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "AGR-B01-ACT01",
+      "activity_type": "practical",
+      "title": "Description d’une station et d’un profil",
+      "instructions": "## TP-A — Description d'une station et d'un profil\n\n**Objectif :** produire une description reproductible, sans surinterprétation.\n\nMatériel indicatif : fiche terrain, mètre, appareil photo, couteau de pédologue ou outil adapté, eau en petite quantité pour humidifier un échantillon, étiquettes, EPI adaptés.\n\nÉtapes :\n\n1. Choisir une zone représentative et documenter les raisons du choix.\n2. Décrire le paysage et l'historique connu.\n3. Observer une coupe existante ou un profil préparé en sécurité.\n4. Décrire les couches et propriétés visibles.\n5. Photographier avec échelle et identifiant.\n6. Séparer observations, hypothèses et questions ouvertes.\n\nLivrable : fiche station et profil, photographies légendées et liste des incertitudes.",
+      "deliverable": "Fiche station et profil, photographies légendées et liste des incertitudes.",
+      "safety_notes": [
+        "Observation d’un profil existant ou préparé en sécurité ; aucune descente dans une excavation non sécurisée."
+      ],
+      "learning_outcome_ids": [
+        "AGR-B01-LO01",
+        "AGR-B01-LO02",
+        "AGR-B01-LO07",
+        "AGR-B01-LO08"
+      ]
+    },
+    {
+      "id": "AGR-B01-ACT02",
+      "activity_type": "practical",
+      "title": "Texture au toucher — estimation qualitative",
+      "instructions": "## TP-B — Texture au toucher (estimation qualitative)\n\n**Objectif :** apprendre à distinguer les sensations tactiles des fractions dominantes.\n\nÉtapes :\n\n1. Prélever un petit échantillon représentatif de terre fine.\n2. Retirer les éléments grossiers visibles.\n3. Humidifier progressivement jusqu'à obtenir une pâte malléable, sans excès d'eau.\n4. Frotter entre doigts et tenter de former un ruban selon une méthode enseignée.\n5. Noter rugosité, sensation farineuse, plasticité et longueur du ruban si la méthode est maîtrisée.\n6. Comparer l'estimation à une analyse granulométrique lorsqu'elle existe.\n\nLimite : méthode qualitative, dépendante de l'expérience, de la matière organique et de la minéralogie. Elle ne remplace pas une analyse granulométrique.",
+      "deliverable": "Fiche d’estimation qualitative comparée à une analyse granulométrique lorsqu’elle existe.",
+      "safety_notes": [
+        "Éviter l’inhalation de poussières et utiliser des échantillons identifiés."
+      ],
+      "learning_outcome_ids": [
+        "AGR-B01-LO03",
+        "AGR-B01-LO04",
+        "AGR-B01-LO08"
+      ]
+    },
+    {
+      "id": "AGR-B01-ACT03",
+      "activity_type": "practical",
+      "title": "Mesure du pH et de la conductivité",
+      "instructions": "## TP-C — Mesure du pH et de la conductivité\n\n**Objectif :** comprendre l'importance du protocole et de la traçabilité.\n\nÉtapes :\n\n1. Homogénéiser l'échantillon selon le protocole retenu.\n2. Préparer le rapport sol/solution prescrit par la méthode.\n3. Étalonner les instruments avec des solutions adaptées.\n4. Mesurer avec répétitions et noter température et méthode.\n5. Rincer les sondes entre mesures et documenter toute anomalie.\n6. Comparer les résultats uniquement à des références obtenues avec une méthode compatible.\n\nLivrable : feuille de résultats avec unités, méthode, étalonnage, répétitions et incertitudes.",
+      "deliverable": "Feuille de résultats avec unités, méthode, étalonnage, répétitions et incertitudes.",
+      "safety_notes": [
+        "Utiliser les EPI adaptés aux réactifs et respecter les consignes des instruments."
+      ],
+      "learning_outcome_ids": [
+        "AGR-B01-LO05",
+        "AGR-B01-LO06",
+        "AGR-B01-LO07",
+        "AGR-B01-LO08"
+      ]
+    },
+    {
+      "id": "AGR-B01-ACT04",
+      "activity_type": "practical",
+      "title": "Infiltration comparative",
+      "instructions": "## TP-D — Infiltration comparative\n\n**Objectif :** comparer des points ou traitements avec un protocole identique.\n\nÉtapes :\n\n1. Sélectionner plusieurs points selon un plan explicite.\n2. Décrire couverture, pente, humidité initiale et état de surface.\n3. Utiliser le même dispositif et le même volume d'eau.\n4. Chronométrer et consigner les observations.\n5. Répéter suffisamment pour illustrer la variabilité.\n6. Présenter médiane ou dispersion, pas seulement une valeur unique.\n\nLimite : essai de terrain indicatif, sensible aux conditions initiales et à la géométrie du dispositif.",
+      "deliverable": "Tableau de mesures répétées et note sur la variabilité et les limites du dispositif.",
+      "safety_notes": [
+        "Essai de terrain indicatif ; sécuriser la zone et éviter les surfaces instables."
+      ],
+      "learning_outcome_ids": [
+        "AGR-B01-LO03",
+        "AGR-B01-LO04",
+        "AGR-B01-LO06",
+        "AGR-B01-LO08"
+      ]
+    },
+    {
+      "id": "AGR-B01-ACT05",
+      "activity_type": "case_study",
+      "title": "Cas d’étude — Salinisation d’un sol en contexte semi-aride algérien",
+      "instructions": "À partir des études sur Chott El Beida (région de Sétif) et la plaine du Bas-Chéliff, construisez une grille de diagnostic documentaire. Distinguez salinisation primaire et secondaire, proposez les propriétés du sol et de l’eau à mesurer, expliquez pourquoi la conductivité électrique seule ne suffit pas à décrire toutes les propriétés hydrauliques, puis indiquez les données de terrain qui manquent pour conclure sur une parcelle réelle. Comparez les contextes étudiés sans extrapoler leurs résultats à toute l’Algérie. Sources : Laoufi et al. (2023), DOI 10.1002/ldr.4887 ; Geoderma (2006), DOI 10.1016/j.geoderma.2005.10.009 ; Fettouch et al. (2024), DOI 10.2478/contagri-2024-0012.",
+      "deliverable": "Grille de diagnostic avec hypothèses, indicateurs, méthodes, unités, données manquantes et limites d’extrapolation.",
+      "safety_notes": [
+        "Exercice documentaire uniquement : ne pas formuler de prescription d’amendement ou de drainage sans analyses locales, données hydrogéologiques et avis compétent."
+      ],
+      "learning_outcome_ids": [
+        "AGR-B01-LO05",
+        "AGR-B01-LO06",
+        "AGR-B01-LO08"
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "AGR-B01-AS01",
+      "assessment_type": "report",
+      "title": "Description du contexte et traçabilité",
+      "weight_percent": 20,
+      "learning_outcome_ids": [
+        "AGR-B01-LO01",
+        "AGR-B01-LO07"
+      ]
+    },
+    {
+      "id": "AGR-B01-AS02",
+      "assessment_type": "quiz",
+      "title": "Distinction entre propriétés physiques, chimiques et biologiques",
+      "weight_percent": 20,
+      "learning_outcome_ids": [
+        "AGR-B01-LO03",
+        "AGR-B01-LO04",
+        "AGR-B01-LO05"
+      ]
+    },
+    {
+      "id": "AGR-B01-AS03",
+      "assessment_type": "practical",
+      "title": "Qualité du protocole et des mesures",
+      "weight_percent": 20,
+      "learning_outcome_ids": [
+        "AGR-B01-LO06",
+        "AGR-B01-LO07"
+      ]
+    },
+    {
+      "id": "AGR-B01-AS04",
+      "assessment_type": "data_analysis",
+      "title": "Interprétation argumentée et prudente",
+      "weight_percent": 25,
+      "learning_outcome_ids": [
+        "AGR-B01-LO02",
+        "AGR-B01-LO04",
+        "AGR-B01-LO06",
+        "AGR-B01-LO08"
+      ]
+    },
+    {
+      "id": "AGR-B01-AS05",
+      "assessment_type": "report",
+      "title": "Limites, incertitudes et mesures complémentaires",
+      "weight_percent": 15,
+      "learning_outcome_ids": [
+        "AGR-B01-LO08"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "resource_type": "institutional_resource",
+      "title": "FAO — Guidelines for Soil Description, 4th edition",
+      "url": "https://www.fao.org/land-water/land/land-governance-and-planning/land-resources-planning-toolbox/detail/guidelines-for-soil-description/en",
+      "attribution": "FAO. Référence de description morphologique des sols."
+    },
+    {
+      "resource_type": "institutional_resource",
+      "title": "FAO — Soil Portal: Soil physical properties",
+      "url": "https://www.fao.org/soils-portal/soil-survey/proprietes-du-sol/proprietes-physiques/en/",
+      "attribution": "FAO. Ressource institutionnelle sur les propriétés physiques du sol."
+    },
+    {
+      "resource_type": "institutional_resource",
+      "title": "USDA-NRCS — Soil Quality Test Kit Guide",
+      "url": "https://www.nrcs.usda.gov/sites/default/files/2022-10/Soil%20Quality%20Test%20Kit%20Guide.pdf",
+      "attribution": "USDA Natural Resources Conservation Service."
+    },
+    {
+      "resource_type": "institutional_resource",
+      "title": "USDA-NRCS — Soil Health Assessment",
+      "url": "https://www.nrcs.usda.gov/conservation-basics/soil/soil-health/soil-health-assessment",
+      "attribution": "USDA Natural Resources Conservation Service."
+    },
+    {
+      "resource_type": "article",
+      "title": "Field soil aggregate stability kit for soil quality and rangeland health evaluations",
+      "url": "https://doi.org/10.1016/S0341-8162(00)00173-9",
+      "attribution": "Herrick et al. (2001), Catena. DOI: 10.1016/S0341-8162(00)00173-9."
+    },
+    {
+      "resource_type": "article",
+      "title": "Salinisation of soils in semi-arid endorheic zone: Case of Chott El Beida (Algeria)",
+      "url": "https://doi.org/10.1002/ldr.4887",
+      "attribution": "Laoufi, H. et al. (2023). Land Degradation & Development, 34(18), 5923–5939. Étude pédologique d'un chott du nord de l'Algérie, dans la région de Sétif."
+    },
+    {
+      "resource_type": "article",
+      "title": "Detecting salinity hazards within a semiarid context by means of combining soil and remote-sensing data",
+      "url": "https://doi.org/10.1016/j.geoderma.2005.10.009",
+      "attribution": "Geoderma (2006), 134(1–2), 217–230. Étude de cartographie de la salinité dans la plaine du Bas-Chéliff, Algérie."
+    },
+    {
+      "resource_type": "article",
+      "title": "Diagnosis of Soil Salinity in the Low-Chellif Plain, North-West Algeria, By Joint Measurements Of Electrical And Hydraulic Conductivities",
+      "url": "https://doi.org/10.2478/contagri-2024-0012",
+      "attribution": "Fettouch, D. et al. (2024). Contemporary Agriculture, 73(1–2). Étude combinant conductivité électrique et conductivité hydraulique."
+    }
+  ]
+}

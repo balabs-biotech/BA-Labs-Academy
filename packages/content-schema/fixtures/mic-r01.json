@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.2.0",
+  "content_version": "0.1",
+  "resource_type": "learning_module",
+  "learning_level": "introductory",
+  "language_code": "fr",
+  "title": "Croissance microbienne : facteurs, cinétiques et limites d’interprétation",
+  "summary": "Comprendre les modèles généraux de croissance microbienne et interpréter les mesures sans confondre effectif, biomasse, viabilité, cultivabilité et activité métabolique.",
+  "learning_outcomes": [
+    {
+      "id": "MIC-R01-LO01",
+      "verb": "Distinguer",
+      "description": "Distinguer effectif, concentration, biomasse, viabilité, cultivabilité et activité métabolique.",
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Définitions exactes",
+        "Grandeurs non interchangeables identifiées"
+      ]
+    },
+    {
+      "id": "MIC-R01-LO02",
+      "verb": "Expliquer",
+      "description": "Expliquer les phases d’une courbe de croissance en système fermé et les hypothèses de ce modèle.",
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Phases décrites avec nuance",
+        "Limites du modèle explicitées"
+      ]
+    },
+    {
+      "id": "MIC-R01-LO03",
+      "verb": "Comparer",
+      "description": "Comparer les méthodes générales de suivi selon la grandeur réellement mesurée et leurs biais.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Mesure associée à la bonne grandeur",
+        "Limites méthodologiques relevées"
+      ]
+    },
+    {
+      "id": "MIC-R01-LO04",
+      "verb": "Analyser",
+      "description": "Analyser un jeu de données simulé en séparant observation, interprétation et conclusion.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Tendances correctement décrites",
+        "Conclusion proportionnée aux données"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "MIC-R01-L01",
+      "sequence_order": 1,
+      "title": "Définir la croissance et les grandeurs associées",
+      "estimated_duration_minutes": 50,
+      "body_markdown": "## Population et croissance\nLa croissance microbienne décrit une augmentation d’une population ou d’une grandeur qui lui est associée. L’interprétation dépend de la variable suivie et de la méthode.\n\n## Grandeurs à distinguer\n- **Effectif** : nombre d’entités comptées selon une méthode.\n- **Concentration cellulaire** : nombre rapporté à un volume.\n- **Biomasse** : quantité de matière biologique.\n- **Viabilité** : capacité à maintenir ou reprendre une activité compatible avec la définition retenue.\n- **Cultivabilité** : capacité à produire une croissance détectable dans les conditions de la méthode.\n- **Activité métabolique** : transformations biochimiques mesurées dans un système.\n\nCes notions ne sont pas interchangeables. Un dénombrement en UFC mesure des unités capables de former une colonie dans les conditions du test ; il ne correspond pas nécessairement au nombre de cellules individuelles.",
+      "learning_outcome_ids": [
+        "MIC-R01-LO01"
+      ]
+    },
+    {
+      "id": "MIC-R01-L02",
+      "sequence_order": 2,
+      "title": "Lire les modèles et les courbes de croissance",
+      "estimated_duration_minutes": 55,
+      "body_markdown": "## Croissance exponentielle simplifiée\nDans le cas particulier d’une population se divisant par fission binaire à rythme constant, l’effectif théorique peut être décrit par Nₜ = N₀ × 2ⁿ, avec n = t/g. Le temps de génération dépend de l’organisme et du contexte ; le modèle n’est pertinent que sur un intervalle où ses hypothèses sont raisonnablement satisfaites.\n\n## Système fermé\nUn modèle pédagogique distingue adaptation, croissance exponentielle, phase stationnaire et déclin. Ces phases ne sont ni universelles ni toujours nettement séparées. Les populations peuvent être hétérogènes et les systèmes ouverts ou naturels ne reproduisent pas nécessairement une courbe batch classique.",
+      "learning_outcome_ids": [
+        "MIC-R01-LO02"
+      ]
+    },
+    {
+      "id": "MIC-R01-L03",
+      "sequence_order": 3,
+      "title": "Facteurs biologiques et environnementaux",
+      "estimated_duration_minutes": 45,
+      "body_markdown": "La croissance résulte des interactions entre l’organisme, son état physiologique et l’environnement. Les ressources nutritives peuvent devenir limitantes ; la ressource limitante dépend des besoins et des interactions entre facteurs, pas uniquement de son abondance absolue.\n\nLa température, le pH, l’activité de l’eau, l’oxygène, les composés inhibiteurs, les produits métaboliques et les interactions biologiques peuvent modifier les dynamiques. Les réponses varient selon les groupes, les espèces, les souches et les états physiologiques. Une valeur observée dans une étude n’est pas une recommandation universelle.",
+      "learning_outcome_ids": [
+        "MIC-R01-LO02",
+        "MIC-R01-LO03"
+      ]
+    },
+    {
+      "id": "MIC-R01-L04",
+      "sequence_order": 4,
+      "title": "Mesurer sans surinterpréter",
+      "estimated_duration_minutes": 60,
+      "body_markdown": "Aucune méthode ne mesure toutes les dimensions de la croissance.\n\n- **Comptage microscopique** : entités visibles ; peut inclure cellules mortes et débris.\n- **Dénombrement sur milieu solide** : unités formant colonie dans les conditions du test ; agrégats et organismes non cultivables dans ces conditions limitent l’interprétation.\n- **Turbidité / densité optique** : mesure optique indirecte, sensible aux particules, à la morphologie et à la calibration.\n- **Biomasse sèche** : masse récupérée, sans équivalence directe avec un nombre de cellules.\n- **Indicateur métabolique** : activité biochimique ciblée, qui peut varier indépendamment de l’effectif.\n\nDocumenter méthode, unité, domaine de mesure, répétitions, contrôles et incertitudes. Une valeur sans méthode ni contexte est difficilement interprétable.",
+      "learning_outcome_ids": [
+        "MIC-R01-LO01",
+        "MIC-R01-LO03",
+        "MIC-R01-LO04"
+      ]
+    },
+    {
+      "id": "MIC-R01-L05",
+      "sequence_order": 5,
+      "title": "Distinguer croissance et fonction biologique",
+      "estimated_duration_minutes": 40,
+      "body_markdown": "Une augmentation de biomasse ou un signal de croissance ne démontre pas automatiquement une fonction. La présence d’un microorganisme ne prouve pas qu’il réalise une transformation donnée dans le contexte étudié.\n\nDistinguer **observation** (mesure directe), **interprétation** (explication proposée) et **conclusion** (affirmation soutenue par les données). Une conclusion rigoureuse précise également ce qui reste inconnu.",
+      "learning_outcome_ids": [
+        "MIC-R01-LO01",
+        "MIC-R01-LO03",
+        "MIC-R01-LO04"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "MIC-R01-ACT01",
+      "activity_type": "data_analysis",
+      "title": "Comparer trois trajectoires simulées",
+      "instructions": "À partir d’un tableau d’indices pédagogiques fictifs, décrire les tendances de trois séries, comparer les intervalles de variation, relever les données manquantes et rédiger une conclusion limitée aux informations disponibles. L’indice est sans unité et ne représente ni une densité optique ni un dénombrement réel.",
+      "deliverable": "Graphique annoté et note d’interprétation de 250 à 400 mots.",
+      "safety_notes": [
+        "Aucune culture réelle ni manipulation biologique n’est nécessaire."
+      ],
+      "learning_outcome_ids": [
+        "MIC-R01-LO02",
+        "MIC-R01-LO04"
+      ]
+    },
+    {
+      "id": "MIC-R01-ACT02",
+      "activity_type": "exercise",
+      "title": "Associer méthode et grandeur mesurée",
+      "instructions": "Associer comptage microscopique, dénombrement en UFC, turbidité, biomasse sèche et indicateur métabolique à la grandeur observée, puis identifier au moins une limite de chaque méthode.",
+      "deliverable": "Tableau comparatif argumenté.",
+      "learning_outcome_ids": [
+        "MIC-R01-LO01",
+        "MIC-R01-LO03"
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "MIC-R01-AS01",
+      "assessment_type": "quiz",
+      "title": "Vocabulaire et concepts",
+      "weight_percent": 20,
+      "learning_outcome_ids": [
+        "MIC-R01-LO01",
+        "MIC-R01-LO02"
+      ]
+    },
+    {
+      "id": "MIC-R01-AS02",
+      "assessment_type": "data_analysis",
+      "title": "Lecture et annotation d’une courbe",
+      "weight_percent": 30,
+      "learning_outcome_ids": [
+        "MIC-R01-LO02",
+        "MIC-R01-LO04"
+      ]
+    },
+    {
+      "id": "MIC-R01-AS03",
+      "assessment_type": "report",
+      "title": "Analyse critique d’un jeu de données",
+      "weight_percent": 30,
+      "learning_outcome_ids": [
+        "MIC-R01-LO03",
+        "MIC-R01-LO04"
+      ]
+    },
+    {
+      "id": "MIC-R01-AS04",
+      "assessment_type": "report",
+      "title": "Note sur croissance, viabilité et fonction",
+      "weight_percent": 20,
+      "learning_outcome_ids": [
+        "MIC-R01-LO01",
+        "MIC-R01-LO03"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "resource_type": "chapter",
+      "title": "OpenStax Microbiology — 9.1 How Microbes Grow",
+      "url": "https://openstax.org/books/microbiology/pages/9-1-how-microbes-grow",
+      "attribution": "OpenStax, Microbiology, section 9.1."
+    },
+    {
+      "resource_type": "institutional_resource",
+      "title": "OpenStax Microbiology — Chapter 9 Summary",
+      "url": "https://openstax.org/books/microbiology/pages/9-summary",
+      "attribution": "OpenStax, Microbiology."
+    }
+  ],
+  "editorial_ref": "MIC-R01"
+}

@@ -8,8 +8,10 @@ Frontend public de BA Labs Academy. Le site est conçu comme une application sta
 - `src/main.js` — routes, vues et orchestration de l'interface.
 - `src/data.js` — adaptateur de lecture Supabase et résolution des libellés de l'Atlas.
 - `src/core/` — fonctions partagées du runtime, dont `auth.js` pour les sessions et `permissions.js` pour les capacités par rôle.
-- `src/features/atlas/layout.js` — moteur de positionnement 2D déterministe.
-- `src/features/atlas/renderer.js` — rendu SVG, sélection, déplacement et zoom.
+- `src/features/atlas/atlas-view.js` — vue canonique de l’Atlas et navigation Academy.
+- `src/features/atlas/adapters/` — adaptation du catalogue Academy au moteur biologique partagé.
+- `src/features/atlas/shared/explorer-2d-network.js` — géométrie mycélienne et anastomoses communes.
+- `src/features/atlas/shared/explorer-2d-pixi.js` — rendu PixiJS/WebGL du moteur partagé.
 - `src/features/learning/progress.js` — calcul de progression et résolution des prérequis.
 - `academy_competencies` et `academy_content_competencies` — référentiel des compétences, niveaux attendus et associations aux ressources.
 - `src/core/auth.js` — connexion, session et renouvellement des jetons Supabase Auth.
@@ -61,7 +63,7 @@ La console éditoriale comprend un constructeur de QCM à choix unique, le param
 
 ## Architecture disciplinaire en réseau
 
-La taxonomie comprend huit pôles disciplinaires — Microbiologie, Sciences végétales, Sols & écosystèmes, Bioprocédés, Biomatériaux, Ingénierie & instrumentation, Sciences numériques, Sciences physiques & chimiques — et un neuvième pôle central, MYCOLOGIE. Celui-ci couvre la biologie fongique, la culture, les symbioses, l’écologie, les applications et les mycomatériaux. Dans l’Atlas, MYCOLOGIE est reliée explicitement aux huit autres pôles par des relations transversales, sans hiérarchie disciplinaire.
+La taxonomie est organisée en neuf racines scientifiques : le noyau MYCOLOGIE au centre et huit univers disciplinaires autonomes — Microbiologie, Sciences végétales, Sols & écosystèmes, Bioprocédés, Biomatériaux, Ingénierie & instrumentation, Sciences numériques, Sciences physiques & chimiques. MYCOLOGIE couvre la biologie fongique, la culture, les symbioses, l’écologie, les applications et les mycomatériaux. Dans l’Atlas, le noyau mycologique est relié aux huit autres univers par des anastomoses visuelles et des relations transversales documentées, sans créer de hiérarchie disciplinaire artificielle.
 
 Les domaines existants sont conservés autant que possible. L’ancienne classification zootechnique est archivée et reste traçable ; les nouveaux domaines des bioprocédés, biomatériaux et sciences physiques & chimiques sont préparés comme structures éditoriales, sans remplissage de cours.
 

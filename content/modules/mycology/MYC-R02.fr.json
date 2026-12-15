@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.2.0",
+  "content_version": "0.1",
+  "resource_type": "learning_module",
+  "learning_level": "intermediate",
+  "language_code": "fr",
+  "title": "Écologie trophique, colonisation et interactions des champignons",
+  "summary": "Analyser les stratégies trophiques des champignons, la décomposition des ressources organiques, la colonisation des substrats et les interactions entre organismes à partir de cadres écologiques documentés.",
+  "editorial_ref": "MYC-R02",
+  "learning_outcomes": [
+    {
+      "id": "MYC-R02-LO01",
+      "verb": "Classer",
+      "description": "Distinguer les principaux modes trophiques fongiques en explicitant leurs critères écologiques et leurs limites.",
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Critères de distinction correctement formulés",
+        "Cas ambigus signalés plutôt que forcés dans une catégorie"
+      ]
+    },
+    {
+      "id": "MYC-R02-LO02",
+      "verb": "Expliquer",
+      "description": "Expliquer les grandes fonctions des systèmes enzymatiques fongiques dans la transformation des matières organiques.",
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Familles de polymères et transformations associées distinguées",
+        "Variabilité taxonomique et fonctionnelle explicitée"
+      ]
+    },
+    {
+      "id": "MYC-R02-LO03",
+      "verb": "Analyser",
+      "description": "Analyser les étapes de colonisation d'une ressource et les facteurs qui influencent l'établissement et la persistance d'un champignon.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Arrivée, établissement et persistance distingués",
+        "Facteurs abiotiques et biotiques pris en compte"
+      ]
+    },
+    {
+      "id": "MYC-R02-LO04",
+      "verb": "Interpréter",
+      "description": "Interpréter une interaction fongique ou une succession communautaire sans supposer une trajectoire universelle.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Interaction décrite avec preuves disponibles",
+        "Limites des inférences causales identifiées"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "MYC-R02-L01",
+      "sequence_order": 1,
+      "title": "Modes trophiques et écologie des champignons",
+      "estimated_duration_minutes": 50,
+      "body_markdown": "Les champignons occupent des positions écologiques diverses. Les saprotrophes utilisent de la matière organique morte ; les biotrophes dépendent de tissus vivants ; les nécrotrophes exploitent des tissus qu'ils endommagent ou tuent. Ces catégories sont des cadres fonctionnels utiles, mais les stratégies réelles peuvent être plus nuancées et varier au cours du cycle de vie.\\n\\nLa symbiose décrit une association étroite entre organismes et ne signifie pas automatiquement mutualisme. Dans les mycorhizes courantes, le champignon reçoit généralement du carbone fourni par la plante et contribue à l'acquisition de ressources minérales. Il existe des exceptions et des systèmes atypiques. Le mode trophique doit donc être attribué à partir d'informations sur l'organisme, son partenaire et le contexte.",
+      "learning_outcome_ids": [
+        "MYC-R02-LO01"
+      ]
+    },
+    {
+      "id": "MYC-R02-L02",
+      "sequence_order": 2,
+      "title": "Décomposition et systèmes enzymatiques",
+      "estimated_duration_minutes": 60,
+      "body_markdown": "La biomasse végétale contient notamment cellulose, hémicelluloses et lignine, associées dans une architecture complexe. Les champignons décomposeurs mobilisent des enzymes hydrolytiques et des systèmes oxydatifs dont la composition varie selon les lignées, les ressources et les conditions. Il ne faut pas attribuer à tous les champignons la même capacité de dégradation.\\n\\nLa décomposition ne se résume pas à une enzyme isolée : accessibilité des polymères, organisation du matériau, disponibilité en eau et en oxygène, nutriments et interactions microbiennes influencent les transformations observées. La présence d'un gène ou d'une activité enzymatique détectée ne démontre pas à elle seule un flux écologique à l'échelle d'un écosystème.",
+      "learning_outcome_ids": [
+        "MYC-R02-LO02"
+      ]
+    },
+    {
+      "id": "MYC-R02-L03",
+      "sequence_order": 3,
+      "title": "Colonisation des ressources et stratégies de vie",
+      "estimated_duration_minutes": 55,
+      "body_markdown": "La colonisation d'une ressource peut être analysée en étapes : arrivée, accès à la ressource, établissement, occupation et persistance jusqu'à la reproduction ou la dispersion. Les capacités d'entrée et d'exploitation dépendent notamment des propriétés de la ressource et des systèmes physiologiques de l'organisme.\\n\\nLes stratégies écologiques sont parfois décrites selon des compromis liés au stress, à la perturbation et à la compétition. Ces cadres ne sont pas des cases rigides : un même organisme peut combiner plusieurs traits et les stratégies peuvent changer avec le contexte. Une succession observée sur une ressource n'est donc pas nécessairement prévisible ni identique d'un substrat à l'autre.",
+      "learning_outcome_ids": [
+        "MYC-R02-LO03",
+        "MYC-R02-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R02-L04",
+      "sequence_order": 4,
+      "title": "Compétition, coopération et dynamique des communautés",
+      "estimated_duration_minutes": 55,
+      "body_markdown": "Les champignons peuvent interagir par compétition pour l'espace et les ressources, antagonisme, parasitisme, mycoparasitisme ou associations positives. Les interactions peuvent modifier la croissance, l'expression métabolique et la transformation de la ressource. Leur résultat dépend des espèces impliquées, de leur ordre d'arrivée, de l'environnement et de l'échelle d'observation.\\n\\nLes communautés qui se développent sur une ressource évoluent dans le temps. Des colonisateurs précoces peuvent modifier le milieu et faciliter ou limiter l'installation d'autres organismes. Les trajectoires observées sont des mosaïques dynamiques plutôt qu'une succession fixe. Pour interpréter une interaction, distinguer cooccurrence, corrélation et mécanisme démontré.",
+      "learning_outcome_ids": [
+        "MYC-R02-LO03",
+        "MYC-R02-LO04"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "MYC-R02-ACT01",
+      "activity_type": "case_study",
+      "title": "Classer des stratégies trophiques documentées",
+      "instructions": "À partir de courtes fiches d'espèces et de leurs relations écologiques, attribuer un mode trophique lorsque les informations le permettent. Justifier chaque classement et identifier les cas où les données sont insuffisantes ou les catégories se chevauchent.",
+      "deliverable": "Tableau argumenté avec niveau de confiance et informations manquantes.",
+      "learning_outcome_ids": [
+        "MYC-R02-LO01"
+      ]
+    },
+    {
+      "id": "MYC-R02-ACT02",
+      "activity_type": "data_analysis",
+      "title": "Lire un profil de décomposition",
+      "instructions": "Interpréter un jeu de données pédagogique présentant des activités enzymatiques et des changements de composition d'un matériau végétal. Distinguer observation, interprétation et conclusion qui nécessiterait une mesure complémentaire. Ne pas extrapoler à des espèces ou milieux non étudiés.",
+      "deliverable": "Note d'analyse de données avec limites méthodologiques.",
+      "learning_outcome_ids": [
+        "MYC-R02-LO02"
+      ]
+    },
+    {
+      "id": "MYC-R02-ACT03",
+      "activity_type": "exercise",
+      "title": "Reconstituer les étapes d'une colonisation",
+      "instructions": "À partir d'un scénario fictif et de données temporelles, ordonner les indices d'arrivée, d'établissement et de persistance. Identifier les facteurs abiotiques et biotiques susceptibles d'expliquer les différences observées sans attribuer une causalité non démontrée.",
+      "deliverable": "Schéma de colonisation annoté et commentaire critique.",
+      "learning_outcome_ids": [
+        "MYC-R02-LO03",
+        "MYC-R02-LO04"
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "MYC-R02-AS01",
+      "assessment_type": "quiz",
+      "title": "Modes trophiques et concepts écologiques",
+      "weight_percent": 25,
+      "learning_outcome_ids": [
+        "MYC-R02-LO01"
+      ]
+    },
+    {
+      "id": "MYC-R02-AS02",
+      "assessment_type": "data_analysis",
+      "title": "Interprétation d'un profil de décomposition",
+      "weight_percent": 30,
+      "learning_outcome_ids": [
+        "MYC-R02-LO02"
+      ]
+    },
+    {
+      "id": "MYC-R02-AS03",
+      "assessment_type": "report",
+      "title": "Analyse d'un scénario de colonisation et d'interactions",
+      "weight_percent": 45,
+      "learning_outcome_ids": [
+        "MYC-R02-LO03",
+        "MYC-R02-LO04"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "resource_type": "article",
+      "title": "Fungal Ecology: Principles and Mechanisms of Colonization and Competition by Saprotrophic Fungi",
+      "url": "https://doi.org/10.1128/microbiolspec.FUNK-0019-2016",
+      "attribution": "Boddy, L. & Hiscox, J. (2016). Microbiology Spectrum, 4(6)."
+    },
+    {
+      "resource_type": "article",
+      "title": "Lignocellulose degradation: An overview of fungi and fungal enzymes involved in lignocellulose degradation",
+      "url": "https://doi.org/10.1002/elsc.201800039",
+      "attribution": "Andlar, M. et al. (2018). Engineering in Life Sciences, 18(11), 768–778."
+    },
+    {
+      "resource_type": "article",
+      "title": "Ecological and Evolutionary Stabilities of Biotrophism, Necrotrophism, and Saprotrophism",
+      "url": "https://doi.org/10.1086/703485",
+      "attribution": "Suzuki, S. U. & Sasaki, A. (2019). The American Naturalist, 194(1), 90–103."
+    },
+    {
+      "resource_type": "article",
+      "title": "Evolution of the Mode of Nutrition in Symbiotic and Saprotrophic Fungi in Forest Ecosystems",
+      "url": "https://doi.org/10.1146/annurev-ecolsys-012021-114902",
+      "attribution": "Lebreton, A. et al. (2021). Annual Review of Ecology, Evolution, and Systematics, 52, 385–404."
+    }
+  ]
+}

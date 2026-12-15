@@ -1,0 +1,243 @@
+{
+  "schema_version": "1.2.0",
+  "content_version": "0.1",
+  "resource_type": "learning_module",
+  "learning_level": "introductory",
+  "language_code": "fr",
+  "title": "Biologie du mycélium et cycle de développement des champignons",
+  "summary": "Découvrir l’organisation des champignons filamenteux, la croissance hyphale, la nutrition, les relations au substrat et la diversité des cycles de développement fongiques.",
+  "learning_outcomes": [
+    {
+      "id": "MYC-R01-LO01",
+      "verb": "Définir",
+      "description": "Définir hyphe et mycélium et distinguer les niveaux d’organisation fongique.",
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Vocabulaire correctement employé",
+        "Structures distinctes identifiées"
+      ]
+    },
+    {
+      "id": "MYC-R01-LO02",
+      "verb": "Expliquer",
+      "description": "Expliquer les principes généraux de croissance apicale et de ramification en précisant leur portée taxonomique.",
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Mécanismes décrits avec nuance",
+        "Limites de généralisation signalées"
+      ]
+    },
+    {
+      "id": "MYC-R01-LO03",
+      "verb": "Distinguer",
+      "description": "Distinguer nutrition, support, habitat, croissance végétative, différenciation et reproduction.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Concepts non confondus",
+        "Exemples contextualisés"
+      ]
+    },
+    {
+      "id": "MYC-R01-LO04",
+      "verb": "Analyser",
+      "description": "Décrire une observation morphologique en séparant caractère visible, hypothèse et identification.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Description factuelle",
+        "Limites de l’identification explicitées"
+      ]
+    },
+    {
+      "id": "MYC-R01-LO05",
+      "verb": "Construire",
+      "description": "Construire un schéma de cycle de développement d’un taxon choisi à partir de références spécifiques.",
+      "competency_category": "practical_skill",
+      "evidence_criteria": [
+        "Étapes sourcées",
+        "Caractères du taxon distingués des généralités"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "MYC-R01-L01",
+      "sequence_order": 1,
+      "title": "Diversité et organisation des champignons",
+      "estimated_duration_minutes": 45,
+      "body_markdown": "Les champignons sont des eucaryotes présentant une grande diversité d’organisation : formes unicellulaires, filamenteuses et structures complexes. Chez de nombreux champignons filamenteux, les hyphes constituent le corps végétatif et leur réseau forme le mycélium.\n\nLes modes de vie incluent des formes saprotrophes, parasites et symbiotiques. Ces catégories décrivent des relations écologiques et ne constituent pas toujours des catégories mutuellement exclusives. Les termes levure, moisissure et champignon à fructification visible décrivent surtout des formes ou modes de croissance observables, pas une classification phylogénétique.",
+      "learning_outcome_ids": [
+        "MYC-R01-LO01",
+        "MYC-R01-LO03"
+      ]
+    },
+    {
+      "id": "MYC-R01-L02",
+      "sequence_order": 2,
+      "title": "Hyphes, croissance apicale et mycélium",
+      "estimated_duration_minutes": 55,
+      "body_markdown": "Une hyphe est un filament fongique. Chez de nombreux champignons filamenteux, l’allongement est polarisé et se concentre vers l’apex. La livraison de membranes, protéines et composants de paroi contribue à l’extension. La ramification crée de nouveaux axes et participe à l’organisation du réseau.\n\nLes hyphes peuvent être cloisonnées par des septa ou présenter d’autres organisations selon le groupe. Le mycélium est le réseau d’hyphes ; son apparence dépend notamment du taxon, de l’âge, des ressources, de l’humidité, de la structure du support et des interactions. Un réseau visible ne prouve ni identité, ni pureté, ni fonction.",
+      "learning_outcome_ids": [
+        "MYC-R01-LO01",
+        "MYC-R01-LO02"
+      ]
+    },
+    {
+      "id": "MYC-R01-L03",
+      "sequence_order": 3,
+      "title": "Nutrition fongique et relations au substrat",
+      "estimated_duration_minutes": 50,
+      "body_markdown": "Les champignons sont généralement absorbotrophes : des molécules sont transformées dans l’environnement extracellulaire puis absorbées. Les capacités enzymatiques diffèrent selon les espèces et les lignées.\n\nLes matériaux lignocellulosiques comprennent cellulose, hémicelluloses et lignine. Il ne faut pas attribuer une capacité uniforme de dégradation à tous les champignons. Le mot substrat peut désigner une source de ressources, un support physique ou un habitat. Porosité, rétention d’eau, échanges gazeux et composition chimique peuvent influencer l’environnement local.",
+      "learning_outcome_ids": [
+        "MYC-R01-LO03"
+      ]
+    },
+    {
+      "id": "MYC-R01-L04",
+      "sequence_order": 4,
+      "title": "Développement, reproduction et diversité des cycles",
+      "estimated_duration_minutes": 60,
+      "body_markdown": "Les cycles de développement diffèrent entre groupes fongiques et peuvent inclure phases végétatives, reproduction sexuée ou asexuée et production de spores. Les spores ont des fonctions de reproduction ou de dissémination selon le cycle étudié.\n\nChez certains champignons, des structures reproductrices visibles émergent d’un réseau végétatif ; chez d’autres, les structures et cycles sont très différents. Il est incorrect de présenter le cycle d’un champignon à fructification comme modèle de tous les Fungi. Pour l’étude détaillée, choisir un taxon précis et sourcer chaque étape.",
+      "learning_outcome_ids": [
+        "MYC-R01-LO03",
+        "MYC-R01-LO05"
+      ]
+    },
+    {
+      "id": "MYC-R01-L05",
+      "sequence_order": 5,
+      "title": "Facteurs environnementaux et différenciation",
+      "estimated_duration_minutes": 45,
+      "body_markdown": "Température, eau disponible, oxygène, pH, ressources carbonées et azotées, ainsi que les interactions biologiques, peuvent influencer la physiologie fongique. Ces facteurs interagissent et leurs effets varient selon l’espèce et le stade.\n\nDistinguer croissance végétative, différenciation et fructification. Une croissance mycélienne abondante ne garantit pas une structure reproductrice. Les conditions dites optimales sont liées à un organisme, un stade, une méthode et un objectif définis.",
+      "learning_outcome_ids": [
+        "MYC-R01-LO02",
+        "MYC-R01-LO03"
+      ]
+    },
+    {
+      "id": "MYC-R01-L06",
+      "sequence_order": 6,
+      "title": "Observer, décrire et identifier avec prudence",
+      "estimated_duration_minutes": 45,
+      "body_markdown": "Une observation macroscopique décrit couleur, texture apparente, forme, distribution et évolution temporelle. Une observation microscopique documente des structures visibles. Ces caractères constituent des indices mais ne suffisent pas toujours à établir une identification.\n\nSéparer description factuelle, hypothèse, identification taxonomique et démonstration d’une fonction. Une identification robuste peut nécessiter des caractères morphologiques, écologiques, physiologiques et moléculaires ; la méthode dépend de la résolution recherchée.",
+      "learning_outcome_ids": [
+        "MYC-R01-LO01",
+        "MYC-R01-LO04",
+        "MYC-R01-LO05"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "MYC-R01-ACT01",
+      "activity_type": "practical",
+      "title": "Décrire une morphologie documentée",
+      "instructions": "À partir d’images pédagogiques accompagnées de métadonnées, rédiger une description factuelle. Séparer les caractères visibles des interprétations et indiquer quelles informations supplémentaires seraient nécessaires avant une identification.",
+      "deliverable": "Fiche d’observation structurée.",
+      "safety_notes": [
+        "Activité sur images ; aucune manipulation d’organismes inconnus."
+      ],
+      "learning_outcome_ids": [
+        "MYC-R01-LO01",
+        "MYC-R01-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R01-ACT02",
+      "activity_type": "case_study",
+      "title": "Comparer deux substrats fictifs",
+      "instructions": "Comparer deux fiches non opérationnelles portant sur structure, porosité, rétention d’eau et composition générale. Formuler des hypothèses prudentes et expliquer pourquoi aucune conclusion de performance ne peut être tirée sans données expérimentales.",
+      "deliverable": "Tableau comparatif et note critique.",
+      "learning_outcome_ids": [
+        "MYC-R01-LO03"
+      ]
+    },
+    {
+      "id": "MYC-R01-ACT03",
+      "activity_type": "exercise",
+      "title": "Construire un cycle taxon-spécifique",
+      "instructions": "Choisir un taxon documenté et construire un schéma de son cycle de développement. Sourcer chaque étape et distinguer les caractères propres au taxon des notions générales.",
+      "deliverable": "Schéma annoté avec références et légende.",
+      "learning_outcome_ids": [
+        "MYC-R01-LO05"
+      ]
+    },
+    {
+      "id": "MYC-R01-ACT04",
+      "activity_type": "data_analysis",
+      "title": "Interpréter croissance apicale et ramification",
+      "instructions": "À partir de schémas ou de séquences d’images pédagogiques annotées, repérez l’extrémité apicale, les axes hyphaux et les points de ramification. Décrivez les changements observables entre les vues, distinguez croissance apicale et ramification, puis expliquez pourquoi ces caractères généraux ne suffisent pas à identifier une espèce ou à généraliser à tous les groupes fongiques.",
+      "deliverable": "Schéma annoté et court commentaire distinguant observation, interprétation et limite taxonomique.",
+      "learning_outcome_ids": [
+        "MYC-R01-LO02"
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "MYC-R01-AS01",
+      "assessment_type": "quiz",
+      "title": "Quiz de terminologie",
+      "weight_percent": 20,
+      "learning_outcome_ids": [
+        "MYC-R01-LO01",
+        "MYC-R01-LO03"
+      ]
+    },
+    {
+      "id": "MYC-R01-AS02",
+      "assessment_type": "practical",
+      "title": "Schéma annoté hyphes–mycélium–structures reproductrices",
+      "weight_percent": 25,
+      "learning_outcome_ids": [
+        "MYC-R01-LO01",
+        "MYC-R01-LO02"
+      ]
+    },
+    {
+      "id": "MYC-R01-AS03",
+      "assessment_type": "report",
+      "title": "Analyse descriptive d’images",
+      "weight_percent": 25,
+      "learning_outcome_ids": [
+        "MYC-R01-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R01-AS04",
+      "assessment_type": "project",
+      "title": "Étude de cas organisme–substrat–environnement",
+      "weight_percent": 30,
+      "learning_outcome_ids": [
+        "MYC-R01-LO03",
+        "MYC-R01-LO05"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "resource_type": "book",
+      "title": "Deacon — Fungal Biology, 4th edition",
+      "url": "https://doi.org/10.1002/9781118685068",
+      "attribution": "Deacon, J. W. (2006). Blackwell Publishing."
+    },
+    {
+      "resource_type": "article",
+      "title": "Cell Biology of Hyphal Growth",
+      "url": "https://doi.org/10.1128/microspec.FUNK-0034-2016",
+      "attribution": "Steinberg et al. (2017), Microbiology Spectrum, 5(2)."
+    },
+    {
+      "resource_type": "article",
+      "title": "The behavior of fungal mycelia",
+      "url": "https://doi.org/10.18960/seitai.74.2_215",
+      "attribution": "Fukasawa, Y. (2024). Japanese Journal of Ecology, 74(2), 215–227. Published online 21 April 2025."
+    },
+    {
+      "resource_type": "article",
+      "title": "Action and inertia in the study of hyphal growth",
+      "url": "https://doi.org/10.1016/j.fbr.2021.09.001",
+      "attribution": "Money, N. P. (2022). Fungal Biology Reviews, 41, 24–30."
+    }
+  ],
+  "editorial_ref": "MYC-R01"
+}

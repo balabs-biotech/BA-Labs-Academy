@@ -124,7 +124,8 @@ export function createAcademySharedAtlas({ graph, seed = "ba-labs-academy-shared
   const metrics = Object.freeze({
     canonicalNodeCount: graph.nodes.length,
     renderedNodeCount: network.nodes.length,
-    universeCount: 8,
+    rootCount: roots.length,
+    universeCount: universes.length,
     sourceCount: universeSources.length,
     sourceIds: Object.freeze(universeSources.map((source) => source.sourceId)),
     coreCount: 1,
