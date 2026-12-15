@@ -40,14 +40,14 @@ async function verifyTurnstile(token: string, secret: string, expectedHostname: 
 
 
 function trustedClientIp(request: Request): string | null {
-  // Supabase's managed ingress exposes the Cloudflare client-IP header.
-  // Fail closed rather than trusting caller-controlled forwarding fallbacks.
+  // Accept only the platform ingress client-IP header; never trust forwarding fallbacks.
+  // Verify header spoof resistance on the deployed Supabase route before public activation.
   const ip = request.headers.get("cf-connecting-ip")?.trim() ?? "";
   if (!ip || ip.length > 64 || ip.includes(",")) return null;
 
   const ipv4 = ip.split(".");
   if (ipv4.length === 4 && ipv4.every((part) =>
-    /^\\d{1,3}$/.test(part) && Number(part) >= 0 && Number(part) <= 255
+    /^\d{1,3}$/.test(part) && Number(part) >= 0 && Number(part) <= 255
   )) return ip;
 
   if (ip.includes(":")) {
@@ -124,9 +124,10 @@ Deno.serve(async (request: Request) => {
   }
 
   const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
+  const rateLimitSecret = Deno.env.get("RATE_LIMIT_HMAC_SECRET");
   const supabaseUrl = Deno.env.get("SUPABASE_URL")?.replace(/\/$/, "");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!turnstileSecret || !supabaseUrl || !serviceRoleKey) {
+  if (!turnstileSecret || !rateLimitSecret || rateLimitSecret.length < 32 || !supabaseUrl || !serviceRoleKey) {
     return response(503, { error: "Application service unavailable" }, origin);
   }
 
