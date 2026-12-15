@@ -89,6 +89,14 @@ Secret Edge requis : `RATE_LIMIT_HMAC_SECRET` (au moins 32 caractères aléatoir
 - La durée du code n'est pas figée dans le code : `ACCESS_CODE_TTL_HOURS` doit être configuré entre 1 et 720 heures après décision métier. Le même `ACCESS_CODE_HMAC_SECRET` (au moins 32 caractères aléatoires) doit être configuré sur les fonctions d'émission et de consommation.
 - L'émission nécessite `SUPABASE_SERVICE_ROLE_KEY`; la consommation utilise `SUPABASE_PUBLISHABLE_KEY` ou `SUPABASE_ANON_KEY` avec le JWT de l'apprenant.
 
+## Intégration frontend GitHub Pages préparée
+
+- Navigation publique vers `#/candidature`; le formulaire reste volontairement fermé tant que `ACADEMY_TURNSTILE_SITE_KEY` est vide. La clé publique pourra être renseignée dans `src/config.js`; aucun secret Turnstile n'est placé dans le frontend.
+- Route `#/activation` : création de compte, connexion, confirmation d'e-mail et saisie du code personnel. Le retour Auth implicit est récupéré depuis le fragment URL, la session est enregistrée, puis le navigateur est dirigé vers l'activation.
+- Route `#/administration` : la file des candidatures n'est rendue qu'aux membres Owner/Admin actifs. L'approbation exige un périmètre JSON explicite; le code n'est montré qu'une fois après émission.
+- `src/data.js` expose les appels Edge/RPC correspondants et charge les candidatures seulement pour les administrateurs actifs.
+- Les pages réutilisent les composants et tokens visuels Academy existants; le site reste une application statique GitHub Pages.
+
 ## Contrôles avant activation
 
 1. Vérifier la provenance et l'état réel du schéma distant, notamment l'écart RLS non journalisé décrit dans le rapport de migration.
