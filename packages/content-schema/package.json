@@ -7,7 +7,10 @@
     "validate": "node scripts/validate-content.mjs .",
     "test": "node --test tests/*.test.mjs",
     "test:traceability": "node --test tests/traceability.test.mjs",
-    "validate:publish": "node scripts/validate-content.mjs . --require-business-id"
+    "validate:publish": "node scripts/validate-content.mjs . --require-business-id",
+    "registry:readiness": "node scripts/registry-readiness.mjs",
+    "validate:modules": "node scripts/validate-content.mjs . --input-dir ../../content/modules",
+    "registry:readiness:modules": "node scripts/registry-readiness.mjs --input-dir ../../content/modules"
   },
   "devDependencies": {
     "ajv": "8.17.1",
