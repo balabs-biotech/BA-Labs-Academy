@@ -139,6 +139,10 @@ as $function$
 declare
   v_application_id uuid;
 begin
+  if coalesce(auth.jwt() ->> 'role', '') <> 'service_role' then
+    raise exception 'Service role required' using errcode = '42501';
+  end if;
+
   if p_full_name is null or char_length(btrim(p_full_name)) not between 2 and 160
     or p_email_normalized is null
     or p_email_normalized <> lower(btrim(p_email_normalized))
@@ -189,6 +193,10 @@ declare
   v_request_count integer;
   v_retry_after integer;
 begin
+  if coalesce(auth.jwt() ->> 'role', '') <> 'service_role' then
+    raise exception 'Service role required' using errcode = '42501';
+  end if;
+
   if p_ip_hash is null or p_ip_hash !~ '^[0-9a-f]{64}$'
     or p_window_seconds not between 60 and 86400
     or p_max_requests not between 1 and 100 then
@@ -336,6 +344,10 @@ declare
   v_email text;
   v_code_id uuid;
 begin
+  if coalesce(auth.jwt() ->> 'role', '') <> 'service_role' then
+    raise exception 'Service role required' using errcode = '42501';
+  end if;
+
   if not exists (
     select 1 from public.academy_memberships m
     where m.user_id = p_actor_user_id
