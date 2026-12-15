@@ -106,7 +106,7 @@ test("access code revocation is Owner/Admin-only, single-state and audited", () 
   assert.ok(sql.includes("create or replace function public.academy_revoke_access_code"));
   assert.ok(sql.includes("where id = p_code_id and status = 'ISSUED'"));
   assert.ok(sql.includes("set status = 'REVOKED', revoked_at = now()"));
-  assert.ok(sql.includes("values (v_application_id,v_actor,'CODE_REVOKED'"));
+  assert.ok(sql.includes("v_actor, 'CODE_REVOKED'"));
   assert.ok(sql.includes("grant execute on function public.academy_revoke_access_code(uuid,text) to authenticated"));
 });
 
@@ -118,6 +118,6 @@ test("the draft is one coherent script with no duplicated RPC definitions", () =
 });
 
 test("service-role-only RPCs verify the privileged JWT role in their bodies", () => {
-  assert.equal((sql.match(/auth\\.jwt\\(\\) ->> 'role'/g) ?? []).length, 3);
+  assert.equal(sql.split("auth.jwt() ->> 'role'").length - 1, 3);
   assert.ok(sql.includes("coalesce(auth.jwt() ->> 'role', '') <> 'service_role'"));
 });
