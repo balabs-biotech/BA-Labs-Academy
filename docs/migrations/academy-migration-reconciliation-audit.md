@@ -86,6 +86,22 @@ La version ci-dessous est la version du journal portant le même nom normalisé.
 
 Le diff textuel de ces 18 couples est le prochain travail nécessaire. Tant que ces diffs n'ont pas été classés (écart cosmétique, correction locale non appliquée, SQL réellement appliqué différent, ou historique réécrit), ne pas modifier les versions ni marquer des migrations comme appliquées.
 
+## 2 bis. Première passe de diff textuel
+
+Un diff caractère par caractère a été exécuté sur les trois premiers fichiers de la liste des 18 :
+
+- `academy_learning_paths_competencies_progress_v1` : l'écart est un caractère de début (retour à la ligne supplémentaire côté Supabase). Après normalisation en retirant commentaires et espaces, le SQL est identique. Ce cas est classé **différence de format uniquement**.
+- `academy_learning_path_editorial_workflow_v1` : le SQL n'est pas identique après normalisation; l'écart dépasse une simple fin de ligne. Il reste à examiner fonction par fonction.
+- `academy_learning_path_editorial_structure_fix_v1` : le SQL n'est pas identique après normalisation; le début de la fonction diffère. Il reste à examiner fonction par fonction.
+
+Ainsi, sur les 18 empreintes différentes, **1 cas est déjà identifié comme format-only**, **2 cas présentent une divergence SQL réelle après normalisation**, et **15 cas restent à classifier**. « Divergence SQL réelle » signifie que le texte SQL normalisé diffère; la revue fonctionnelle reste nécessaire pour qualifier l'impact.
+
+## 2 ter. Recherche des migrations DB-only dans l'historique Git
+
+La recherche de l'historique Git sur les 15 chemins exacts des migrations DB-only n'a retourné aucun commit pour ces chemins dans le dépôt. Quatre branches historiques examinées (`feat/academy-supabase-bootstrap`, `feat/content-contract-v1.2-main-sync-20261215`, `feat/content-contract-v1.2-traceability` et `feat/academy-atlas-v2-foundation`) conservent les fichiers locaux actuels mais ne font pas apparaître les 15 fichiers DB-only dans leur arborescence.
+
+Ces migrations ne sont donc pas récupérables à partir des chemins et branches contrôlés jusqu'ici. Cela ne prouve pas qu'elles n'existent dans aucun clone, archive ou autre branche non examinée. Il faut rechercher dans les archives et les anciens exports du dépôt avant de décider de les reconstruire.
+
 ## 3. Deux fichiers locaux sans entrée correspondante
 
 - `20261122019700_academy_programme_mapping_privileges_v1.sql`
