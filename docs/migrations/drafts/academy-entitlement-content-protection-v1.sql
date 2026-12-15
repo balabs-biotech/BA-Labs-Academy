@@ -394,7 +394,9 @@ begin
     'academy_assessment_questions','academy_assessment_options',
     'academy_path_assessments','academy_competencies',
     'academy_content_competencies','academy_assessment_competencies',
-    'academy_assessment_attempts','academy_assessment_responses'
+    'academy_assessment_attempts','academy_assessment_responses',
+    'academy_program_departments','academy_program_domains',
+    'academy_program_node_competencies'
   ] loop
     if exists (
       select 1 from pg_policies
@@ -428,7 +430,9 @@ begin
         'academy_assessment_questions','academy_assessment_options',
         'academy_path_assessments','academy_competencies',
         'academy_content_competencies','academy_assessment_competencies',
-        'academy_assessment_attempts','academy_assessment_responses'
+        'academy_assessment_attempts','academy_assessment_responses',
+        'academy_program_departments','academy_program_domains',
+        'academy_program_node_competencies'
       ])
   loop
     execute format('drop policy %I on %I.%I',
@@ -648,6 +652,41 @@ on public.academy_program_node_assessments for select to anon, authenticated
 using (
   private.academy_user_can_read_program(program_id)
   and private.academy_user_can_read_assessment(assessment_id)
+);
+
+create policy "Academy program departments editorial read"
+on public.academy_program_departments for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy program departments learner read"
+on public.academy_program_departments for select to anon, authenticated
+using (private.academy_user_can_read_program(program_id));
+
+create policy "Academy program domains editorial read"
+on public.academy_program_domains for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy program domains learner read"
+on public.academy_program_domains for select to anon, authenticated
+using (private.academy_user_can_read_program(program_id));
+
+create policy "Academy program node competencies editorial read"
+on public.academy_program_node_competencies for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy program node competencies learner read"
+on public.academy_program_node_competencies for select to anon, authenticated
+using (
+  private.academy_user_can_read_program(program_id)
+  and (
+    exists (
+      select 1 from public.academy_competencies c
+      where c.id = academy_program_node_competencies.competency_id
+        and c.status = 'PUBLISHED'
+        and c.visibility = 'PUBLIC'
+    )
+    or private.academy_user_has_competency_access(competency_id)
+  )
 );
 
 -- Assessments: public assessment records remain public; other published
@@ -878,6 +917,7 @@ using (
 
 revoke select on public.academy_assessment_attempts from anon;
 revoke select on public.academy_assessment_responses from anon;
+revoke select on public.academy_certificates from anon;
 revoke references, trigger, truncate
   on public.academy_assessment_attempts,
      public.academy_assessment_responses
