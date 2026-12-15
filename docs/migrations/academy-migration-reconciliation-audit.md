@@ -289,7 +289,7 @@ Un manifeste `supabase/migration-journal-manifest.json` a été ajouté à parti
 
 La commande `npm run validate:migrations` est ajoutée à `package.json` et au workflow Academy existant. Le workflow a aussi été élargi pour se déclencher lorsque les migrations, le manifeste ou le script changent.
 
-**État CI au dernier contrôle :** aucun run n'est encore remonté pour la tête actuelle de la PR #71. Le script et le câblage du workflow sont présents dans la branche, mais leur exécution n'est donc pas encore attestée. La validation automatisée reste en attente d'un run GitHub Actions.
+**État CI vérifié :** le run #57 du workflow `Validate Academy content contract` est terminé avec succès : validateur des migrations, 125 tests du dépôt, validation du contenu, modules canoniques et readiness registries. Le run #68 du workflow `Validate Academy Shared 2D Engine` est également terminé avec succès : tests, benchmark géométrique, bundle, smoke WebGL et vérification Atlas desktop/mobile. Ces deux runs couvrent le dernier état code/tests; les commits ultérieurs n'ont ajouté que de la documentation et la base de référence des advisors.
 
 
 ## 11. État de référence des Supabase Advisors — 15 décembre
