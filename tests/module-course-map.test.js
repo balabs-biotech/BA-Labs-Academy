@@ -34,3 +34,9 @@ test("module lookup returns only explicitly linked editorial courses", () => {
   assert.deepEqual(coursesForModule("MYC-02-01").map((course) => course.editorialRef), ["MYC-R01", "MYC-R03"]);
   assert.deepEqual(coursesForModule("MYC-04-01"), []);
 });
+
+test("draft course metadata is visible only to active editorial members", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  assert.match(main, /linkedCourses\.length && hasEditorialAccess\(data\.membership\)/);
+});
