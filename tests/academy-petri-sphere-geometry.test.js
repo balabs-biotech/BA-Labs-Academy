@@ -67,7 +67,7 @@ test("the eight satellite territories connect through a controlled Petri-ring of
   const bridges = atlas.edges.filter((edge) => edge.interterritory === true);
   assert.equal(bridges.length, 8);
   assert.ok(bridges.every((edge) => edge.visualOnly && edge.anastomosis && edge.cross));
-  assert.equal(atlas.metrics.interterritoryAnastomases ?? atlas.metrics.interterritoryAnastomoses, 8);
+  assert.equal(atlas.metrics.interterritoryAnastomoses, 8);
   const adjacency = new Map([...new Set(bridges.flatMap((edge) => [edge.a.rootId, edge.b.rootId]))].map((id) => [id, new Set()]));
   for (const edge of bridges) {
     adjacency.get(edge.a.rootId).add(edge.b.rootId);
