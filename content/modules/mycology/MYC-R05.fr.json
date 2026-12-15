@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.2.0",
+  "content_version": "0.1",
+  "resource_type": "learning_module",
+  "learning_level": "intermediate",
+  "language_code": "fr",
+  "title": "Méthodes expérimentales en mycologie et interprétation des résultats",
+  "summary": "Construire un raisonnement expérimental rigoureux en mycologie : formuler une question, définir des variables et des témoins, évaluer les méthodes d'observation et d'analyse, puis interpréter et documenter les résultats avec leurs limites.",
+  "editorial_ref": "MYC-R05",
+  "learning_outcomes": [
+    {
+      "id": "MYC-R05-LO01",
+      "verb": "Formuler",
+      "description": "Formuler une question de recherche mycologique et la traduire en hypothèse testable assortie de prédictions observables.",
+      "competency_category": "practical_skill",
+      "evidence_criteria": [
+        "Question et hypothèse distinguées",
+        "Prédictions mesurables et falsifiables"
+      ]
+    },
+    {
+      "id": "MYC-R05-LO02",
+      "verb": "Concevoir",
+      "description": "Concevoir un plan comparatif en identifiant variables, témoins, répétitions, unités expérimentales et facteurs de confusion.",
+      "competency_category": "practical_skill",
+      "evidence_criteria": [
+        "Variables et unité expérimentale correctement définies",
+        "Témoins et répétitions justifiés"
+      ]
+    },
+    {
+      "id": "MYC-R05-LO03",
+      "verb": "Évaluer",
+      "description": "Évaluer l'adéquation et les limites de méthodes d'observation, de mesure et d'identification utilisées en mycologie.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Méthode reliée à la question posée",
+        "Biais, résolution et limites explicités"
+      ]
+    },
+    {
+      "id": "MYC-R05-LO04",
+      "verb": "Interpréter",
+      "description": "Interpréter des résultats mycologiques en tenant compte de la variabilité, de l'incertitude, de la qualité des données et de la portée des conclusions.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Résultats descriptifs séparés des inférences",
+        "Incertitude et limites de généralisation explicitées"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "MYC-R05-L01",
+      "sequence_order": 1,
+      "title": "De la question scientifique à l'hypothèse",
+      "estimated_duration_minutes": 50,
+      "body_markdown": "Une étude commence par une question délimitée : organisme ou système étudié, phénomène, contexte et échelle d'observation. Une hypothèse propose une explication qui peut être confrontée à des observations ou à des mesures. Elle doit conduire à des prédictions explicites, sans être confondue avec une attente ou un résultat anticipé.\\n\\nEn mycologie, une question peut porter sur la croissance, la morphologie, une activité métabolique, une interaction ou une identification. Il faut préciser le taxon, le stade, la ressource et les conditions étudiées. Une hypothèse générale comme « l'humidité influence le champignon » devient exploitable lorsqu'on définit la variable mesurée, les niveaux comparés et la population à laquelle la conclusion pourrait s'appliquer.",
+      "learning_outcome_ids": [
+        "MYC-R05-LO01"
+      ]
+    },
+    {
+      "id": "MYC-R05-L02",
+      "sequence_order": 2,
+      "title": "Variables, témoins, répétitions et unités expérimentales",
+      "estimated_duration_minutes": 60,
+      "body_markdown": "La variable indépendante correspond au facteur comparé ou manipulé ; la variable dépendante est la réponse mesurée. Les facteurs maintenus constants, les facteurs de blocage et les facteurs de confusion doivent être identifiés. Un témoin permet d'interpréter le contraste étudié, mais sa nature dépend de la question et du système. Un témoin négatif, positif ou de référence ne répond pas à la même fonction.\\n\\nL'unité expérimentale est l'entité qui reçoit indépendamment une condition. Plusieurs mesures réalisées sur la même unité ne constituent pas nécessairement des répétitions biologiques indépendantes : les traiter comme telles crée une pseudoréplication. Les répétitions, la randomisation et, lorsque nécessaire, le blocage contribuent à caractériser la variabilité et à limiter certains biais. Le nombre de répétitions doit être justifié par la variabilité attendue, la taille d'effet pertinente et les contraintes de l'étude.",
+      "learning_outcome_ids": [
+        "MYC-R05-LO02"
+      ]
+    },
+    {
+      "id": "MYC-R05-L03",
+      "sequence_order": 3,
+      "title": "Choisir une méthode et connaître sa résolution",
+      "estimated_duration_minutes": 55,
+      "body_markdown": "Les méthodes mycologiques répondent à des questions différentes : observation macroscopique, microscopie, mesure de croissance, détermination de biomasse, analyses biochimiques, séquençage et approches phylogénétiques. Une méthode doit être choisie en fonction de la grandeur recherchée, de la résolution nécessaire, de la spécificité, de la sensibilité et des limites instrumentales ou analytiques.\\n\\nUne mesure indirecte n'est pas équivalente au phénomène qu'elle représente. Le diamètre d'une colonie, par exemple, ne mesure pas directement la biomasse ni l'activité métabolique totale. Une séquence moléculaire dépend du locus et de la qualité des références. Les méthodes d'identification ne remplacent pas automatiquement les observations morphologiques ou écologiques. La traçabilité des instruments, des versions logicielles, des paramètres d'analyse et des critères d'exclusion est nécessaire à une interprétation reproductible.",
+      "learning_outcome_ids": [
+        "MYC-R05-LO03",
+        "MYC-R05-LO04"
+      ]
+    },
+    {
+      "id": "MYC-R05-L04",
+      "sequence_order": 4,
+      "title": "Variabilité, incertitude et portée des conclusions",
+      "estimated_duration_minutes": 55,
+      "body_markdown": "Les résultats comportent une variabilité biologique et technique. Les statistiques descriptives, les représentations graphiques et les estimations d'incertitude aident à caractériser les données, mais ne corrigent pas un plan expérimental inadéquat. La sélection d'un test statistique dépend du plan, de la structure des données, des hypothèses et de la question ; un seuil de significativité ne constitue ni une mesure de l'importance biologique ni une preuve de mécanisme.\\n\\nIl faut distinguer observation, association, effet estimé et explication causale. Les valeurs atypiques ne doivent pas être supprimées sans justification documentée. Les données manquantes, les exclusions, les limites de détection et les écarts au protocole doivent être signalés. Une conclusion robuste indique le système étudié, les conditions, la portée de l'inférence et les incertitudes qui subsistent.",
+      "learning_outcome_ids": [
+        "MYC-R05-LO01",
+        "MYC-R05-LO02",
+        "MYC-R05-LO04"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "MYC-R05-ACT01",
+      "activity_type": "exercise",
+      "title": "Transformer une question en hypothèse testable",
+      "instructions": "À partir d'une question documentaire sur la croissance d'un champignon, rédiger une hypothèse, deux prédictions observables et une définition opérationnelle de la réponse mesurée. Indiquer le système biologique et les limites de généralisation.",
+      "deliverable": "Fiche de question, hypothèse, prédictions et variables.",
+      "learning_outcome_ids": [
+        "MYC-R05-LO01"
+      ]
+    },
+    {
+      "id": "MYC-R05-ACT02",
+      "activity_type": "case_study",
+      "title": "Auditer un plan expérimental fictif",
+      "instructions": "Examiner un plan comparatif fictif et repérer variable indépendante, réponse, unité expérimentale, témoins, répétitions et facteurs de confusion. Identifier une éventuelle pseudoréplication et proposer des améliorations conceptuelles sans rédiger de protocole opératoire.",
+      "deliverable": "Grille d'audit et proposition de plan révisé.",
+      "learning_outcome_ids": [
+        "MYC-R05-LO02",
+        "MYC-R05-LO03"
+      ]
+    },
+    {
+      "id": "MYC-R05-ACT03",
+      "activity_type": "data_analysis",
+      "title": "Interpréter un jeu de données mycologiques",
+      "instructions": "Analyser un jeu de données pédagogique comportant plusieurs groupes, répétitions et valeurs manquantes. Décrire la variabilité, choisir une représentation pertinente, formuler une conclusion proportionnée et signaler les informations nécessaires avant toute inférence causale.",
+      "deliverable": "Graphique commenté et rapport d'interprétation critique.",
+      "learning_outcome_ids": [
+        "MYC-R05-LO03",
+        "MYC-R05-LO04"
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "MYC-R05-AS01",
+      "assessment_type": "project",
+      "title": "Question de recherche et hypothèse testable",
+      "weight_percent": 25,
+      "learning_outcome_ids": [
+        "MYC-R05-LO01"
+      ]
+    },
+    {
+      "id": "MYC-R05-AS02",
+      "assessment_type": "report",
+      "title": "Audit d'un plan expérimental",
+      "weight_percent": 35,
+      "learning_outcome_ids": [
+        "MYC-R05-LO02",
+        "MYC-R05-LO03"
+      ]
+    },
+    {
+      "id": "MYC-R05-AS03",
+      "assessment_type": "data_analysis",
+      "title": "Analyse critique de données et conclusion",
+      "weight_percent": 40,
+      "learning_outcome_ids": [
+        "MYC-R05-LO03",
+        "MYC-R05-LO04"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "resource_type": "article",
+      "title": "The FAIR Guiding Principles for scientific data management and stewardship",
+      "url": "https://doi.org/10.1038/sdata.2016.18",
+      "attribution": "Wilkinson, M. D. et al. (2016). Scientific Data, 3, 160018."
+    },
+    {
+      "resource_type": "article",
+      "title": "Minimum information about a marker gene sequence (MIMARKS) and minimum information about any (x) sequence (MIxS) specifications",
+      "url": "https://doi.org/10.1038/nbt.1823",
+      "attribution": "Yilmaz, P. et al. (2011). Nature Biotechnology, 29, 415–420."
+    },
+    {
+      "resource_type": "book",
+      "title": "Fungal Biology, 4th edition",
+      "url": "https://doi.org/10.1002/9781118685068",
+      "attribution": "Deacon, J. W. (2006). Blackwell Publishing."
+    },
+    {
+      "resource_type": "institutional_resource",
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+      "url": "https://www.itl.nist.gov/div898/handbook/",
+      "attribution": "National Institute of Standards and Technology. Ressource de référence pour les principes de mesure, d'expérimentation et d'analyse statistique."
+    }
+  ]
+}
