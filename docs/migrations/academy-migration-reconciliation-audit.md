@@ -314,3 +314,15 @@ Lecture seule des advisors sécurité et performance du projet Academy :
 Ces alertes ne sont pas toutes des vulnérabilités : les deux endpoints anonymes correspondent aux parcours publics de vérification; les RPC authentifiés sont des opérations serveur qui doivent appliquer leurs gardes métier. Elles constituent néanmoins une base de revue avant l'ajout de nouvelles fonctions d'admission.
 
 **Aucune correction automatique n'a été appliquée.** Les politiques RLS, les grants et les fonctions existantes ne sont pas modifiés dans ce chantier. Les optimisations de performance seront séparées du workflow d'admission et priorisées après observation de l'usage réel.
+
+
+### Brouillon de réconciliation non appliqué
+
+Un SQL idempotent de réaffirmation des grants et des trois politiques de visibilité a été préparé dans `docs/migrations/drafts/programme-mapping-visibility-reconciliation.sql`. Il est volontairement hors de `supabase/migrations/`, n'entre pas dans le manifeste actif et ne peut pas être pris pour une migration prête à pousser.
+
+Il ne doit être déplacé dans le dossier actif qu'après :
+1. validation de son équivalence avec les politiques observées;
+2. exécution de `supabase db diff` et revue de l'état distant;
+3. choix explicite entre une nouvelle migration de réaffirmation et une réparation de journal, selon la provenance réelle du SQL historique;
+4. autorisation explicite avant toute application distante.
+
