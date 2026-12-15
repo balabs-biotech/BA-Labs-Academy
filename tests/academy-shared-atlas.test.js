@@ -44,7 +44,7 @@ test("Academy universes are joined by seven visual-only interterritory hyphae", 
   const beforeEdges = graph.edges.map((edge) => edge.id);
   const atlas = createAcademySharedAtlas({ graph, seed: "interterritory-regression" });
   const bridges = atlas.edges.filter((edge) => edge.interterritory === true);
-  assert.equal(bridges.length, 7);
+  assert.equal(bridges.length, 8);
   assert.ok(bridges.every((edge) => edge.visualOnly && edge.anastomosis && edge.cross));
   const incoming = new Map(atlas.edges.filter((edge) => !edge.cross).map((edge) => [edge.b.id, edge]));
   for (const edge of bridges) {
@@ -58,7 +58,7 @@ test("Academy universes are joined by seven visual-only interterritory hyphae", 
       assert.ok(alignment > 0.999, "bridge tangent must follow the terminal hypha");
     }
   }
-  assert.equal(atlas.metrics.interterritoryAnastomoses, 7);
+  assert.equal(atlas.metrics.interterritoryAnastomoses, 8);
   assert.equal(atlas.metrics.interterritoryConnected, true);
   assert.deepEqual(graph.edges.map((edge) => edge.id), beforeEdges,
     "visual hyphae must never mutate canonical pedagogical relations");
@@ -92,7 +92,7 @@ test("shared Atlas stylesheet no longer carries the retired SVG renderer", async
 test("Academy pins the exact merged public shared engine snapshot", async () => {
   const { readFile } = await import("node:fs/promises");
   const syncScript = await readFile(new URL("../scripts/sync-shared-2d-engine.mjs", import.meta.url), "utf8");
-  assert.match(syncScript, /const sourceCommit = "5b57e521624a32f343e55ba4c021df62dd3aca61"/);
+  assert.match(syncScript, /const sourceCommit = "b7d16898277259d3037482c61bb5db8147e1ab57"/);
   assert.ok(syncScript.includes("ecosystem-core/explorer-2d-network.js"));
   assert.ok(syncScript.includes("ecosystem-core/explorer-2d-pixi.js"));
 });

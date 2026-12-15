@@ -107,6 +107,8 @@ export function createAcademySharedAtlas({ graph, seed = "ba-labs-academy-shared
   for (const root of roots) root.relations = relationsByRoot.get(root.id) || [];
 
   const network = createVernpixiNetwork(roots, {
+    layoutMode: "petri-sphere",
+    coreRootId: core.id,
     rootLayoutIds: ["myco", ...universeSources.map((source) => source.layoutId)],
     rootAnchors: ANCHORS,
     fixedRootIds: [core.id],

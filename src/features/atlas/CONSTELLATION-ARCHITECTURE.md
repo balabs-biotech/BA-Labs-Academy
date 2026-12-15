@@ -1,89 +1,61 @@
 # BA Labs Academy — architecture canonique du moteur 2D
 
-**Statut :** alignée sur l'explorateur 2D du site BA Labs  
-**Révision :** 2026-11-26  
-**Référence :** `balabs-biotech/BA-lab/ecosystem/EXPLORER-2D-ARCHITECTURE.md`
+**Révision :** 2026-12-15  
+**Référence technique :** moteur partagé `balabs-biotech/BA-lab/ecosystem-core/`
 
 ## 1. Principe directeur
 
-L'Atlas de l'Académie reprend la même architecture biologique et spatiale que l'explorateur 2D du site BA Labs. L'organisme est un espace 2D continu et asymétrique : noyau mycologique MYC au centre et huit univers disciplinaires autonomes, soit neuf racines scientifiques, ramifications internes et connexions transversales documentées.
+L'Atlas représente une colonie mycélienne qui se développe dans une boîte de Petri. Sa géométrie doit être organique dans le détail, mais strictement lisible dans son organisation globale. Le modèle spatial est constitué de sphères concentriques et de secteurs angulaires récursifs.
 
-Les territoires ne sont ni des satellites indépendants, ni des secteurs circulaires, ni des anneaux, ni des faisceaux radiaux. Ils colonisent un même espace biologique avec des densités et morphologies propres.
+Ce n'est ni un arbre de racines libre, ni un réseau de points distribués au hasard, ni un ensemble de branches qui peuvent dériver d'un territoire à l'autre.
 
-## 2. Les huit univers satellites et le noyau central
+## 2. Noyau et première sphère
 
-1. `MIC` — Microbiologie (`microbiology`)
-2. `BIO` — Sciences végétales (`plants`)
-3. `AGR` — Sols et écosystèmes (`ecology`)
-4. `BPR` — Bioprocédés (`bioprocesses`)
-5. `BMT` — Biomatériaux (`biomaterials`)
-6. `GEN` — Ingénierie et instrumentation (`instrumentation`)
-7. `INF` — Sciences numériques (`digital`)
-8. `PHY` — Sciences physiques et chimiques (`physical`)
+MYCOLOGIE est le noyau central, placé à l'origine (0,0). Les huit univers sont disposés sur la première sphère, à distance radiale constante et avec un espacement angulaire égal de 45 degrés. L'ordre scientifique des univers est conservé : MIC, BIO, AGR, BPR, BMT, GEN, INF, PHY.
 
-MYC est le noyau mycologique central et constitue la neuvième racine de la structure. Les huit autres racines sont les univers disciplinaires listés ci-dessus. Le réseau les relie par le tissu de filaments primaires, sans créer de relations pédagogiques artificielles.
+Les branches propres à MYCOLOGIE se développent dans une colonie interne compacte autour du noyau. Elles ne sont pas confondues avec les huit univers satellites.
 
-## 3. Morphogenèse
+## 3. Expansion fractale hiérarchique
 
-La même grammaire que le site BA Labs est appliquée :
-- filaments primaires, bifurcations secondaires et tertiaires ;
-- ramifications asymétriques, irrégulières et déterministes ;
-- courbure, longueur, épaisseur et orientation variables ;
-- croissance latérale rhizomorphique, jamais huit éventails réguliers ;
-- anastomoses locales contrôlées ;
-- extrémités terminales fines et ouvertes ;
-- densité révélée progressivement selon le zoom.
+Chaque univers reçoit un secteur angulaire réservé sur la sphère suivante. Ses enfants répartissent ce secteur en sous-secteurs proportionnels au poids de leurs sous-arbres. La même règle est appliquée récursivement à chaque génération.
 
-La géométrie est calculée à partir de la hiérarchie réelle. Aucun filament décoratif, nœud fantôme ou lien arbitraire ne remplit l'espace. Les anastomoses locales expriment une proximité morphologique, pas une relation académique nouvelle.
+- Les limites de secteur sont explicites et conservées dans les métadonnées géométriques.
+- Un enfant ne peut jamais sortir du secteur de son parent.
+- Un espace angulaire positif sépare les secteurs frères ; l'écart est réduit uniformément si la densité rend la marge initiale impossible.
+- La variation déterministe d'angle et de rayon reste bornée à l'intérieur du secteur.
+- Chaque génération progresse vers une sphère de rayon supérieur.
+- L'ajout d'un contenu dans un univers ne doit pas redistribuer arbitrairement les autres univers.
 
-## 4. Huit univers satellites, huit sources d'information
+Les courbes de Bézier asymétriques, les épaisseurs décroissantes et les hyphes secondaires fines donnent l'apparence biologique. Elles ne modifient jamais la topologie académique.
 
-Chaque univers possède son propre adaptateur de données et sa source d'information. L'adaptateur normalise les contenus vers un graphe canonique sans modifier les identifiants stables ni les routes.
+## 4. Anastomoses
 
-Contrat minimal d'un nœud : identifiant stable, univers propriétaire, type d'entité, titre et métadonnées, parent hiérarchique, route interne, provenance et date de synchronisation lorsqu'elles sont disponibles.
+Les territoires restent distincts et lisibles. Les connexions inter-univers sont limitées à un anneau de huit anastomoses visuelles entre territoires voisins. Elles sont explicitement marquées comme visuelles et ne créent aucune relation pédagogique ou parenté Notion. Les relations documentées conservent leur provenance et sont rendues séparément.
 
-Les parcours interdisciplinaires et relations transversales sont conservés comme liens documentés, distincts de la hiérarchie. Un parcours est représenté une seule fois ; ses autres appartenances deviennent des relations explicites.
+Aucune relaxation globale ni aucun solveur de répulsion ne peut déplacer les nœuds hors de leurs secteurs.
 
-Le catalogue actuel demeure la source de vérité des contenus déjà intégrés. Les huit adaptateurs permettent de connecter progressivement des sources distinctes sans modifier le moteur géométrique. Une source indisponible ne doit pas bloquer les autres univers ; chaque adaptateur doit pouvoir exposer son état et, si configuré, son dernier instantané valide.
+## 5. Données, sources et navigation
 
-## 5. Couches logicielles
+Les huit univers gardent leurs adaptateurs et sources indépendants. Les identifiants canoniques, parents, modules, parcours, relations et routes ne sont pas modifiés par le moteur géométrique. La sélection ouvre la fiche Academy ; l'ouverture d'une ressource reste une action explicite.
 
-1. **Sources** : catalogue et dépôts documentaires propres à chaque univers.
-2. **Adaptateurs** : validation, normalisation, provenance et graphe canonique.
-3. **Graphe académique** : identifiants, hiérarchie, relations et routes.
-4. **Géométrie biologique** : coordonnées, ramifications, relaxation et anastomoses.
-5. **Rendu PixiJS** : filaments, jonctions, labels et détails selon le zoom.
-6. **Caméra et interactions** : zoom, déplacement, sélection et accessibilité.
-7. **Navigation** : ouverture explicite de la fiche ou du module.
+## 6. Couches logicielles
 
-Le moteur géométrique et le renderer ne connaissent ni Notion ni les formats de stockage. La sélection ne déclenche jamais automatiquement une navigation externe.
+1. Sources et catalogue canoniques.
+2. Adaptateurs et normalisation.
+3. Graphe académique immuable.
+4. Allocation sphérique et sectorisation fractale.
+5. Morphologie mycélienne et anastomoses visuelles.
+6. Rendu PixiJS et gestion des libellés.
+7. Caméra, interactions, sélection et navigation.
 
-## 6. Cohérence avec le site BA Labs
+## 7. Critères de validation
 
-Les deux expériences partagent le noyau MYCOLOGIE central, les huit univers satellites, l'ordre, les repères chromatiques et la grammaire de croissance. Le code du moteur partagé est synchronisé depuis le dépôt du site à une révision explicitement épinglée. Les adaptateurs, routes, interactions pédagogiques et cycles de publication restent propres à l'Académie.
-
-Toute synchronisation du moteur doit être suivie de tests et d'une vérification visuelle avant fusion.
-
-## 7. Expérience
-
-- Un seul espace 2D continu, sans remplacement de scène.
-- Zoom progressif et déplacement libre souris, clavier et tactile.
-- La sélection centre le nœud et affiche sa fiche dans l'interface Academy.
-- La fiche propose une action explicite vers le module ou la ressource.
-- Les listes DOM rendent les contenus atteignables au clavier.
-- `prefers-reduced-motion` est respecté.
-- La vue mobile conserve une vue d'ensemble exploitable des neuf racines scientifiques.
-
-## 8. Critères d'acceptation
-
-1. Les neuf racines scientifiques sont présentes : MYC au centre et huit univers satellites.
-2. Les huit univers satellites sont présents et reconnaissables autour du noyau MYC.
-3. Le réseau est organique, asymétrique et latéralement ramifié, jamais radial.
-4. Chaque nœud correspond à une donnée canonique et conserve identifiant et route.
-5. Les huit adaptateurs évoluent indépendamment.
-6. Les relations transversales conservent leur provenance.
-7. Les coordonnées sont déterministes à données et graine identiques.
-8. L'ajout d'un contenu ne déplace pas arbitrairement les autres univers.
-9. Desktop, mobile, tactile, clavier, RTL et réduction des animations sont testés.
-10. Aucun solveur radial retiré n'est importé par le chemin actif.
-11. Build, tests et rendu navigateur sont validés avant fusion ou publication.
+1. MYCOLOGIE reste au centre exact.
+2. Les huit univers occupent une première sphère régulière.
+3. Les secteurs hiérarchiques sont récursifs, disjoints et sans fuite entre univers.
+4. Les générations s'étendent sur des rayons croissants.
+5. Les hyphes restent organiques sans détruire la lecture sphérique.
+6. Les anastomoses forment un maillage périphérique contrôlé.
+7. Les 330 identifiants canoniques, les relations et les routes sont préservés.
+8. La géométrie est déterministe.
+9. Tests, build et vérifications Chromium/WebGL desktop et mobile passent avant publication.
