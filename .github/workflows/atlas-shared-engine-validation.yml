@@ -2,27 +2,27 @@ name: Validate Academy Shared 2D Engine
 
 on:
   push:
-    branches: [rebuild/academy-shared-organic-engine, feat/academy-interterritory-hyphae]
+    branches: [rebuild/academy-shared-organic-engine, feat/academy-interterritory-hyphae, feat/content-registry-readiness-gate]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    branches: [main]
+    branches: [main, feat/content-contract-v1.2-traceability]
     paths:
       - "src/features/atlas/engine/**"
       - "src/features/atlas/shared/**"
       - "src/features/atlas/ACADEMY-SHARED-ENGINE-ARCHITECTURE.md"
       - "src/features/atlas/CONSTELLATION-ARCHITECTURE.md"
       - "src/features/atlas/adapters/**"
-      - "src/features/atlas/atlas-v2-view.js"
+      - "src/features/atlas/**"
       - "src/main.js"
       - "src/styles.css"
       - "tests/atlas-browser-smoke.mjs"
-      - "tests/atlas-pixi.test.js"
       - "src/catalogue-*.js"
       - "scripts/build.mjs"
       - "tests/atlas-engine/**"
+      - "tests/academy-graph.test.js"
       - "tests/academy-shared-atlas.test.js"
       - "package.json"
-      - ".github/workflows/atlas-v2-validation.yml"
+      - ".github/workflows/atlas-shared-engine-validation.yml"
   workflow_dispatch:
 
 permissions:

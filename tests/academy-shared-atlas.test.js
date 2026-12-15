@@ -29,11 +29,11 @@ test("shared Academy geometry is deterministic and retains every canonical ident
   assert.deepEqual(new Set(first.nodes.map((node) => node.id)), new Set(graph.nodes.map((node) => node.id)));
 });
 
-test("Academy entry view is mounted through the shared renderer, not radial V2", async () => {
+test("Academy entry view uses the canonical shared biological renderer", async () => {
   const { readFile } = await import("node:fs/promises");
-  const source = await readFile(new URL("../src/features/atlas/atlas-v2-view.js", import.meta.url), "utf8");
+  const source = await readFile(new URL("../src/features/atlas/atlas-view.js", import.meta.url), "utf8");
   assert.ok(source.includes('mountAcademySharedAtlas'));
-  assert.ok(!source.includes('from "./adapters/mount-academy-atlas-v2.js"'));
+  assert.ok(source.includes('from "./adapters/mount-academy-shared-atlas.js"'));
 });
 
 
