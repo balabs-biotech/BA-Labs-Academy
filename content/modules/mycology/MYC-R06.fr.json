@@ -166,21 +166,21 @@
   "resources": [
     {
       "resource_type": "article",
-      "title": "The ecology of mycorrhizal symbioses",
-      "url": "https://doi.org/10.1146/annurev.ecolsys.38.091206.095924",
-      "attribution": "Smith, S. E. & Read, D. J. (2008). Mycorrhizal Symbiosis, 3rd edition. Référence générale sur les associations mycorhiziennes."
+      "title": "Ecological aspects of mycorrhizal symbiosis: with special emphasis on the functional diversity of interactions involving the extraradical mycelium",
+      "url": "https://doi.org/10.1093/jxb/ern059",
+      "attribution": "Finlay, R. D. (2008). Journal of Experimental Botany, 59(5), 1115–1126."
     },
     {
       "resource_type": "article",
-      "title": "The fungal endophyte continuum",
-      "url": "https://doi.org/10.1016/j.funeco.2009.01.004",
+      "title": "The endophytic continuum",
+      "url": "https://doi.org/10.1017/S095375620500273X",
       "attribution": "Schulz, B. & Boyle, C. (2005). Mycological Research, 109(6), 661–686."
     },
     {
       "resource_type": "article",
       "title": "Fungal endophytes: diversity and functional roles",
-      "url": "https://doi.org/10.1016/j.funeco.2014.01.003",
-      "attribution": "Rodriguez et al. Référence de synthèse sur la diversité et les fonctions des endophytes."
+      "url": "https://doi.org/10.1111/j.1469-8137.2009.02773.x",
+      "attribution": "Rodriguez, R. J., White, J. F. Jr., Arnold, A. E. & Redman, R. S. (2009). New Phytologist, 182(2), 314–330."
     },
     {
       "resource_type": "book",
