@@ -65,7 +65,7 @@ create table public.academy_access_events (
   event_type text not null check (event_type in (
     'APPLICATION_SUBMITTED','APPLICATION_REVIEWED','APPLICATION_APPROVED',
     'APPLICATION_REJECTED','CODE_ISSUED','CODE_REVOKED','CODE_REDEEMED',
-    'ENTITLEMENT_SUSPENDED','ENTITLEMENT_REVOKED'
+    'ENTITLEMENT_SUSPENDED','ENTITLEMENT_REACTIVATED','ENTITLEMENT_REVOKED'
   )),
   metadata jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
@@ -197,5 +197,170 @@ $function$;
 
 revoke all on function public.academy_redeem_access_code(text) from public, anon;
 grant execute on function public.academy_redeem_access_code(text) to authenticated;
+
+
+create or replace function public.academy_review_access_application(
+  p_application_id uuid,
+  p_new_status text,
+  p_decision_note text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_actor uuid := auth.uid();
+  v_old_status text;
+  v_event_type text;
+begin
+  if v_actor is null or not public.academy_is_owner_or_admin() then
+    raise exception 'Active Owner or Admin role required' using errcode = '42501';
+  end if;
+  if p_new_status not in ('UNDER_REVIEW','APPROVED','REJECTED','WITHDRAWN') then
+    raise exception 'Invalid application status' using errcode = '22023';
+  end if;
+  if p_decision_note is not null and char_length(p_decision_note) > 1000 then
+    raise exception 'Decision note is too long' using errcode = '22023';
+  end if;
+
+  select a.status into v_old_status
+  from public.academy_access_applications a
+  where a.id = p_application_id
+  for update;
+
+  if v_old_status is null then
+    raise exception 'Application not found' using errcode = 'P0002';
+  end if;
+  if v_old_status not in ('SUBMITTED','UNDER_REVIEW') then
+    raise exception 'Application is no longer reviewable' using errcode = '23514';
+  end if;
+
+  update public.academy_access_applications
+  set status = p_new_status,
+      reviewed_by = v_actor,
+      reviewed_at = now(),
+      decision_note = case when p_new_status in ('APPROVED','REJECTED') then nullif(btrim(coalesce(p_decision_note,'')),'') else null end,
+      updated_at = now()
+  where id = p_application_id;
+
+  v_event_type := case
+    when p_new_status = 'APPROVED' then 'APPLICATION_APPROVED'
+    when p_new_status = 'REJECTED' then 'APPLICATION_REJECTED'
+    else 'APPLICATION_REVIEWED'
+  end;
+  insert into public.academy_access_events(application_id, actor_user_id, event_type, metadata)
+  values (p_application_id, v_actor, v_event_type, jsonb_build_object('from',v_old_status,'to',p_new_status));
+
+  return jsonb_build_object('application_id',p_application_id,'status',p_new_status);
+end;
+$function$;
+
+revoke all on function public.academy_review_access_application(uuid,text,text) from public, anon;
+grant execute on function public.academy_review_access_application(uuid,text,text) to authenticated;
+
+create or replace function public.academy_register_access_code(
+  p_application_id uuid,
+  p_code_hash text,
+  p_expires_at timestamptz
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_email text;
+  v_code_id uuid;
+begin
+  if p_code_hash is null or p_code_hash !~ '^[0-9a-f]{64}
+ or p_expires_at <= now() then
+    raise exception 'Invalid access code parameters' using errcode = '22023';
+  end if;
+
+  select a.email_normalized into v_email
+  from public.academy_access_applications a
+  where a.id = p_application_id and a.status = 'APPROVED'
+  for update;
+
+  if v_email is null then
+    raise exception 'Approved application not found' using errcode = 'P0002';
+  end if;
+
+  update public.academy_access_codes
+  set status = case when expires_at <= now() then 'EXPIRED' else 'REVOKED' end,
+      revoked_at = case when expires_at <= now() then null else now() end
+  where application_id = p_application_id and status = 'ISSUED';
+
+  insert into public.academy_access_codes(application_id,email_normalized,code_hash,expires_at)
+  values (p_application_id,v_email,p_code_hash,p_expires_at)
+  returning id into v_code_id;
+
+  insert into public.academy_access_events(application_id,event_type)
+  values (p_application_id,'CODE_ISSUED');
+
+  return v_code_id;
+end;
+$function$;
+
+revoke all on function public.academy_register_access_code(uuid,text,timestamptz) from public, anon, authenticated;
+grant execute on function public.academy_register_access_code(uuid,text,timestamptz) to service_role;
+
+create or replace function public.academy_manage_learner_entitlement(
+  p_user_id uuid,
+  p_new_status text,
+  p_note text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_actor uuid := auth.uid();
+  v_application_id uuid;
+  v_old_status text;
+  v_event_type text;
+begin
+  if v_actor is null or not public.academy_is_owner_or_admin() then
+    raise exception 'Active Owner or Admin role required' using errcode = '42501';
+  end if;
+  if p_new_status not in ('ACTIVE','SUSPENDED','REVOKED') then
+    raise exception 'Invalid entitlement status' using errcode = '22023';
+  end if;
+  if p_note is not null and char_length(p_note) > 1000 then
+    raise exception 'Audit note is too long' using errcode = '22023';
+  end if;
+
+  select e.application_id,e.status into v_application_id,v_old_status
+  from public.academy_learner_entitlements e
+  where e.user_id = p_user_id
+  for update;
+
+  if v_application_id is null then
+    raise exception 'Learner entitlement not found' using errcode = 'P0002';
+  end if;
+  if v_old_status = 'REVOKED' then
+    raise exception 'Revoked entitlements cannot be reactivated' using errcode = '23514';
+  end if;
+
+  update public.academy_learner_entitlements
+  set status = p_new_status, updated_at = now()
+  where user_id = p_user_id;
+
+  v_event_type := case
+    when p_new_status = 'REVOKED' then 'ENTITLEMENT_REVOKED'
+    when p_new_status = 'SUSPENDED' then 'ENTITLEMENT_SUSPENDED'
+    else 'ENTITLEMENT_REACTIVATED'
+  end;
+  insert into public.academy_access_events(application_id,actor_user_id,event_type,metadata)
+  values (v_application_id,v_actor,v_event_type,jsonb_build_object('from',v_old_status,'to',p_new_status,'note',left(coalesce(p_note,''),1000)));
+
+  return jsonb_build_object('user_id',p_user_id,'status',p_new_status);
+end;
+$function$;
+
+revoke all on function public.academy_manage_learner_entitlement(uuid,text,text) from public, anon;
+grant execute on function public.academy_manage_learner_entitlement(uuid,text,text) to authenticated;
 
 commit;
