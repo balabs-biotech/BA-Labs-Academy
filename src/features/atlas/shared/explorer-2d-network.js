@@ -10,6 +10,7 @@ const hash=s=>{let n=2166136261;for(let i=0;i<s.length;i++)n=Math.imul(n^s.charC
  * The knowledge graph is immutable here: only visual coordinates are adjusted.
  */
 function packRootTerritories(nodes,tree,options={}){
+ if(options.radialGrowth)return;
  const fixedRootIds=new Set(options.fixedRootIds||[]);
  const roots=nodes.filter(n=>n.level===0&&!fixedRootIds.has(n.id));
  if(roots.length<2)return;
