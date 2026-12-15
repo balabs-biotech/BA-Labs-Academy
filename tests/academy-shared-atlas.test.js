@@ -76,3 +76,11 @@ test("Academy universes are joined by seven visual-only interterritory hyphae", 
   }
   assert.equal(visited.size, 8);
 });
+
+test("Academy validation pins the merged public shared engine snapshot", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const syncScript = await readFile(new URL("../scripts/sync-shared-2d-engine.mjs", import.meta.url), "utf8");
+  assert.match(syncScript, /const sourceCommit = "2463c740664884b24cbf47d517f1636d57538d49"/);
+  assert.match(syncScript, /ecosystem-core\\/explorer-2d-network\\.js/);
+  assert.match(syncScript, /ecosystem-core\\/explorer-2d-pixi\\.js/);
+});
