@@ -18,7 +18,15 @@ Lecture seule du projet `xmqxrqdeywfdstyedcwu` le 15 décembre 2026 :
 - `academy_assessment_attempts` et `academy_assessment_responses` ont également un privilège SQL `SELECT` pour `anon`, mais le contrôle n'a trouvé que des policies `authenticated` limitées à l'utilisateur propriétaire; les grants et policies doivent être revérifiés ensemble.
 - Aucun bucket Storage n'est actuellement présent dans le projet (contrôle de `storage.buckets` : résultat vide), et aucune policy Storage n'est définie dans le schéma interrogé.
 
-- Le dépôt public contient sept fichiers complets `content/modules/mycology/MYC-R01.fr.json` à `MYC-R07.fr.json`. Ils contiennent `lessons`, `activities`, `assessments` et `resources`, mais aucun champ `status`, `visibility`, `access` ou `entitlement`. Leur présence dans le dépôt public les rend accessibles indépendamment de l'interface et de GitHub Pages; le statut éditorial éventuel dans une autre source ne les rend pas privés.
+- Le dépôt public contient sept fichiers complets :
+  - `content/modules/mycology/MYC-R01.fr.json`
+  - `content/modules/mycology/MYC-R02.fr.json`
+  - `content/modules/mycology/MYC-R03.fr.json`
+  - `content/modules/mycology/MYC-R04.fr.json`
+  - `content/modules/mycology/MYC-R05.fr.json`
+  - `content/modules/mycology/MYC-R06.fr.json`
+  - `content/modules/mycology/MYC-R07.fr.json`
+  Ils contiennent `lessons`, `activities`, `assessments` et `resources`, mais aucun champ `status`, `visibility`, `access` ou `entitlement`. Leur présence dans le dépôt public les rend accessibles indépendamment de l'interface et de GitHub Pages; le statut éditorial éventuel dans une autre source ne les rend pas privés.
 
 Ce constat confirme que l'admission n'est pas déployée et qu'aucun accès premium n'est actuellement démontré comme protégé par entitlement. Les sept modules mycologie doivent être considérés comme publics tant qu'ils restent dans ce dépôt; leur éventuelle classification payante doit être décidée avant toute ouverture commerciale.
 
