@@ -141,6 +141,38 @@ export async function getCurrentUser() {
   return authRequest("/user", { accessToken });
 }
 
+export async function signUpWithPassword(email, password, redirectTo = null) {
+  const normalizedEmail = String(email || "").trim();
+  if (!normalizedEmail || !password) {
+    throw new Error("Adresse e-mail et mot de passe obligatoires.");
+  }
+
+  let path = "/signup";
+  if (redirectTo) {
+    if (typeof window === "undefined") {
+      throw new Error("La redirection de confirmation doit être configurée dans le navigateur.");
+    }
+    const destination = new URL(redirectTo, window.location.origin);
+    if (destination.origin !== window.location.origin) {
+      throw new Error("La redirection de confirmation doit rester sur le domaine de l’Academy.");
+    }
+    path += "?redirect_to=" + encodeURIComponent(destination.href);
+  }
+
+  const payload = await authRequest(path, {
+    method: "POST",
+    body: { email: normalizedEmail, password }
+  });
+
+  if (payload.access_token && payload.refresh_token) {
+    const session = storeSession(payload);
+    publishSession("SIGNED_IN", session);
+    return { session, user: payload.user || null };
+  }
+
+  return { session: null, user: payload.user || payload };
+}
+
 export async function signInWithPassword(email, password) {
   const payload = await authRequest("/token?grant_type=password", {
     method: "POST",
