@@ -1,0 +1,114 @@
+# Contrat V1 — protection des contenus apprenants
+
+**Statut : spécification de sécurité, non activée.** Ce document ne constitue ni une migration ni une autorisation de modifier le projet Supabase. Il définit le comportement à implémenter et les critères à valider avant toute ouverture payante.
+
+## 1. Constat vérifié sur le projet Supabase Academy
+
+Lecture seule du projet `xmqxrqdeywfdstyedcwu` le 15 décembre 2026 :
+
+- Les politiques RLS de `content_items` autorisent la lecture anonyme des lignes publiées avec `editorial_status='PUBLISHED'` et `visibility='PUBLIC'`.
+- Une seconde politique permet aux membres éditoriaux actifs de lire les brouillons; elle autorise aussi aux utilisateurs authentifiés la lecture des contenus publiés `PUBLIC` ou `DISCOVERABLE`.
+- Les politiques publiques de `academy_learning_paths`, `academy_assessments`, leurs questions/options et plusieurs tables de liaison s'appuient sur `status='PUBLISHED'` et `visibility='PUBLIC'`; elles ne consultent aucun entitlement apprenant.
+- La politique des assets autorise la lecture des assets dont le contenu parent est publié et `PUBLIC` ou `DISCOVERABLE`. Elle ne consulte aucun entitlement.
+- Les rôles éditoriaux sont séparés des futurs droits apprenants, mais les policies de contenu n'ont pas encore de branche d'autorisation par entitlement.
+- Les tables `academy_learner_entitlements`, `academy_access_applications`, `academy_access_codes`, `academy_access_events` et `academy_access_submission_rate_limits` ne sont pas présentes dans le schéma actif au moment du contrôle. Elles n'existent que dans le SQL de brouillon.
+- Le contrôle de contenu a retourné deux lignes `content_items`, toutes deux `DRAFT / INTERNAL`. Aucun contenu publié n'a été observé dans les tables interrogées à cette date.
+- Aucun bucket Storage dont le nom ou l'identifiant contient « academy » n'a été trouvé par le contrôle ciblé.
+
+Ce constat confirme que l'admission n'est pas déployée et qu'aucun accès premium n'est actuellement démontré comme protégé par entitlement.
+
+## 2. Modèle de visibilité
+
+| Visibilité | Catalogue et métadonnées | Ressource complète |
+|---|---|---|
+| `PUBLIC` | Publiques sans compte | Publique |
+| `DISCOVERABLE` | Découvrable selon la politique catalogue | Pas de fichier complet public par défaut; entitlement requis si la ressource est payante |
+| `RESTRICTED` | Visible uniquement dans le périmètre accordé | Entitlement actif requis |
+| `INTERNAL` | Membres éditoriaux autorisés uniquement | Membres éditoriaux autorisés uniquement |
+
+Ne pas confondre visibilité du titre/description et droit de télécharger le support complet. Un asset peut être présenté dans le catalogue sans que son URL de stockage soit exposée.
+
+## 3. Contrat canonique de `access_scope`
+
+Le champ JSON de l'entitlement doit suivre un schéma versionné, fermé et sans wildcard :
+
+```json
+{
+  "version": 1,
+  "department_codes": ["MYC"],
+  "learning_path_codes": ["MYC-R01"],
+  "program_codes": [],
+  "assessment_codes": [],
+  "content_business_ids": []
+}
+```
+
+Règles :
+- Les clés autorisées sont exactement celles du contrat ci-dessus; les propriétés inconnues sont rejetées.
+- Chaque valeur est une chaîne normalisée, non vide, unique dans son tableau et limitée à 120 caractères.
+- Les tableaux absents sont interprétés comme vides; ils ne signifient jamais « tout autoriser ».
+- Aucun `*`, `ALL`, identifiant utilisateur, rôle éditorial ou règle SQL ne peut être injecté dans le JSON.
+- Les identifiants métier sont les codes stables déjà utilisés par l'Atlas et le catalogue, pas des UUID techniques susceptibles de changer.
+- Le périmètre est la copie approuvée lors de la revue. Une modification ultérieure doit passer par une action administrative auditée, jamais par le navigateur apprenant.
+
+## 4. Résolution d'accès
+
+Une fonction SQL interne, à droits contrôlés et avec `search_path` fixé, devra déterminer l'accès à partir de `auth.uid()` et d'un entitlement `ACTIVE` :
+
+1. **Ressource directe** : `content_business_ids` contient `content_items.business_id`.
+2. **Département** : `department_codes` contient un code relié à la ressource par `content_department_links`.
+3. **Parcours** : `learning_path_codes` contient le code d'un parcours contenant cette ressource via `academy_learning_path_items`.
+4. **Programme** : `program_codes` contient le code d'un programme auquel la ressource est reliée via `academy_program_node_resources`.
+5. **Évaluation** : `assessment_codes` contient le code de l'évaluation; une évaluation liée à un parcours ou programme accordé peut également être accessible si la règle est explicitement validée dans la fonction.
+
+L'autorisation est refusée si l'utilisateur n'a pas d'entitlement, si son statut n'est pas `ACTIVE`, si le contenu est retiré/non publié, si le périmètre est invalide ou si aucune relation ne correspond.
+
+Les rôles `OWNER/ADMIN/EDITOR/REVIEWER` restent traités par les politiques éditoriales existantes; ils ne sont pas des entitlements apprenants.
+
+## 5. Tables et surfaces à couvrir
+
+La migration de protection devra auditer et corriger les policies de lecture des tables suivantes, sans laisser une ancienne policy permissive contourner la nouvelle :
+
+- `content_items`
+- `content_department_links`, `content_domain_links`
+- `academy_content_assets`
+- `academy_learning_paths`, `academy_learning_path_items`, `academy_path_item_prerequisites`
+- `academy_programs`, `academy_program_nodes`, `academy_program_node_resources`, `academy_program_node_paths`, `academy_program_node_assessments`
+- `academy_assessments`, `academy_assessment_questions`, `academy_assessment_options`, `academy_path_assessments`
+- `academy_competencies`, `academy_content_competencies`
+
+PostgreSQL combine les policies permissives avec OR. Ajouter une policy d'entitlement sans retirer ou remplacer les policies publiques trop larges ne sécurise rien. Chaque table doit être examinée avec `pg_policies` après migration.
+
+Les clés de correction et les réponses d'évaluation ne doivent jamais être accessibles au navigateur avant la soumission. Les tables de réponses correctes restent strictement interdites à `anon` et `authenticated`; seule la RPC de correction côté serveur peut les lire.
+
+## 6. Livraison des fichiers privés
+
+- Les cours JSON, médias, PDF et fichiers complets ne doivent pas être intégrés au dépôt public GitHub Pages ni au bundle JavaScript.
+- Les métadonnées publiques peuvent rester dans le catalogue Supabase et dans l'Atlas.
+- Les supports payants doivent être stockés dans un bucket Supabase Storage privé, sans URL publique persistante.
+- Une fonction Edge authentifie le JWT, vérifie l'entitlement et le périmètre, puis délivre une URL signée de courte durée ou le contenu autorisé.
+- Les règles Storage doivent être testées indépendamment des policies SQL; connaître un chemin d'objet ne doit pas suffire à le télécharger.
+- Aucun secret de service, clé HMAC ou URL signée durable n'est intégré au frontend.
+
+## 7. Séquence d'implémentation
+
+1. Finaliser et valider le schéma strict de `access_scope`.
+2. Écrire une migration brouillon séparée qui crée la fonction de résolution et remplace explicitement chaque policy concernée.
+3. Ajouter les tests SQL négatifs/positifs : anonyme, authentifié sans entitlement, entitlement suspendu/révoqué, mauvais département, bon département, bon parcours, ressource retirée, membre éditorial.
+4. Définir le bucket privé et le contrat de livraison Edge; tester accès direct, chemin deviné, URL expirée, utilisateur révoqué et URL signée.
+5. Sortir les supports premium du dépôt public et vérifier qu'aucun fichier sensible ne reste dans l'historique ou les bundles publics.
+6. Vérifier les policies réellement installées dans Supabase sur un environnement de test isolé.
+7. Soumettre les scripts à revue, puis demander une autorisation explicite avant toute migration ou déploiement.
+
+## 8. Critères d'acceptation
+
+- Un visiteur anonyme ne lit que les ressources explicitement publiques.
+- Un compte sans entitlement ne lit aucune ressource `RESTRICTED`.
+- Un entitlement suspendu ou révoqué n'accorde aucun accès.
+- Un entitlement actif ne donne accès qu'aux codes inclus dans son périmètre approuvé.
+- Un droit accordé pour un département, un parcours, un programme ou une ressource ne déborde pas sur les autres.
+- Les questions d'évaluation réservées et leurs options ne sont pas exposées sans autorisation; les clés de réponse ne sont jamais lisibles depuis le client.
+- Aucun fichier payant n'est téléchargeable depuis le dépôt public, un bucket public ou une URL durable.
+- La révocation est effective sur les nouvelles demandes de contenu; la durée des URL signées est bornée et documentée.
+
+**État : non implémenté.** La spécification ne doit pas être présentée comme un contrôle de sécurité déjà actif.
