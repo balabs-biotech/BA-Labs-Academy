@@ -10,6 +10,7 @@ create table public.academy_access_applications (
   full_name text not null check (char_length(btrim(full_name)) between 2 and 160),
   email_normalized text not null check (email_normalized = lower(btrim(email_normalized))),
   requested_scope text not null,
+  approved_scope jsonb,
   motivation text check (motivation is null or char_length(motivation) <= 2000),
   status text not null default 'SUBMITTED'
     check (status in ('SUBMITTED','UNDER_REVIEW','APPROVED','REJECTED','WITHDRAWN','ENROLLED')),
@@ -120,7 +121,7 @@ declare
   v_email_confirmed_at timestamptz;
   v_application_id uuid;
   v_application_email text;
-  v_requested_scope text;
+  v_approved_scope jsonb;
   v_existing_application_id uuid;
   v_existing_entitlement_status text;
   v_code_id uuid;
@@ -159,8 +160,8 @@ begin
     raise exception 'An entitlement already exists for this account' using errcode = '23505';
   end if;
 
-  select c.id, c.application_id, c.email_normalized, a.requested_scope
-    into v_code_id, v_application_id, v_application_email, v_requested_scope
+  select c.id, c.application_id, c.email_normalized, a.approved_scope
+    into v_code_id, v_application_id, v_application_email, v_approved_scope
   from public.academy_access_codes c
   join public.academy_access_applications a on a.id = c.application_id
   where c.code_hash = p_code_hash
@@ -184,8 +185,7 @@ begin
   insert into public.academy_learner_entitlements(
     user_id, application_id, status, access_scope
   ) values (
-    v_user_id, v_application_id, 'ACTIVE',
-    jsonb_build_object('requested_scope', v_requested_scope)
+    v_user_id, v_application_id, 'ACTIVE', v_approved_scope
   );
 
   update public.academy_access_applications
@@ -206,7 +206,8 @@ grant execute on function public.academy_redeem_access_code(text) to authenticat
 create or replace function public.academy_review_access_application(
   p_application_id uuid,
   p_new_status text,
-  p_decision_note text default null
+  p_decision_note text default null,
+  p_approved_scope jsonb default null
 )
 returns jsonb
 language plpgsql
@@ -223,6 +224,9 @@ begin
   end if;
   if p_new_status not in ('UNDER_REVIEW','APPROVED','REJECTED','WITHDRAWN') then
     raise exception 'Invalid application status' using errcode = '22023';
+  end if;
+  if p_new_status = 'APPROVED' and p_approved_scope is null then
+    raise exception 'Approved access scope is required' using errcode = '22023';
   end if;
   if p_decision_note is not null and char_length(p_decision_note) > 1000 then
     raise exception 'Decision note is too long' using errcode = '22023';
@@ -245,6 +249,7 @@ begin
       reviewed_by = v_actor,
       reviewed_at = now(),
       decision_note = case when p_new_status in ('APPROVED','REJECTED') then nullif(btrim(coalesce(p_decision_note,'')),'') else null end,
+      approved_scope = case when p_new_status = 'APPROVED' then p_approved_scope else null end,
       updated_at = now()
   where id = p_application_id;
 
@@ -260,7 +265,7 @@ begin
 end;
 $function$;
 
-revoke all on function public.academy_review_access_application(uuid,text,text) from public, anon;
+revoke all on function public.academy_review_access_application(uuid,text,text,jsonb) from public, anon;
 grant execute on function public.academy_review_access_application(uuid,text,text) to authenticated;
 
 create or replace function public.academy_register_access_code(
