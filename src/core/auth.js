@@ -121,7 +121,44 @@ export async function refreshSession() {
   return refreshInFlight;
 }
 
+async function recoverSessionFromUrl() {
+  if (typeof window === "undefined" || !window.location?.hash) return null;
+  const fragment = window.location.hash.replace(/^#/, "");
+  const params = new URLSearchParams(fragment);
+  const accessToken = params.get("access_token");
+  const refreshToken = params.get("refresh_token");
+  if (!accessToken || !refreshToken) return null;
+
+  const expiresAt = Number(params.get("expires_at")) || undefined;
+  const expiresIn = Number(params.get("expires_in")) || 3600;
+  const initialSession = storeSession({
+    access_token: accessToken,
+    refresh_token: refreshToken,
+    token_type: params.get("token_type") || "bearer",
+    expires_in: expiresIn,
+    expires_at: expiresAt
+  });
+
+  window.history.replaceState(
+    null,
+    "",
+    window.location.pathname + window.location.search + "#/activation"
+  );
+
+  try {
+    const user = await authRequest("/user", { accessToken });
+    const session = storeSession({ ...initialSession, user });
+    publishSession(session, "SIGNED_IN");
+    return session;
+  } catch (error) {
+    clearStoredSession("SIGNED_OUT");
+    throw error;
+  }
+}
+
 export async function getSession() {
+  const recovered = await recoverSessionFromUrl();
+  if (recovered) return recovered;
   const session = readStoredSession();
   if (!session) return null;
   if (session.expires_at <= Date.now() / 1000 + REFRESH_MARGIN_SECONDS) {
