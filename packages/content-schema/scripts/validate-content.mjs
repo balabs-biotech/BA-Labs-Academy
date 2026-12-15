@@ -4,7 +4,9 @@ import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { validateTraceability } from "./validate-traceability.mjs";
 
-const root = process.argv[2] ?? path.resolve("packages/content-schema");
+const requireBusinessId = process.argv.includes("--require-business-id");
+const rootArg = process.argv.slice(2).find(arg => !arg.startsWith("--"));
+const root = rootArg ?? path.resolve("packages/content-schema");
 const schema = JSON.parse(fs.readFileSync(path.join(root, "schema/academy-module.schema.json"), "utf8"));
 const fixturesDir = path.join(root, "fixtures");
 const ajv = new Ajv2020({ allErrors: true, strict: true });
@@ -28,6 +30,7 @@ for (const file of files) {
  if (typeof doc.business_id==="string") { if(businessIds.has(doc.business_id))errors.push(file+": duplicate business_id "+doc.business_id); businessIds.add(doc.business_id); }
  if (typeof doc.editorial_ref==="string") { if(editorialRefs.has(doc.editorial_ref))errors.push(file+": duplicate editorial_ref "+doc.editorial_ref); editorialRefs.add(doc.editorial_ref); }
  if (typeof doc.business_id!=="string" && typeof doc.editorial_ref!=="string") errors.push(file+": requires an assigned business_id or a provisional editorial_ref");
+ if (requireBusinessId && typeof doc.business_id!=="string") errors.push(file+": missing assigned business_id required for runtime import");
  for (const [key,kind] of [["learning_outcomes","learning outcome"],["lessons","lesson"],["activities","activity"],["assessments","assessment"]])
   for (const item of Array.isArray(doc[key])?doc[key]:[]) if(item&&typeof item==="object")register(item.id,file,kind);
  const lessons=Array.isArray(doc.lessons)?doc.lessons:[];
