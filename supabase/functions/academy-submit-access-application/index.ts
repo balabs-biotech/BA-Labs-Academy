@@ -5,7 +5,7 @@ function allowedOrigins() {
     .filter(Boolean);
 }
 
-function response(status: number, body: unknown, origin: string | null) {
+function response(status: number, body: unknown, origin: string | null, extraHeaders: Record<string, string> = {}) {
   const allowed = origin && allowedOrigins().includes(origin) ? origin : "null";
   return new Response(status === 204 ? null : JSON.stringify(body), {
     status,
@@ -15,7 +15,8 @@ function response(status: number, body: unknown, origin: string | null) {
       "access-control-allow-origin": allowed,
       "access-control-allow-methods": "POST, OPTIONS",
       "access-control-allow-headers": "content-type",
-      "vary": "Origin"
+      "vary": "Origin",
+      ...extraHeaders
     }
   });
 }
@@ -37,6 +38,78 @@ async function verifyTurnstile(token: string, secret: string, expectedHostname: 
   return payload.success === true && payload.hostname === expectedHostname;
 }
 
+
+function trustedClientIp(request: Request): string | null {
+  // Supabase's managed ingress exposes the Cloudflare client-IP header.
+  // Fail closed rather than trusting caller-controlled forwarding fallbacks.
+  const ip = request.headers.get("cf-connecting-ip")?.trim() ?? "";
+  if (!ip || ip.length > 64 || ip.includes(",")) return null;
+
+  const ipv4 = ip.split(".");
+  if (ipv4.length === 4 && ipv4.every((part) =>
+    /^\\d{1,3}$/.test(part) && Number(part) >= 0 && Number(part) <= 255
+  )) return ip;
+
+  if (ip.includes(":")) {
+    try {
+      new URL(`http://[${ip}]/`);
+      return ip;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+async function hmacIp(ip: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(ip)
+  );
+  return Array.from(new Uint8Array(signature), (byte) =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+}
+
+async function consumeSubmissionRateLimit(
+  ipHash: string,
+  supabaseUrl: string,
+  serviceRoleKey: string
+): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  const result = await fetch(
+    `${supabaseUrl}/rest/v1/rpc/academy_consume_access_submission_rate_limit`,
+    {
+      method: "POST",
+      headers: {
+        apikey: serviceRoleKey,
+        authorization: `Bearer ${serviceRoleKey}`,
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({
+        p_ip_hash: ipHash,
+        p_window_seconds: 3600,
+        p_max_requests: 10
+      })
+    }
+  );
+  if (!result.ok) throw new Error("Rate limiter unavailable");
+  const payload = await result.json();
+  return {
+    allowed: payload?.allowed === true,
+    retryAfterSeconds: Number.isInteger(payload?.retry_after_seconds)
+      ? Math.max(1, payload.retry_after_seconds)
+      : 3600
+  };
+}
+
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("origin");
   const origins = allowedOrigins();
@@ -54,6 +127,24 @@ Deno.serve(async (request: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL")?.replace(/\/$/, "");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!turnstileSecret || !supabaseUrl || !serviceRoleKey) {
+    return response(503, { error: "Application service unavailable" }, origin);
+  }
+
+  const clientIp = trustedClientIp(request);
+  if (!clientIp) {
+    return response(503, { error: "Application service unavailable" }, origin);
+  }
+
+  try {
+    const ipHash = await hmacIp(clientIp, rateLimitSecret);
+    const limit = await consumeSubmissionRateLimit(ipHash, supabaseUrl, serviceRoleKey);
+    if (!limit.allowed) {
+      return response(429, { error: "Too many applications. Try again later." }, origin, {
+        "retry-after": String(limit.retryAfterSeconds)
+      });
+    }
+  } catch {
+    // Fail closed if the persistent limiter or its HMAC cannot be used.
     return response(503, { error: "Application service unavailable" }, origin);
   }
 
