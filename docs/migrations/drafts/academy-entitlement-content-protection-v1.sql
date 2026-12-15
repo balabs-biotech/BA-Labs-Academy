@@ -3,8 +3,9 @@
 -- until the admission draft is approved, tested on an isolated database, and reviewed.
 --
 -- Scope: entitlement resolution and replacement SELECT policies for the core
--- content/path/program/assessment graph. Storage asset delivery and catalogue
--- metadata projection are intentionally excluded pending separate decisions.
+-- content/path/program/assessment graph, asset metadata, learner attempts,
+-- and a safe catalogue metadata projection. Private Storage bucket creation
+-- and signed-file delivery are specified in a separate draft.
 --
 -- Prerequisite: docs/migrations/drafts/academy-learner-admission-v1.sql
 -- must have been reviewed and applied in an isolated test database first.
@@ -911,7 +912,6 @@ grant execute on function private.academy_user_can_read_program(uuid) to anon, a
 grant execute on function private.academy_user_can_read_assessment(uuid) to anon, authenticated;
 grant execute on function private.academy_user_has_competency_access(uuid) to anon, authenticated;
 
-commit;
 
 -- Safe catalogue projection. This deliberately uses the trusted view owner
 -- (PostgreSQL 17 supports security_invoker=false) to expose only approved
@@ -940,6 +940,8 @@ where c.status = 'PUBLISHED'
 
 revoke all on public.academy_content_catalog from public;
 grant select on public.academy_content_catalog to anon, authenticated;
+
+commit;
 
 -- FOLLOW-UP REQUIRED BEFORE THIS DRAFT CAN BE CONSIDERED COMPLETE:
 -- 1. Update the public catalogue frontend to query academy_content_catalog
