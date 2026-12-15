@@ -343,7 +343,7 @@ declare
 begin
   foreach v_table in array array[
     'content_items','content_department_links','content_domain_links',
-    'academy_learning_paths','academy_learning_path_items',
+    'academy_content_assets','academy_learning_paths','academy_learning_path_items',
     'academy_path_item_prerequisites','academy_programs','academy_program_nodes',
     'academy_program_node_resources','academy_program_node_paths',
     'academy_program_node_assessments','academy_assessments',
@@ -375,7 +375,7 @@ begin
       and cmd = 'SELECT'
       and tablename = any(array[
         'content_items','content_department_links','content_domain_links',
-        'academy_learning_paths','academy_learning_path_items',
+        'academy_content_assets','academy_learning_paths','academy_learning_path_items',
         'academy_path_item_prerequisites','academy_programs','academy_program_nodes',
         'academy_program_node_resources','academy_program_node_paths',
         'academy_program_node_assessments','academy_assessments',
@@ -452,6 +452,35 @@ using (public.academy_is_editorial_member());
 create policy "Academy domain links entitlement read"
 on public.content_domain_links for select to authenticated
 using (private.academy_user_has_content_access(content_id));
+
+-- Asset metadata: public external links are visible only for PUBLIC content.
+-- Paid assets must use SUPABASE_STORAGE and a private bucket delivered through
+-- an entitlement-checking Edge Function; an external URL cannot be revoked
+-- after it has been copied or shared.
+create policy "Academy assets editorial read"
+on public.academy_content_assets for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy public external assets read"
+on public.academy_content_assets for select to anon, authenticated
+using (
+  delivery_type = 'EXTERNAL_URL'
+  and exists (
+    select 1 from public.content_items c
+    where c.id = academy_content_assets.content_id
+      and c.status = 'PUBLISHED'
+      and c.editorial_status = 'PUBLISHED'
+      and c.visibility = 'PUBLIC'
+      and c.published_at is not null
+  )
+);
+
+create policy "Academy entitled storage assets read"
+on public.academy_content_assets for select to authenticated
+using (
+  delivery_type = 'SUPABASE_STORAGE'
+  and private.academy_user_has_content_access(content_id)
+);
 
 -- Learning paths.
 create policy "Academy paths public read"
@@ -651,9 +680,9 @@ commit;
 -- FOLLOW-UP REQUIRED BEFORE THIS DRAFT CAN BE CONSIDERED COMPLETE:
 -- 1. Add a safe catalogue projection for DISCOVERABLE metadata that excludes
 --    destination_url and any asset path. Update the frontend to use that view.
--- 2. Review academy_content_assets delivery_type/storage_path semantics and
---    replace its current policies; do not expose private asset URLs.
--- 3. Review competency, attempt, response, and grading RPC policies separately.
--- 4. Build a private Storage bucket + Edge delivery contract and test signed URL
+-- 2. Review competency, attempt, response, and grading RPC policies separately.
+-- 3. Build a private Storage bucket + Edge delivery contract and test signed URL
 --    expiry/revocation. No bucket is created by this draft.
--- 5. Execute pgTAP positive/negative tests on an isolated database only.
+-- 4. Execute pgTAP positive/negative tests on an isolated database only.
+-- 5. Confirm the Edge Function only signs SUPABASE_STORAGE objects after a
+--    fresh entitlement check; this policy controls metadata rows, not downloads.
