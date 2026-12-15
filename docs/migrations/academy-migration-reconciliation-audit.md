@@ -290,3 +290,27 @@ Un manifeste `supabase/migration-journal-manifest.json` a été ajouté à parti
 La commande `npm run validate:migrations` est ajoutée à `package.json` et au workflow Academy existant. Le workflow a aussi été élargi pour se déclencher lorsque les migrations, le manifeste ou le script changent.
 
 **État CI au dernier contrôle :** aucun run n'est encore remonté pour la tête actuelle de la PR #71. Le script et le câblage du workflow sont présents dans la branche, mais leur exécution n'est donc pas encore attestée. La validation automatisée reste en attente d'un run GitHub Actions.
+
+
+## 11. État de référence des Supabase Advisors — 15 décembre
+
+Lecture seule des advisors sécurité et performance du projet Academy :
+
+| Catégorie | Niveau | Occurrences | Lecture |
+|---|---|---:|---|
+| Fonctions SECURITY DEFINER exécutables par `anon` | WARN | 2 | Endpoints de vérification publique de certificats et documents |
+| Fonctions SECURITY DEFINER exécutables par `authenticated` | WARN | 45 | RPC applicatives; chaque fonction doit conserver ses contrôles internes |
+| `auth_rls_initplan` | WARN | 29 | Plusieurs politiques RLS réévaluent les fonctions auth par ligne |
+| Politiques permissives multiples | WARN | 23 | Politiques SELECT éditoriales et publiques cumulées |
+| Clés étrangères sans index couvrant | INFO | 29 | Optimisations potentielles |
+| Index inutilisés | INFO | 25 | À évaluer avec un historique d'usage suffisant |
+
+### Contrôles ciblés
+
+- `academy_verify_certificate(text)` est un endpoint public en lecture seule; il retourne le code, le titre, la version du parcours, la date d'émission et un booléen de validité.
+- `academy_verify_training_document(text)` est également public en lecture seule; il retourne les métadonnées minimales de vérification et aucun nom ou e-mail de participant.
+- `academy_enroll_training_session(...)` est un RPC SECURITY DEFINER accessible aux utilisateurs authentifiés, mais sa définition vérifie `auth.uid()` et exige que l'e-mail fourni corresponde à l'e-mail du compte authentifié avant de créer l'inscription.
+
+Ces alertes ne sont pas toutes des vulnérabilités : les deux endpoints anonymes correspondent aux parcours publics de vérification; les RPC authentifiés sont des opérations serveur qui doivent appliquer leurs gardes métier. Elles constituent néanmoins une base de revue avant l'ajout de nouvelles fonctions d'admission.
+
+**Aucune correction automatique n'a été appliquée.** Les politiques RLS, les grants et les fonctions existantes ne sont pas modifiés dans ce chantier. Les optimisations de performance seront séparées du workflow d'admission et priorisées après observation de l'usage réel.
