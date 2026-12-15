@@ -40,6 +40,7 @@ jobs:
         with:
           node-version: 22
       - name: Synchronize the pinned public biological engine
+        # Keep the exact shared engine commit under test before validating Academy.
         run: npm run sync:shared-engine
       - name: Run complete test suite
         run: npm test
