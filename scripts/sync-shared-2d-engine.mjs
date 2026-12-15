@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
-const sourceCommit = "b7d16898277259d3037482c61bb5db8147e1ab57";
+const sourceCommit = "1f9f3b0618ef704e288e72d7e50cd7a9160a73e3";
 const sourceRepository = "balabs-biotech/BA-lab";
 const files = [
   { source: "ecosystem-core/explorer-2d-network.js", target: "src/features/atlas/shared/explorer-2d-network.js" },
