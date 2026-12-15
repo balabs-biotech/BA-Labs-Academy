@@ -45,8 +45,22 @@ test("rejects workflow or registry fields in pedagogical files",()=>{
  const doc=read("mic-r01.json");doc.visibility="PUBLIC";
  const r=run(setup({"mic.json":doc}));assert.notEqual(r.status,0);assert.match(r.stderr,/forbidden workflow/);
 });
-test("rejects duplicate business IDs across files",()=>{
+test("accepts provisional editorial references without inventing a business ID",()=>{
+ const doc=read("mic-r01.json");
+ assert.equal(doc.business_id,undefined);
+ assert.equal(doc.editorial_ref,"MIC-R01");
+ const r=run(setup({"mic.json":doc}));assert.equal(r.status,0,r.stdout+"\n"+r.stderr);
+});
+test("rejects a module without either assigned or provisional identity",()=>{
+ const doc=read("mic-r01.json");delete doc.editorial_ref;
+ const r=run(setup({"mic.json":doc}));assert.notEqual(r.status,0);assert.match(r.stderr,/requires an assigned business_id or a provisional editorial_ref/);
+});
+test("rejects duplicate editorial references across files",()=>{
  const doc=read("mic-r01.json"),other=structuredClone(doc);
+ const r=run(setup({"a.json":doc,"b.json":other}));assert.notEqual(r.status,0);assert.match(r.stderr,/duplicate editorial_ref/);
+});
+test("rejects duplicate business IDs across files",()=>{
+ const doc=read("agr-b01.json"),other=structuredClone(doc);
  const r=run(setup({"a.json":doc,"b.json":other}));assert.notEqual(r.status,0);assert.match(r.stderr,/duplicate business_id/);
 });
 test("rejects duplicate entity IDs across modules",()=>{
