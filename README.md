@@ -63,7 +63,7 @@ La console éditoriale comprend un constructeur de QCM à choix unique, le param
 
 ## Architecture disciplinaire en réseau
 
-La taxonomie comprend neuf univers scientifiques : MYCOLOGIE, au centre, et huit autres univers disciplinaires — Microbiologie, Sciences végétales, Sols & écosystèmes, Bioprocédés, Biomatériaux, Ingénierie & instrumentation, Sciences numériques, Sciences physiques & chimiques. MYCOLOGIE couvre la biologie fongique, la culture, les symbioses, l’écologie, les applications et les mycomatériaux. Dans l’Atlas, le noyau mycologique est relié aux huit autres univers par des anastomoses visuelles et des relations transversales documentées, sans créer de hiérarchie disciplinaire artificielle.
+La taxonomie est organisée en neuf racines scientifiques : le noyau MYCOLOGIE au centre et huit univers disciplinaires autonomes — Microbiologie, Sciences végétales, Sols & écosystèmes, Bioprocédés, Biomatériaux, Ingénierie & instrumentation, Sciences numériques, Sciences physiques & chimiques. MYCOLOGIE couvre la biologie fongique, la culture, les symbioses, l’écologie, les applications et les mycomatériaux. Dans l’Atlas, le noyau mycologique est relié aux huit autres univers par des anastomoses visuelles et des relations transversales documentées, sans créer de hiérarchie disciplinaire artificielle.
 
 Les domaines existants sont conservés autant que possible. L’ancienne classification zootechnique est archivée et reste traçable ; les nouveaux domaines des bioprocédés, biomatériaux et sciences physiques & chimiques sont préparés comme structures éditoriales, sans remplissage de cours.
 
