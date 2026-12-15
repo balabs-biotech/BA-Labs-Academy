@@ -14,7 +14,7 @@ function response(status: number, body: unknown, origin: string | null, extraHea
       "cache-control": "no-store",
       "access-control-allow-origin": allowed,
       "access-control-allow-methods": "POST, OPTIONS",
-      "access-control-allow-headers": "content-type",
+      "access-control-allow-headers": "authorization, apikey, content-type",
       "vary": "Origin",
       ...extraHeaders
     }
