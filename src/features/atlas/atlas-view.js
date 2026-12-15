@@ -31,8 +31,8 @@ export function renderAcademyAtlas(graph) {
       <div class="atlas-stage" id="academy-atlas-stage">
         <canvas id="academy-atlas-canvas" aria-label="Réseau mycélien interactif des connaissances de BA Labs Academy"></canvas>
         <div class="atlas-stage-heading">
-          <span class="eyebrow">RÉSEAU RHIZOMORPHIQUE · MOTEUR COMMUN BA LABS</span>
-          <p>Branches primaires, hyphes secondaires et anastomoses · Déplacer et zoomer pour explorer</p>
+          <span class="eyebrow">COLONIE MYCÉLIENNE · SPHÈRES CONCENTRIQUES</span>
+          <p>Noyau MYCOLOGIE, huit territoires angulaires et ramifications fractales · Déplacer et zoomer pour explorer</p>
         </div>
         <nav class="atlas-controls" aria-label="Contrôles du réseau">
           <button type="button" class="btn btn-square btn-sm" data-atlas-action="in" aria-label="Zoom avant">＋</button>
@@ -58,7 +58,7 @@ export function renderAcademyAtlas(graph) {
     <section class="page-intro atlas-page-intro">
       <span class="eyebrow">BA LABS ACADEMY · CARTOGRAPHIE VIVANTE</span>
       <h1>Réseau des connaissances</h1>
-      <p>Le même moteur biologique que le site BA Labs organise les neuf racines scientifiques : le noyau MYCOLOGIE et huit univers disciplinaires autonomes. Les ramifications représentent la structure pédagogique et les liens documentés.</p>
+      <p>Le noyau MYCOLOGIE occupe le centre. Autour de lui, huit univers se répartissent sur une première sphère ; chacun développe ses propres ramifications dans un secteur angulaire réservé. Les générations successives forment une colonie mycélienne concentrique, tandis que les anastomoses matérialisent les liens transversaux documentés.</p>
     </section>`;
 }
 
