@@ -392,7 +392,8 @@ begin
     'academy_program_node_assessments','academy_assessments',
     'academy_assessment_questions','academy_assessment_options',
     'academy_path_assessments','academy_competencies',
-    'academy_content_competencies','academy_assessment_competencies'
+    'academy_content_competencies','academy_assessment_competencies',
+    'academy_assessment_attempts','academy_assessment_responses'
   ] loop
     if exists (
       select 1 from pg_policies
@@ -425,7 +426,8 @@ begin
         'academy_program_node_assessments','academy_assessments',
         'academy_assessment_questions','academy_assessment_options',
         'academy_path_assessments','academy_competencies',
-        'academy_content_competencies','academy_assessment_competencies'
+        'academy_content_competencies','academy_assessment_competencies',
+        'academy_assessment_attempts','academy_assessment_responses'
       ])
   loop
     execute format('drop policy %I on %I.%I',
@@ -796,6 +798,90 @@ using (
   )
 );
 
+-- Permit assessment starts only for PUBLIC assessments or an active
+-- entitlement. The previous live function accepted only visibility='PUBLIC'.
+create or replace function public.academy_start_assessment(p_assessment_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user uuid := auth.uid();
+  v_assessment public.academy_assessments%rowtype;
+  v_count integer;
+  v_attempt_id uuid;
+begin
+  if v_user is null then
+    raise exception 'Authentication required' using errcode='42501';
+  end if;
+
+  select * into v_assessment
+  from public.academy_assessments a
+  where a.id = p_assessment_id
+    and a.status = 'PUBLISHED'
+    and (
+      a.visibility = 'PUBLIC'
+      or private.academy_user_has_assessment_access(a.id)
+    )
+  for update;
+
+  if not found then
+    raise exception 'Published assessment not found or access denied' using errcode='P0002';
+  end if;
+
+  select count(*) into v_count
+  from public.academy_assessment_attempts t
+  where t.assessment_id = p_assessment_id
+    and t.user_id = v_user;
+
+  if v_assessment.max_attempts is not null
+     and v_count >= v_assessment.max_attempts then
+    raise exception 'Maximum number of attempts reached' using errcode='42501';
+  end if;
+
+  insert into public.academy_assessment_attempts(
+    assessment_id,user_id,attempt_number,assessment_version
+  )
+  values(
+    p_assessment_id,v_user,v_count+1,v_assessment.version_label
+  )
+  returning id into v_attempt_id;
+
+  return v_attempt_id;
+end;
+$function$;
+
+-- Assessment attempts and responses are learner-private.
+-- Anonymous SQL SELECT is revoked even though RLS is also enabled.
+drop policy if exists "Members can read own assessment attempts"
+  on public.academy_assessment_attempts;
+create policy "Academy learner reads own attempts"
+on public.academy_assessment_attempts for select to authenticated
+using (user_id = auth.uid());
+
+drop policy if exists "Members can read own assessment responses"
+  on public.academy_assessment_responses;
+create policy "Academy learner reads submitted own responses"
+on public.academy_assessment_responses for select to authenticated
+using (
+  exists (
+    select 1
+    from public.academy_assessment_attempts t
+    where t.id = academy_assessment_responses.attempt_id
+      and t.user_id = auth.uid()
+      and t.status = 'SUBMITTED'
+      and t.submitted_at is not null
+  )
+);
+
+revoke select on public.academy_assessment_attempts from anon;
+revoke select on public.academy_assessment_responses from anon;
+revoke references, trigger, truncate
+  on public.academy_assessment_attempts,
+     public.academy_assessment_responses
+  from anon, authenticated;
+
 -- Answer keys must never be SELECT-readable by anon or authenticated users.
 -- A server-side grading function with tightly scoped privileges is required.
 drop policy if exists "Editorial members can read assessment answer keys"
@@ -858,9 +944,8 @@ grant select on public.academy_content_catalog to anon, authenticated;
 -- FOLLOW-UP REQUIRED BEFORE THIS DRAFT CAN BE CONSIDERED COMPLETE:
 -- 1. Update the public catalogue frontend to query academy_content_catalog
 --    instead of querying content_items for DISCOVERABLE metadata.
--- 2. Review competency, attempt, response, and grading RPC policies separately.
--- 3. Build a private Storage bucket + Edge delivery contract and test signed URL
+-- 2. Build a private Storage bucket + Edge delivery contract and test signed URL
 --    expiry/revocation. No bucket is created by this draft.
--- 4. Execute pgTAP positive/negative tests on an isolated database only.
--- 5. Confirm the Edge Function only signs SUPABASE_STORAGE objects after a
+-- 3. Execute pgTAP positive/negative tests on an isolated database only.
+-- 4. Confirm the Edge Function only signs SUPABASE_STORAGE objects after a
 --    fresh entitlement check; this policy controls metadata rows, not downloads.
