@@ -18,7 +18,9 @@ Lecture seule du projet `xmqxrqdeywfdstyedcwu` le 15 décembre 2026 :
 - `academy_assessment_attempts` et `academy_assessment_responses` ont également un privilège SQL `SELECT` pour `anon`, mais le contrôle n'a trouvé que des policies `authenticated` limitées à l'utilisateur propriétaire; les grants et policies doivent être revérifiés ensemble.
 - Aucun bucket Storage n'est actuellement présent dans le projet (contrôle de `storage.buckets` : résultat vide), et aucune policy Storage n'est définie dans le schéma interrogé.
 
-Ce constat confirme que l'admission n'est pas déployée et qu'aucun accès premium n'est actuellement démontré comme protégé par entitlement.
+- Le dépôt public contient sept fichiers complets `content/modules/mycology/MYC-R01.fr.json` à `MYC-R07.fr.json`. Ils contiennent `lessons`, `activities`, `assessments` et `resources`, mais aucun champ `status`, `visibility`, `access` ou `entitlement`. Leur présence dans le dépôt public les rend accessibles indépendamment de l'interface et de GitHub Pages; le statut éditorial éventuel dans une autre source ne les rend pas privés.
+
+Ce constat confirme que l'admission n'est pas déployée et qu'aucun accès premium n'est actuellement démontré comme protégé par entitlement. Les sept modules mycologie doivent être considérés comme publics tant qu'ils restent dans ce dépôt; leur éventuelle classification payante doit être décidée avant toute ouverture commerciale.
 
 ## 2. Modèle de visibilité
 
@@ -90,7 +92,8 @@ Les clés de correction et les réponses d'évaluation ne doivent jamais être a
 
 ## 6. Livraison des fichiers privés
 
-- Les cours JSON, médias, PDF et fichiers complets ne doivent pas être intégrés au dépôt public GitHub Pages ni au bundle JavaScript.
+- Les cours JSON, médias, PDF et fichiers complets payants ne doivent pas être intégrés au dépôt public GitHub Pages ni au bundle JavaScript.
+- Les sept modules MYC-R01 à MYC-R07 sont actuellement dans le dépôt public, avec leurs corps de cours complets et sans métadonnées d'accès; ils sont donc publics. Aucun déplacement n'est effectué tant que leur classification gratuit/payant n'est pas validée.
 - Les métadonnées publiques peuvent rester dans le catalogue Supabase et dans l'Atlas.
 - Les supports payants doivent être stockés dans un bucket Supabase Storage privé, sans URL publique persistante. Le projet ne possède actuellement aucun bucket Storage.
 - Une fonction Edge authentifie le JWT confirmé, vérifie l'entitlement dans le contexte du demandeur, puis délivre une URL signée de 60 secondes. Le brouillon est `supabase/functions/academy-download-content-asset/index.ts`; il n'est pas déployé.
@@ -115,7 +118,7 @@ Les clés de correction et les réponses d'évaluation ne doivent jamais être a
 - Un entitlement actif ne donne accès qu'aux codes inclus dans son périmètre approuvé.
 - Un droit accordé pour un département, un parcours, un programme ou une ressource ne déborde pas sur les autres.
 - Les questions d'évaluation réservées et leurs options ne sont pas exposées sans autorisation; les clés de réponse ne sont jamais lisibles depuis le client.
-- Aucun fichier payant n'est téléchargeable depuis le dépôt public, un bucket public ou une URL durable.
+- Aucun fichier payant n'est téléchargeable depuis le dépôt public, un bundle client, un bucket public ou une URL durable.
 - La révocation est effective sur les nouvelles demandes de contenu; une URL déjà signée reste utilisable jusqu'à son expiration, plafonnée ici à 60 secondes.
 
 **État : non implémenté.** La spécification ne doit pas être présentée comme un contrôle de sécurité déjà actif.
