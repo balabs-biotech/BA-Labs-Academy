@@ -42,7 +42,7 @@ Source : `supabase/functions/academy-submit-access-application/index.ts`.
 - Réponse neutre `202 { accepted: true }` même lorsqu'une candidature active existe déjà, afin de ne pas confirmer l'existence d'une adresse.
 - Aucun détail de candidature, e-mail, motivation, jeton ou secret n'est écrit dans les logs.
 
-Secrets/configuration requis au déploiement : `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SECRET_KEY`, `ACADEMY_ALLOWED_ORIGINS`. La fonction n'est pas déployée. Elle devra être déployée sans vérification JWT Supabase, car l'authentification publique repose sur Turnstile et l'allowlist d'origine.
+Configuration requise avant déploiement : `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SECRET_KEY`, `RATE_LIMIT_HMAC_SECRET` (32 caractères aléatoires minimum) et `ACADEMY_ALLOWED_ORIGINS`. La clé publique `ACADEMY_TURNSTILE_SITE_KEY` doit être renseignée dans `src/config.js`; elle n'est pas secrète. La fonction n'est pas déployée. Elle devra être déployée sans vérification JWT Supabase, car l'authentification publique repose sur Turnstile et l'allowlist d'origine.
 
 **Limitation de débit préparée, non activée :** le brouillon SQL contient maintenant une table de compteurs et une RPC atomique; l'Edge Function appelle cette RPC avec un HMAC de l'IP. Le seuil préparé est de 10 requêtes par heure. Cette protection reste inactive tant que la migration et la fonction ne sont pas déployées; la provenance de `cf-connecting-ip` doit être testée sur le chemin réel avant toute ouverture publique.
 
@@ -68,7 +68,7 @@ Les trois fonctions Edge de candidature, d'émission et de consommation ont du c
 | `academy-redeem-access-code` | Compte authentifié | Calcule le HMAC côté serveur puis appelle `academy_redeem_access_code` avec le JWT du compte |
 | `academy-manage-learner-entitlement` | Owner/Admin | Suspend ou révoque l'accès sans toucher aux rôles éditoriaux |
 
-Les secrets Supabase privilégiés et le secret HMAC restent exclusivement dans les secrets Edge Function. Le navigateur GitHub Pages ne reçoit jamais ces secrets.
+Les secrets Supabase privilégiés, `TURNSTILE_SECRET_KEY`, `RATE_LIMIT_HMAC_SECRET` et `ACCESS_CODE_HMAC_SECRET` restent exclusivement dans les secrets Edge Function. Le navigateur GitHub Pages ne reçoit jamais ces secrets. `ACCESS_CODE_TTL_HOURS` doit être défini selon la durée métier retenue.
 
 ## Limitation de débit persistante préparée
 
