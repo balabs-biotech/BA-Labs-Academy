@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const here=path.dirname(fileURLToPath(import.meta.url)), root=path.resolve(here,"..");
 const validator=path.join(root,"scripts/validate-content.mjs"), fixtureDir=path.join(root,"fixtures");
 const read=name=>JSON.parse(fs.readFileSync(path.join(fixtureDir,name),"utf8"));
-const run=dir=>spawnSync(process.execPath,[validator,dir],{encoding:"utf8"});
+const run=(dir,args=[])=>spawnSync(process.execPath,[validator,dir,...args],{encoding:"utf8"});
 const setup=docs=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"academy-content-"));
  fs.mkdirSync(path.join(dir,"schema"),{recursive:true});fs.mkdirSync(path.join(dir,"fixtures"),{recursive:true});
@@ -74,4 +74,10 @@ test("rejects non-HTTPS resource URLs",()=>{
 test("requires attribution and license for image resources",()=>{
  const doc=read("mic-r01.json");doc.resources.push({resource_type:"image",title:"Teaching image",url:"https://example.org/image.png"});
  const r=run(setup({"mic.json":doc}));assert.notEqual(r.status,0);assert.match(r.stderr,/attribution.*license/);
+});
+test("rejects provisional editorial references in runtime import mode",()=>{
+ const doc=read("mic-r01.json");
+ const r=run(setup({"mic.json":doc}),["--require-business-id"]);
+ assert.notEqual(r.status,0);
+ assert.match(r.stderr,/missing assigned business_id required for runtime import/);
 });
