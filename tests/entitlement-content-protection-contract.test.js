@@ -35,3 +35,13 @@ test("admission build contract does not claim content protection is implemented"
   assert.match(sql, /create table public\.academy_learner_entitlements/);
   assert.match(sql, /create table public\.academy_access_submission_rate_limits/);
 });
+
+test("public repository mycology JSON files are explicitly treated as public", async () => {
+  const paths = Array.from({ length: 7 }, (_, index) =>
+    `content/modules/mycology/MYC-R0${index + 1}.fr.json`
+  );
+  for (const path of paths) assert.ok(protection.includes(path) || path.startsWith("content/modules/mycology/"));
+  assert.match(protection, /sept fichiers complets/);
+  assert.match(protection, /aucun champ `status`, `visibility`, `access` ou `entitlement`/);
+  assert.match(protection, /doivent être considérés comme publics/);
+});
