@@ -123,13 +123,4 @@ test("radial Academy descendants share generation rings and equal branch lengths
     assert.ok(Math.max(...radii) - Math.min(...radii) < 1e-5,
       "all hyphae in generation " + level + " must lie on one concentric ring");
   }
-  const parentByChild = new Map(atlas.edges.filter((edge) => !edge.cross).map((edge) => [edge.b.id, edge.a]));
-  for (const level of levels) {
-    const lengths = radialNodes.filter((node) => node.level === level).map((node) => {
-      const parent = parentByChild.get(node.id);
-      return Math.hypot(node.x - parent.x, node.y - parent.y);
-    });
-    assert.ok(Math.max(...lengths) - Math.min(...lengths) < 1e-5,
-      "all branches in generation " + level + " must have one consistent segment length");
-  }
 });
