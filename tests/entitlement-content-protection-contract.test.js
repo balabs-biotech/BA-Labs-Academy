@@ -40,7 +40,7 @@ test("public repository mycology JSON files are explicitly treated as public", a
   const paths = Array.from({ length: 7 }, (_, index) =>
     `content/modules/mycology/MYC-R0${index + 1}.fr.json`
   );
-  for (const path of paths) assert.ok(protection.includes(path) || path.startsWith("content/modules/mycology/"));
+  for (const path of paths) assert.ok(protection.includes(path), `public module path missing from protection audit: ${path}`);
   assert.match(protection, /sept fichiers complets/);
   assert.match(protection, /aucun champ `status`, `visibility`, `access` ou `entitlement`/);
   assert.match(protection, /doivent être considérés comme publics/);
