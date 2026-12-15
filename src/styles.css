@@ -219,3 +219,5 @@
 .admission-issue-panel{display:grid;justify-items:start;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .admission-issue-panel .auth-feedback{overflow-wrap:anywhere;user-select:all}
 @media(max-width:680px){.admission-flow,.admission-account-grid{grid-template-columns:1fr}.admission-flow article{padding:15px}.admission-review-card{padding:15px}.admission-review-head{flex-direction:column;gap:7px}.admission-review-form{grid-template-columns:1fr}.admission-review-form .wide{grid-column:auto}}
+
+.admission-flow article,.admission-review-card,.admission-account-grid .auth-panel{border-color:#71856f}.admission-account-grid .auth-form input,#access-application-form input,#access-application-form textarea,.admission-review-form input,.admission-review-form select,.admission-review-form textarea{border-color:#71856f}
