@@ -26,6 +26,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-package-lock
+      - name: Synchronize the pinned public biological engine
+        run: npm run sync:shared-engine
       - name: Run tests
         run: npm test
       - name: Measure Atlas 2D model baseline
