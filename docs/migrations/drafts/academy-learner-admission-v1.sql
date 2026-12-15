@@ -12,7 +12,7 @@ create table public.academy_access_applications (
   requested_scope text not null,
   motivation text check (motivation is null or char_length(motivation) <= 2000),
   status text not null default 'SUBMITTED'
-    check (status in ('SUBMITTED','UNDER_REVIEW','APPROVED','REJECTED','WITHDRAWN')),
+    check (status in ('SUBMITTED','UNDER_REVIEW','APPROVED','REJECTED','WITHDRAWN','ENROLLED')),
   reviewed_by uuid references auth.users(id) on delete set null,
   reviewed_at timestamptz,
   decision_note text check (decision_note is null or char_length(decision_note) <= 1000),
@@ -23,7 +23,7 @@ create table public.academy_access_applications (
 
 create unique index academy_access_applications_one_open_per_email
   on public.academy_access_applications(email_normalized)
-  where status in ('SUBMITTED','UNDER_REVIEW');
+  where status in ('SUBMITTED','UNDER_REVIEW','APPROVED');
 
 create table public.academy_access_codes (
   id uuid primary key default gen_random_uuid(),
@@ -187,6 +187,10 @@ begin
     v_user_id, v_application_id, 'ACTIVE',
     jsonb_build_object('requested_scope', v_requested_scope)
   );
+
+  update public.academy_access_applications
+  set status = 'ENROLLED', updated_at = now()
+  where id = v_application_id and status = 'APPROVED';
 
   insert into public.academy_access_events(application_id, actor_user_id, event_type)
   values (v_application_id, v_user_id, 'CODE_REDEEMED');
