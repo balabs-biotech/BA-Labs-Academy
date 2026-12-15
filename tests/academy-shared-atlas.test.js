@@ -19,6 +19,19 @@ test("Academy adapter preserves nine scientific roots: one MYC core and eight sa
   assert.equal(atlas.metrics.renderedNodeCount, graph.nodes.length);
 });
 
+test("Academy adapter attaches compact labels to all nine scientific roots", () => {
+  const graph = buildAcademyCatalogueGraph(catalogueMap, [], cataloguePathways);
+  const atlas = createAcademySharedAtlas({ graph });
+  const expected = {
+    "department:MYC": "MYCOLOGIE", "department:MIC": "MICROBIO", "department:BIO": "PLANTES",
+    "department:AGR": "ÉCO", "department:BPR": "PROCÉDÉS", "department:BMT": "MATIÈRES",
+    "department:GEN": "INGÉ", "department:INF": "NUMÉRIQUE", "department:PHY": "PHYSIQUE"
+  };
+  for (const [id, label] of Object.entries(expected)) {
+    assert.equal(atlas.byId.get(id)?.data?.shortLabel, label);
+  }
+});
+
 test("shared Academy geometry is deterministic and retains every canonical identifier", () => {
   const graph = buildAcademyCatalogueGraph(catalogueMap, [], cataloguePathways);
   const first = createAcademySharedAtlas({ graph, seed: "stable-test" });
