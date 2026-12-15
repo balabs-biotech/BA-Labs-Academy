@@ -145,9 +145,9 @@ export async function loadAcademyData() {
   ]);
   const { enrollments, progress, pathItemProgress, assessmentAttempts, certificates, membership, error: memberError } = memberRecords;
   const editorialMembers = accessToken && ['OWNER','ADMIN'].includes(membership?.role) ? await callEditorialRpc('academy_list_members', {}, 'Chargement des membres impossible').catch(() => []) : [];
-  const accessApplications = accessToken && ['OWNER','ADMIN'].includes(membership?.role)
+  const accessApplications = accessToken && membership?.membership_status === 'ACTIVE' && ['OWNER','ADMIN'].includes(membership?.role)
     ? await readTable("academy_access_applications", {
-        select: "id,full_name,email_normalized,requested_scope,approved_scope,status,reviewed_by,reviewed_at,decision_note,created_at,updated_at",
+        select: "id,full_name,email_normalized,requested_scope,approved_scope,motivation,status,reviewed_by,reviewed_at,decision_note,created_at,updated_at",
         order: "created_at.desc"
       }, accessToken).catch(() => [])
     : [];
