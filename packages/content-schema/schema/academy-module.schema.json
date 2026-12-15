@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://academy.ba-labs.example/schemas/academy-module.schema.json",
+  "title": "BA Labs Academy pedagogical module",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "business_id",
+    "content_version",
+    "resource_type",
+    "learning_level",
+    "language_code",
+    "title",
+    "summary",
+    "learning_outcomes",
+    "lessons",
+    "activities",
+    "assessments",
+    "resources"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.2.0"
+    },
+    "business_id": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}-[A-Z0-9]{2,8}$"
+    },
+    "content_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resource_type": {
+      "const": "learning_module"
+    },
+    "learning_level": {
+      "enum": [
+        "introductory",
+        "intermediate",
+        "advanced"
+      ]
+    },
+    "language_code": {
+      "enum": [
+        "fr",
+        "en",
+        "pt",
+        "ar"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 20
+    },
+    "learning_outcomes": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/outcome"
+      }
+    },
+    "lessons": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/lesson"
+      }
+    },
+    "activities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/activity"
+      }
+    },
+    "assessments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/assessment"
+      }
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/resource"
+      }
+    }
+  },
+  "$defs": {
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "verb",
+        "description",
+        "competency_category"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "verb": {
+          "type": "string",
+          "minLength": 2
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10
+        },
+        "competency_category": {
+          "enum": [
+            "knowledge",
+            "practical_skill",
+            "analysis"
+          ]
+        },
+        "evidence_criteria": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 3
+          }
+        }
+      }
+    },
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sequence_order",
+        "title",
+        "body_markdown",
+        "learning_outcome_ids"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "sequence_order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3
+        },
+        "body_markdown": {
+          "type": "string",
+          "minLength": 80
+        },
+        "estimated_duration_minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "learning_outcome_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9-]+$"
+          }
+        }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "activity_type",
+        "title",
+        "instructions",
+        "deliverable",
+        "learning_outcome_ids"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "activity_type": {
+          "enum": [
+            "practical",
+            "case_study",
+            "exercise",
+            "data_analysis"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 20
+        },
+        "deliverable": {
+          "type": "string",
+          "minLength": 3
+        },
+        "safety_notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "learning_outcome_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9-]+$"
+          }
+        }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "assessment_type",
+        "title",
+        "weight_percent",
+        "learning_outcome_ids"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "assessment_type": {
+          "enum": [
+            "quiz",
+            "practical",
+            "report",
+            "project",
+            "oral",
+            "data_analysis"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3
+        },
+        "weight_percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "learning_outcome_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_type",
+        "title",
+        "url"
+      ],
+      "properties": {
+        "resource_type": {
+          "enum": [
+            "book",
+            "article",
+            "chapter",
+            "institutional_resource",
+            "dataset",
+            "image"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "resource_type": {
+                "const": "image"
+              }
+            },
+            "required": [
+              "resource_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "attribution",
+              "license"
+            ],
+            "properties": {
+              "attribution": {
+                "type": "string",
+                "minLength": 1
+              },
+              "license": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
