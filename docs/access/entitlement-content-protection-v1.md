@@ -16,7 +16,7 @@ Lecture seule du projet `xmqxrqdeywfdstyedcwu` le 15 décembre 2026 :
 - `content_items.business_id` existe et est unique; les relations vers les départements, parcours et programmes utilisent les codes métier attendus.
 - `academy_assessment_answer_keys` possède une policy de lecture réservée aux membres éditoriaux, mais le privilège SQL `SELECT` est accordé à `authenticated`. Le brouillon de protection doit retirer ce privilège aux rôles navigateur et réserver la lecture au traitement serveur.
 - `academy_assessment_attempts` et `academy_assessment_responses` ont également un privilège SQL `SELECT` pour `anon`, mais le contrôle n'a trouvé que des policies `authenticated` limitées à l'utilisateur propriétaire; les grants et policies doivent être revérifiés ensemble.
-- Aucun bucket Storage dont le nom ou l'identifiant contient « academy » n'a été trouvé par le contrôle ciblé.
+- Aucun bucket Storage n'est actuellement présent dans le projet (contrôle de `storage.buckets` : résultat vide), et aucune policy Storage n'est définie dans le schéma interrogé.
 
 Ce constat confirme que l'admission n'est pas déployée et qu'aucun accès premium n'est actuellement démontré comme protégé par entitlement.
 
@@ -92,7 +92,7 @@ Les clés de correction et les réponses d'évaluation ne doivent jamais être a
 
 - Les cours JSON, médias, PDF et fichiers complets ne doivent pas être intégrés au dépôt public GitHub Pages ni au bundle JavaScript.
 - Les métadonnées publiques peuvent rester dans le catalogue Supabase et dans l'Atlas.
-- Les supports payants doivent être stockés dans un bucket Supabase Storage privé, sans URL publique persistante.
+- Les supports payants doivent être stockés dans un bucket Supabase Storage privé, sans URL publique persistante. Le projet ne possède actuellement aucun bucket Storage.
 - Une fonction Edge authentifie le JWT, vérifie l'entitlement et le périmètre, puis délivre une URL signée de courte durée ou le contenu autorisé.
 - Les règles Storage doivent être testées indépendamment des policies SQL; connaître un chemin d'objet ne doit pas suffire à le télécharger.
 - Aucun secret de service, clé HMAC ou URL signée durable n'est intégré au frontend.
