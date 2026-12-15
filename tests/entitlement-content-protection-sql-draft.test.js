@@ -86,3 +86,18 @@ test("competency records and mappings inherit content or assessment access", () 
   assert.match(sql, /Academy assessment competencies entitlement read/);
   assert.match(spec, /compétences et leurs liens/);
 });
+
+test("anonymous roles cannot read assessment attempts or responses", () => {
+  assert.match(sql, /revoke select on public\\.academy_assessment_attempts from anon/i);
+  assert.match(sql, /revoke select on public\\.academy_assessment_responses from anon/i);
+  assert.match(sql, /Academy learner reads own attempts/);
+  assert.match(sql, /Academy learner reads submitted own responses/);
+  assert.match(sql, /t\\.status = 'SUBMITTED'/);
+});
+
+test("premium assessments can start only after entitlement resolution", () => {
+  assert.match(sql, /create or replace function public\\.academy_start_assessment/i);
+  assert.match(sql, /a\\.visibility = 'PUBLIC'[\\s\\S]*private\\.academy_user_has_assessment_access\\(a\\.id\\)/);
+  assert.match(sql, /Maximum number of attempts reached/);
+  assert.match(spec, /réponses ne sont lisibles qu'après soumission/);
+});
