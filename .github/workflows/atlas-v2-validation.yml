@@ -19,6 +19,7 @@ on:
       - "tests/atlas-pixi.test.js"
       - "src/catalogue-*.js"
       - "scripts/build.mjs"
+      - "scripts/sync-shared-2d-engine.mjs"
       - "tests/atlas-engine/**"
       - "tests/academy-shared-atlas.test.js"
       - "package.json"
@@ -38,6 +39,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Synchronize the pinned public biological engine
+        run: npm run sync:shared-engine
       - name: Run complete test suite
         run: npm test
       - name: Benchmark shared biological geometry
