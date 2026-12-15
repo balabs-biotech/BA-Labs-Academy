@@ -62,6 +62,22 @@ test("successive generations expand through ordered concentric shells", () => {
   }
 });
 
+test("each universe generation occupies one exact concentric shell", () => {
+  const atlas = atlasFixture();
+  const shells = new Map();
+  for (const node of atlas.nodes) {
+    if (node.level === 0) continue;
+    const key = node.rootId + ":" + node.level;
+    if (!shells.has(key)) shells.set(key, []);
+    shells.get(key).push(radius(node));
+  }
+  assert.ok(shells.size > 0);
+  for (const [generation, values] of shells) {
+    assert.ok(values.every((value) => Math.abs(value - values[0]) < 1e-8),
+      "generation " + generation + " must share one exact radius");
+  }
+});
+
 test("the eight satellite territories connect through a controlled Petri-ring of eight anastomoses", () => {
   const atlas = atlasFixture();
   const bridges = atlas.edges.filter((edge) => edge.interterritory === true);
