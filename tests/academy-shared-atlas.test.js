@@ -88,3 +88,12 @@ test("shared Atlas stylesheet no longer carries the retired SVG renderer", async
   assert.ok(styles.includes(".atlas-stage"), "shared biological stage styling must remain");
   assert.ok(styles.includes(".atlas-controls"), "shared Atlas controls styling must remain");
 });
+
+
+test("Academy sync script pins the public engine commit containing interterritory hyphae", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const syncScript = await readFile(new URL("../scripts/sync-shared-2d-engine.mjs", import.meta.url), "utf8");
+  assert.match(syncScript, /const sourceCommit = "2463c740664884b24cbf47d517f1636d57538d49"/);
+  assert.match(syncScript, /ecosystem-core\\/explorer-2d-network\\.js/);
+  assert.match(syncScript, /ecosystem-core\\/explorer-2d-pixi\\.js/);
+});
