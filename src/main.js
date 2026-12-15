@@ -244,7 +244,7 @@ function moduleDetail(sectionSlug, moduleIndex) {
         <div><span>03</span><strong>Activités pratiques</strong><small>À construire</small></div>
         <div><span>04</span><strong>Ressources pédagogiques</strong><small>À produire</small></div>
       </div>
-      ${linkedCourses.length ? `<section class="module-course-links"><span class="eyebrow">COURS ÉDITORIAUX ASSOCIÉS</span><h3>Contenus rédigés en préparation</h3><p>Ces cours sont reliés à ce module pour préparer leur intégration. Ils restent en brouillon et ne sont pas accessibles comme formations publiées.</p><div class="module-course-list">${linkedCourses.map((course) => `<article class="module-course-item"><span class="module-code">${escapeHtml(course.editorialRef)}</span><strong>${escapeHtml(course.title)}</strong><p>${escapeHtml(course.summary)}</p><small>État éditorial : brouillon · rattachement pédagogique</small></article>`).join("")}</div></section>` : ""}
+      ${linkedCourses.length && hasEditorialAccess(data.membership) ? `<section class="module-course-links"><span class="eyebrow">COURS ÉDITORIAUX ASSOCIÉS</span><h3>Contenus rédigés en préparation</h3><p>Ces cours sont reliés à ce module pour préparer leur intégration. Ils restent en brouillon et ne sont pas accessibles comme formations publiées.</p><div class="module-course-list">${linkedCourses.map((course) => `<article class="module-course-item"><span class="module-code">${escapeHtml(course.editorialRef)}</span><strong>${escapeHtml(course.title)}</strong><p>${escapeHtml(course.summary)}</p><small>État éditorial : brouillon · rattachement pédagogique</small></article>`).join("")}</div></section>` : ""}
     </article>
     <aside class="module-detail-aside">
       <span class="eyebrow">ANCRAGE TAXONOMIQUE</span>
