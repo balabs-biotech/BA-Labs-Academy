@@ -7,7 +7,7 @@
     "packages/content-schema"
   ],
   "scripts": {
-    "test": "node --test",
+    "test": "node --test && npm run test --workspace=@ba-labs-academy/content-schema",
     "build": "node scripts/build.mjs",
     "benchmark:atlas": "node scripts/benchmark-atlas.mjs",
     "test:atlas-browser": "npm run build && node tests/atlas-browser-smoke.mjs",
