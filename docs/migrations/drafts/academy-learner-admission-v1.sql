@@ -1,0 +1,198 @@
+-- DRAFT ONLY — NOT AN ACTIVE SUPABASE MIGRATION.
+-- Review required before moving this file into supabase/migrations/.
+-- This draft creates a learner entitlement boundary separate from editorial roles.
+-- Codes are HMAC-SHA256 digests; plaintext codes must exist only in the issuing Edge Function response.
+
+begin;
+
+create table public.academy_access_applications (
+  id uuid primary key default gen_random_uuid(),
+  full_name text not null check (char_length(btrim(full_name)) between 2 and 160),
+  email_normalized text not null check (email_normalized = lower(btrim(email_normalized))),
+  requested_scope text not null,
+  motivation text check (motivation is null or char_length(motivation) <= 2000),
+  status text not null default 'SUBMITTED'
+    check (status in ('SUBMITTED','UNDER_REVIEW','APPROVED','REJECTED','WITHDRAWN')),
+  reviewed_by uuid references auth.users(id) on delete set null,
+  reviewed_at timestamptz,
+  decision_note text check (decision_note is null or char_length(decision_note) <= 1000),
+  retention_until timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create unique index academy_access_applications_one_open_per_email
+  on public.academy_access_applications(email_normalized)
+  where status in ('SUBMITTED','UNDER_REVIEW','APPROVED');
+
+create table public.academy_access_codes (
+  id uuid primary key default gen_random_uuid(),
+  application_id uuid not null references public.academy_access_applications(id) on delete cascade,
+  email_normalized text not null check (email_normalized = lower(btrim(email_normalized))),
+  code_hash text not null unique check (code_hash ~ '^[0-9a-f]{64}$'),
+  status text not null default 'ISSUED'
+    check (status in ('ISSUED','REDEEMED','EXPIRED','REVOKED')),
+  issued_at timestamptz not null default now(),
+  expires_at timestamptz not null,
+  redeemed_at timestamptz,
+  redeemed_by uuid references auth.users(id) on delete set null,
+  revoked_at timestamptz,
+  check (expires_at > issued_at),
+  check ((status = 'REDEEMED') = (redeemed_at is not null)),
+  check ((status = 'REDEEMED') = (redeemed_by is not null))
+);
+
+create unique index academy_access_codes_one_issued_per_application
+  on public.academy_access_codes(application_id)
+  where status = 'ISSUED';
+
+create table public.academy_learner_entitlements (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  application_id uuid not null unique references public.academy_access_applications(id),
+  status text not null default 'ACTIVE'
+    check (status in ('ACTIVE','SUSPENDED','REVOKED')),
+  access_scope jsonb not null,
+  granted_at timestamptz not null default now(),
+  granted_by uuid references auth.users(id) on delete set null,
+  updated_at timestamptz not null default now()
+);
+
+create table public.academy_access_events (
+  id uuid primary key default gen_random_uuid(),
+  application_id uuid not null references public.academy_access_applications(id) on delete cascade,
+  actor_user_id uuid references auth.users(id) on delete set null,
+  event_type text not null check (event_type in (
+    'APPLICATION_SUBMITTED','APPLICATION_REVIEWED','APPLICATION_APPROVED',
+    'APPLICATION_REJECTED','CODE_ISSUED','CODE_REVOKED','CODE_REDEEMED',
+    'ENTITLEMENT_SUSPENDED','ENTITLEMENT_REVOKED'
+  )),
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+alter table public.academy_access_applications enable row level security;
+alter table public.academy_access_codes enable row level security;
+alter table public.academy_learner_entitlements enable row level security;
+alter table public.academy_access_events enable row level security;
+
+revoke all on table public.academy_access_applications,
+  public.academy_access_codes,
+  public.academy_learner_entitlements,
+  public.academy_access_events
+from public, anon, authenticated;
+
+grant select on table public.academy_access_applications,
+  public.academy_learner_entitlements,
+  public.academy_access_events
+to authenticated;
+
+grant all on table public.academy_access_applications,
+  public.academy_access_codes,
+  public.academy_learner_entitlements,
+  public.academy_access_events
+to service_role;
+
+create policy "Academy admins can read access applications"
+  on public.academy_access_applications
+  for select to authenticated
+  using (public.academy_is_owner_or_admin());
+
+create policy "Learners can read their own entitlement"
+  on public.academy_learner_entitlements
+  for select to authenticated
+  using (user_id = (select auth.uid()) or public.academy_is_owner_or_admin());
+
+create policy "Academy admins can read access audit events"
+  on public.academy_access_events
+  for select to authenticated
+  using (public.academy_is_owner_or_admin());
+
+create or replace function public.academy_redeem_access_code(p_code_hash text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_email text;
+  v_email_confirmed_at timestamptz;
+  v_application_id uuid;
+  v_application_email text;
+  v_requested_scope text;
+  v_existing_application_id uuid;
+  v_code_id uuid;
+begin
+  if v_user_id is null then
+    raise exception 'Authentication required' using errcode = '42501';
+  end if;
+  if p_code_hash is null or p_code_hash !~ '^[0-9a-f]{64}$' then
+    raise exception 'Invalid access code' using errcode = '22023';
+  end if;
+
+  select lower(u.email), u.email_confirmed_at
+    into v_email, v_email_confirmed_at
+  from auth.users u
+  where u.id = v_user_id;
+
+  if v_email is null or v_email_confirmed_at is null then
+    raise exception 'A confirmed email address is required' using errcode = '42501';
+  end if;
+
+  select e.application_id into v_existing_application_id
+  from public.academy_learner_entitlements e
+  where e.user_id = v_user_id;
+
+  if v_existing_application_id is not null then
+    if exists (
+      select 1 from public.academy_access_codes c
+      where c.application_id = v_existing_application_id
+        and c.code_hash = p_code_hash
+        and c.status = 'REDEEMED'
+        and c.redeemed_by = v_user_id
+    ) then
+      return jsonb_build_object('status', 'ACTIVE');
+    end if;
+    raise exception 'An entitlement already exists for this account' using errcode = '23505';
+  end if;
+
+  select c.id, c.application_id, c.email_normalized, a.requested_scope
+    into v_code_id, v_application_id, v_application_email, v_requested_scope
+  from public.academy_access_codes c
+  join public.academy_access_applications a on a.id = c.application_id
+  where c.code_hash = p_code_hash
+    and c.status = 'ISSUED'
+    and c.expires_at > now()
+    and a.status = 'APPROVED'
+  for update of c;
+
+  if v_code_id is null or v_application_email <> v_email then
+    raise exception 'Invalid or unavailable access code' using errcode = '22023';
+  end if;
+
+  update public.academy_access_codes
+  set status = 'REDEEMED', redeemed_at = now(), redeemed_by = v_user_id
+  where id = v_code_id and status = 'ISSUED';
+
+  if not found then
+    raise exception 'Invalid or unavailable access code' using errcode = '22023';
+  end if;
+
+  insert into public.academy_learner_entitlements(
+    user_id, application_id, status, access_scope
+  ) values (
+    v_user_id, v_application_id, 'ACTIVE',
+    jsonb_build_object('requested_scope', v_requested_scope)
+  );
+
+  insert into public.academy_access_events(application_id, actor_user_id, event_type)
+  values (v_application_id, v_user_id, 'CODE_REDEEMED');
+
+  return jsonb_build_object('status', 'ACTIVE');
+end;
+$function$;
+
+revoke all on function public.academy_redeem_access_code(text) from public, anon;
+grant execute on function public.academy_redeem_access_code(text) to authenticated;
+
+commit;
