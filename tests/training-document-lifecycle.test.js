@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const migration = await readFile(new URL("../supabase/migrations/20261122016000_academy_training_document_lifecycle_v1.sql", import.meta.url), "utf8");
+const migration = await readFile(new URL("../supabase/migrations/20261121195139_academy_training_document_lifecycle_v1.sql", import.meta.url), "utf8");
 const data = await readFile(new URL("../src/data.js", import.meta.url), "utf8");
 
 test("document issuance is limited to completed enrollments with validated attendance", () => {
