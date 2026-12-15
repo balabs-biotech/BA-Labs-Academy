@@ -212,3 +212,35 @@ Il s'agit de deux historiques à examiner, pas de simples collisions de préfixe
 - Aucun changement de schéma.
 - Aucun déploiement de fonction Edge.
 - Aucun changement d'hébergement : GitHub Pages reste la cible du frontend Academy.
+
+
+## 2 quater. Revue ciblée des dix divergences restantes — contrôle du 15 décembre
+
+Contrôle effectué directement entre les dix fichiers de la branche et les SQL correspondants dans `supabase_migrations.schema_migrations.statements[1]`. La comparaison a neutralisé la casse, les commentaires de ligne et les espaces; elle reste une comparaison textuelle, pas un test d'exécution PostgreSQL.
+
+| Migration | Écart observé | Qualification provisoire |
+|---|---|---|
+| `academy_learning_path_editorial_workflow_v1` | Après la définition d'une fonction, le fichier local enchaîne immédiatement sur le `CREATE OR REPLACE FUNCTION` suivant; le SQL DB contient le point-virgule séparateur. Les longueurs diffèrent fortement (10 304 / 12 101 caractères). | **Bloquant** : le fichier local doit être relu intégralement; séparateur de statement manquant probable et contenu supplémentaire/manquant. |
+| `academy_learning_path_editorial_structure_fix_v1` | Le local contrôle explicitement `p_items IS NULL` et utilise `jsonb_typeof(p_items) IS DISTINCT FROM 'array'`; le journal DB utilise seulement `jsonb_typeof(p_items) <> 'array'`. | **Différence fonctionnelle** : la garde locale traite le SQL NULL; la version DB ne le traite pas explicitement dans cette condition. |
+| `academy_learning_path_items_null_validation_v1` | Après neutralisation de la casse et des espaces, seul le point-virgule terminal diffère. | **Format/terminaison** : pas de divergence fonctionnelle observée dans cette comparaison. |
+| `academy_learning_path_atlas_publication_sync_v1` | Le défaut local est écrit `''::text`, contre `''` dans le journal; d'autres différences restent présentes après ce premier écart. | **À examiner** : le cast isolé est équivalent, mais l'ensemble du corps doit être comparé avant classement. |
+| `academy_learning_path_atomic_editorial_save_v1` | Les révocations/grants de fonctions divergent : le local mentionne `academy_save_learning_path_draft`; le journal DB référence `academy_save_learning_path_editorial(..., jsonb)` et son droit d'exécution. | **Sécurité/API** : signatures et droits d'exécution différents; ne pas choisir une version sans revue des fonctions réellement présentes. |
+| `academy_content_asset_versioning_v1` | Le local accorde `SELECT` à `anon, authenticated`; le journal DB accorde `SELECT` à `authenticated` seulement. | **Sécurité** : le local élargit l'accès SQL du rôle anonyme; conserver la version DB comme référence jusqu'à justification explicite. |
+| `academy_training_document_lifecycle_v1` | Les variables locales et DB diffèrent (`snap jsonb` côté local, `oldj jsonb` côté DB) et le SQL ne se réduit pas à un écart de format. | **À examiner** : suivre l'usage de ces variables et les transitions d'état/audit associées. |
+| `academy_training_attendance_evidence_integrity_v1` | Le local omet le mot-clé `AS` dans les alias `first_day` et `last_day`; le journal le contient. Le reste de la comparaison normalisée concorde. | **Syntaxe équivalente** : pas de différence fonctionnelle détectée. |
+| `academy_programme_hierarchy_v1` | Le local autorise aussi `CHAPTER`, `SEQUENCE`, `LESSON` et `ACTIVITY`; le journal DB limite le contrôle de type à `CYCLE`, `YEAR`, `SEMESTER`, `BLOCK`, `MODULE`, `UNIT`. | **Différence fonctionnelle de contrat** : le local élargit les types de nœuds admis; la version DB est la référence historique exécutée. |
+| `academy_training_billing_controls_v1` | Le local teste explicitement `v_owner IS NULL`; le journal DB passe directement à `v_owner NOT IN (...)`. | **Différence de validation** : le garde-fou local traite explicitement l'absence de propriétaire de facturation; vérifier aussi les contraintes de table et le chemin d'appel. |
+
+### Conséquence opérationnelle
+
+- Les versions DB du journal constituent la preuve de ce qui a été enregistré comme exécuté; elles ne doivent pas être remplacées silencieusement par des variantes locales.
+- Les écarts de droits (`anon`), de signatures RPC et de types de nœuds sont prioritaires pour la revue.
+- Les différences de garde-fou NULL peuvent être des corrections utiles, mais elles doivent être apportées sous forme de nouvelles migrations correctives versionnées, jamais en réécrivant une migration déjà exécutée.
+- Le fichier `academy_learning_path_editorial_workflow_v1` doit être validé syntaxiquement avant toute utilisation locale.
+- Aucun SQL n'a été exécuté pour tester ces variantes; aucune migration n'a été appliquée et aucun schéma n'a été modifié pendant ce contrôle.
+
+## 8. État réel de la branche de travail après restauration
+
+Au contrôle de suivi, la PR #71 est toujours **ouverte et en brouillon**, non fusionnée. La branche contient 63 fichiers SQL pour 63 lignes de journal, mais seulement 61 préfixes de version locaux distincts. Le journal contient deux doublons de noms et les collisions de préfixes locaux restent présentes.
+
+La PR reste donc bloquée sur la réconciliation des versions et des divergences SQL. La présence de 63 fichiers ne signifie pas que les 63 versions sont correctement alignées. **Aucun `supabase db push`, aucune réparation de journal, aucune fusion et aucun déploiement ne sont autorisés par ce travail d'audit.**
