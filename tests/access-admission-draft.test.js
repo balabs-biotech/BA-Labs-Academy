@@ -53,6 +53,13 @@ test("replayed redemption preserves the actual entitlement state", () => {
   assert.ok(sql.includes("check ((status = 'REVOKED') = (revoked_at is not null))"));
 });
 
+test("the entitlement receives the scope explicitly approved by BA Labs", () => {
+  assert.ok(sql.includes("approved_scope jsonb"));
+  assert.ok(sql.includes("jsonb_typeof(p_approved_scope) not in ('array','object')"));
+  assert.ok(sql.includes("v_approved_scope jsonb"));
+  assert.ok(sql.includes("v_user_id, v_application_id, 'ACTIVE', v_approved_scope"));
+});
+
 test("application decisions are Owner/Admin-only and use reviewable states", () => {
   assert.ok(sql.includes("public.academy_is_owner_or_admin()"));
   assert.ok(sql.includes("v_old_status not in ('SUBMITTED','UNDER_REVIEW')"));
