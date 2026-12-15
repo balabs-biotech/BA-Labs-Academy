@@ -225,7 +225,7 @@ begin
   if p_new_status not in ('UNDER_REVIEW','APPROVED','REJECTED','WITHDRAWN') then
     raise exception 'Invalid application status' using errcode = '22023';
   end if;
-  if p_new_status = 'APPROVED' and p_approved_scope is null then
+  if p_new_status = 'APPROVED' and (p_approved_scope is null or jsonb_typeof(p_approved_scope) not in ('array','object')) then
     raise exception 'Approved access scope is required' using errcode = '22023';
   end if;
   if p_decision_note is not null and char_length(p_decision_note) > 1000 then
