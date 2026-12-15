@@ -6,11 +6,11 @@
 
 ## 1. Principe directeur
 
-L'Atlas de l'Académie reprend la même architecture biologique et spatiale que l'explorateur 2D du site BA Labs. L'organisme est un espace 2D continu et asymétrique : centre BA Labs, noyau mycologique central, huit territoires scientifiques autonomes, ramifications internes et connexions transversales documentées.
+L'Atlas de l'Académie reprend la même architecture biologique et spatiale que l'explorateur 2D du site BA Labs. L'organisme est un espace 2D continu et asymétrique : noyau mycologique MYC au centre et huit univers disciplinaires autonomes, soit neuf racines scientifiques, ramifications internes et connexions transversales documentées.
 
 Les territoires ne sont ni des satellites indépendants, ni des secteurs circulaires, ni des anneaux, ni des faisceaux radiaux. Ils colonisent un même espace biologique avec des densités et morphologies propres.
 
-## 2. Les huit univers
+## 2. Les huit univers satellites et le noyau central
 
 1. `MIC` — Microbiologie (`microbiology`)
 2. `BIO` — Sciences végétales (`plants`)
@@ -21,7 +21,7 @@ Les territoires ne sont ni des satellites indépendants, ni des secteurs circula
 7. `INF` — Sciences numériques (`digital`)
 8. `PHY` — Sciences physiques et chimiques (`physical`)
 
-MYC est le noyau mycologique central, pas un neuvième univers. Il est relié visuellement aux huit territoires par le tissu de filaments primaires, sans créer de relations pédagogiques artificielles.
+MYC est le noyau mycologique central et constitue la neuvième racine de la structure. Les huit autres racines sont les univers disciplinaires listés ci-dessus. Le réseau les relie par le tissu de filaments primaires, sans créer de relations pédagogiques artificielles.
 
 ## 3. Morphogenèse
 
@@ -36,7 +36,7 @@ La même grammaire que le site BA Labs est appliquée :
 
 La géométrie est calculée à partir de la hiérarchie réelle. Aucun filament décoratif, nœud fantôme ou lien arbitraire ne remplit l'espace. Les anastomoses locales expriment une proximité morphologique, pas une relation académique nouvelle.
 
-## 4. Huit univers, huit sources d'information
+## 4. Huit univers satellites, huit sources d'information
 
 Chaque univers possède son propre adaptateur de données et sa source d'information. L'adaptateur normalise les contenus vers un graphe canonique sans modifier les identifiants stables ni les routes.
 
@@ -60,7 +60,7 @@ Le moteur géométrique et le renderer ne connaissent ni Notion ni les formats d
 
 ## 6. Cohérence avec le site BA Labs
 
-Les deux expériences partagent le centre BA Labs / MYC, les huit territoires, l'ordre, les repères chromatiques et la grammaire de croissance. Le code du moteur partagé est synchronisé depuis le dépôt du site à une révision explicitement épinglée. Les adaptateurs, routes, interactions pédagogiques et cycles de publication restent propres à l'Académie.
+Les deux expériences partagent le noyau MYCOLOGIE central, les huit univers satellites, l'ordre, les repères chromatiques et la grammaire de croissance. Le code du moteur partagé est synchronisé depuis le dépôt du site à une révision explicitement épinglée. Les adaptateurs, routes, interactions pédagogiques et cycles de publication restent propres à l'Académie.
 
 Toute synchronisation du moteur doit être suivie de tests et d'une vérification visuelle avant fusion.
 
@@ -72,12 +72,12 @@ Toute synchronisation du moteur doit être suivie de tests et d'une vérificatio
 - La fiche propose une action explicite vers le module ou la ressource.
 - Les listes DOM rendent les contenus atteignables au clavier.
 - `prefers-reduced-motion` est respecté.
-- La vue mobile conserve une vue d'ensemble exploitable des huit territoires.
+- La vue mobile conserve une vue d'ensemble exploitable des neuf racines scientifiques.
 
 ## 8. Critères d'acceptation
 
-1. MYC est central et n'est pas compté comme neuvième univers.
-2. Les huit univers sont présents et reconnaissables.
+1. Les neuf racines scientifiques sont présentes : MYC au centre et huit univers satellites.
+2. Les huit univers satellites sont présents et reconnaissables autour du noyau MYC.
 3. Le réseau est organique, asymétrique et latéralement ramifié, jamais radial.
 4. Chaque nœud correspond à une donnée canonique et conserve identifiant et route.
 5. Les huit adaptateurs évoluent indépendamment.
