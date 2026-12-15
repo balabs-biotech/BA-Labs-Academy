@@ -116,3 +116,8 @@ test("the draft is one coherent script with no duplicated RPC definitions", () =
   assert.equal(new Set(definitions).size, 7);
   assert.equal((sql.match(/^commit;$/gm) ?? []).length, 1);
 });
+
+test("service-role-only RPCs verify the privileged JWT role in their bodies", () => {
+  assert.equal((sql.match(/auth\\.jwt\\(\\) ->> 'role'/g) ?? []).length, 3);
+  assert.ok(sql.includes("coalesce(auth.jwt() ->> 'role', '') <> 'service_role'"));
+});
