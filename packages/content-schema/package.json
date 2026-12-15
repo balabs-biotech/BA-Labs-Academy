@@ -1,0 +1,15 @@
+{
+  "name": "@ba-labs-academy/content-schema",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate-content.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:traceability": "node --test tests/traceability.test.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1"
+  }
+}
