@@ -15,7 +15,10 @@ const activeFiles = activeEntries.filter((entry) => entry.isFile() && entry.name
 assert.deepEqual(activeFiles, [...expected].sort(), 'active migration directory must exactly match the Supabase journal manifest');
 
 for (const migration of manifest.migrations) {
-  assert.match(migration.filename, /^\\d{14}_.+\\.sql$/, `invalid migration filename: ${migration.filename}`);
+  assert.equal(migration.version.length, 14, `invalid migration version: ${migration.version}`);
+  assert.ok([...migration.version].every((character) => character >= '0' && character <= '9'), `non-numeric migration version: ${migration.version}`);
+  assert.equal(migration.filename.slice(14, 15), '_', `missing version separator: ${migration.filename}`);
+  assert.ok(migration.filename.endsWith('.sql'), `invalid SQL extension: ${migration.filename}`);
   assert.equal(migration.filename.slice(0, 14), migration.version, `filename version mismatch: ${migration.filename}`);
   const fileStat = await stat(`supabase/migrations/${migration.filename}`);
   assert.ok(fileStat.size > 0, `empty migration: ${migration.filename}`);
