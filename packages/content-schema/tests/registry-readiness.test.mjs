@@ -55,3 +55,14 @@ test("business ID and editorial reference cannot coexist", () => {
   assert.equal(report.pending.length, 0);
   assert.match(report.errors[0], /business_id and editorial_ref are mutually exclusive/);
 });
+
+test("rejects an identity reused across business_id and editorial_ref", () => {
+  const report = evaluateRegistryReadiness([
+    { file: "assigned.json", business_id: "MYC-R01" },
+    { file: "provisional.json", editorial_ref: "MYC-R01" }
+  ]);
+  assert.equal(report.errors.length, 1);
+  assert.match(report.errors[0], /duplicate identity MYC-R01/);
+  assert.equal(report.ready.length, 1);
+  assert.equal(report.pending.length, 0);
+});
