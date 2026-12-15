@@ -381,7 +381,7 @@ function loginView() {
       <label for="login-password">Mot de passe</label><input id="login-password" name="password" type="password" autocomplete="current-password" required>
       <button class="button button-primary" type="submit">Se connecter <span>↗</span></button>
       <p id="auth-feedback" class="auth-feedback" role="status" aria-live="polite"></p>
-      <p class="auth-footnote">Les comptes apprenants sont gérés par l’administration de l’Academy. La création publique de comptes n’est pas activée dans cette interface.</p>
+      <p class="auth-footnote">Tu as reçu un code ou tu dois créer ton compte ? <a class="text-link" href="#/activation">Ouvrir l’activation du compte ↗</a></p>
     </form></section>`;
 }
 
@@ -1004,7 +1004,8 @@ function updateNavigation(route) {
       (route === "recherche" && target === "recherche") ||
       (route === "atlas" && target === "atlas") ||
       (route === "parcours" && target === "parcours") ||
-      (route === "espace" && target === "espace");
+      (route === "espace" && target === "espace") ||
+      (["candidature","activation"].includes(route) && target === "candidature");
     link.classList.toggle("active", active);
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -1049,6 +1050,8 @@ function render() {
     "verifier-formation": () => trainingVerificationView(slug),
     "parcours": () => slug ? learningPathDetail(slug) : learningPathsView(),
     "espace": learnerView,
+    "candidature": candidatureView,
+    "activation": activationView,
     "administration": () => subroute === "programmes" ? programmeEditorView(subId) : subroute === "parcours" ? learningPathEditorView(subId) : subroute === "competences" ? competencyEditorView(subId) : subroute === "ressources" ? contentEditorView(subId) : subroute === "evaluations" ? assessmentEditorView(subId) : administrationView(),
     "atlas": () => atlasView(atlasGraph),
     "apropos": aboutView
@@ -1599,6 +1602,140 @@ function render() {
       submit.disabled = false;
     }
   });
+  document.querySelector("#activation-signup-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const feedback = document.querySelector("#activation-signup-feedback");
+    const button = form.querySelector('button[type="submit"]');
+    const values = new FormData(form);
+    button.disabled = true;
+    feedback.textContent = "Création du compte et envoi du lien de confirmation…";
+    try {
+      const redirectTo = window.location.origin + window.location.pathname + window.location.search;
+      const result = await signUpWithPassword(values.get("email"), values.get("password"), redirectTo);
+      if (result.session) {
+        currentSession = await getSession();
+        location.hash = "#/activation";
+        await refresh();
+      } else {
+        feedback.textContent = "Compte créé. Consulte ta boîte e-mail et confirme ton adresse avant de revenir activer ton code.";
+        button.disabled = false;
+      }
+    } catch (error) {
+      feedback.textContent = error.message || "Création du compte impossible.";
+      button.disabled = false;
+    }
+  });
+
+  document.querySelector("#activation-login-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const feedback = document.querySelector("#activation-login-feedback");
+    const button = form.querySelector('button[type="submit"]');
+    const values = new FormData(form);
+    button.disabled = true;
+    feedback.textContent = "Connexion…";
+    try {
+      await signInWithPassword(values.get("email"), values.get("password"));
+      currentSession = await getSession();
+      await refresh();
+      location.hash = "#/activation";
+    } catch (error) {
+      feedback.textContent = error.message || "Connexion impossible.";
+      button.disabled = false;
+    }
+  });
+
+  document.querySelector("#redeem-access-code-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const feedback = document.querySelector("#redeem-access-code-feedback");
+    const button = form.querySelector('button[type="submit"]');
+    const code = new FormData(form).get("code");
+    button.disabled = true;
+    feedback.textContent = "Vérification et activation du code…";
+    try {
+      await redeemAccessCode(code);
+      feedback.textContent = "Accès activé. Tu peux maintenant ouvrir ton espace apprenant.";
+      form.reset();
+      await refresh();
+    } catch (error) {
+      feedback.textContent = error.message || "Activation impossible.";
+      button.disabled = false;
+    }
+  });
+
+  const accessApplicationForm = document.querySelector("#access-application-form");
+  if (accessApplicationForm) {
+    const feedback = document.querySelector("#access-application-feedback");
+    const button = accessApplicationForm.querySelector('button[type="submit"]');
+    const tokenInput = accessApplicationForm.elements.turnstile_token;
+    const mountChallenge = async () => {
+      try {
+        if (!window.turnstile) {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+            script.async = true;
+            script.defer = true;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+        }
+        window.turnstile.render("#turnstile-widget", {
+          sitekey: ACADEMY_TURNSTILE_SITE_KEY,
+          callback(token) {
+            tokenInput.value = token;
+            button.disabled = false;
+            feedback.textContent = "Vérification validée. Tu peux envoyer ta candidature.";
+          },
+          "expired-callback"() {
+            tokenInput.value = "";
+            button.disabled = true;
+            feedback.textContent = "La vérification a expiré. Valide-la à nouveau.";
+          },
+          "error-callback"() {
+            tokenInput.value = "";
+            button.disabled = true;
+            feedback.textContent = "La vérification est indisponible. Réessaie dans un instant.";
+          }
+        });
+      } catch {
+        feedback.textContent = "Le service anti-robot n’a pas pu être chargé. La candidature reste désactivée.";
+        button.disabled = true;
+      }
+    };
+    accessApplicationForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!tokenInput.value) {
+        feedback.textContent = "Valide d’abord la vérification anti-robot.";
+        return;
+      }
+      const values = new FormData(accessApplicationForm);
+      button.disabled = true;
+      feedback.textContent = "Transmission de la candidature…";
+      try {
+        await submitAccessApplication({
+          fullName: values.get("fullName"),
+          email: values.get("email"),
+          requestedScope: values.get("requestedScope"),
+          motivation: values.get("motivation"),
+          turnstileToken: tokenInput.value
+        });
+        accessApplicationForm.reset();
+        const widget = document.querySelector("#turnstile-widget");
+        if (window.turnstile && widget) window.turnstile.reset();
+        feedback.textContent = "Demande reçue. Si elle est approuvée, BA Labs te communiquera les prochaines étapes.";
+      } catch (error) {
+        feedback.textContent = error.message || "Envoi impossible. Réessaie après avoir validé la vérification.";
+        button.disabled = false;
+        if (window.turnstile) window.turnstile.reset();
+      }
+    });
+    mountChallenge();
+  }
+
   document.querySelector("#logout")?.addEventListener("click", async () => {
     try { await signOut(); } catch (error) {
       const feedback = document.querySelector("#auth-feedback");
