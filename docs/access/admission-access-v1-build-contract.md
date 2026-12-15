@@ -97,6 +97,14 @@ Secret Edge requis : `RATE_LIMIT_HMAC_SECRET` (au moins 32 caractères aléatoir
 - `src/data.js` expose les appels Edge/RPC correspondants et charge les candidatures seulement pour les administrateurs actifs.
 - Les pages réutilisent les composants et tokens visuels Academy existants; le site reste une application statique GitHub Pages.
 
+## Préconditions Auth et protection des contenus
+
+- Activer la confirmation d'adresse e-mail dans Supabase Auth.
+- Ajouter l'URL exacte `https://balabs-biotech.github.io/BA-Labs-Academy/` à la liste des Redirect URLs autorisées.
+- La récupération de session actuellement implémentée traite le retour Auth par jetons dans le fragment (flux implicit). Si le projet est configuré en PKCE, il faut implémenter et tester l'échange du code PKCE avant d'activer l'inscription.
+- Le modèle `academy_learner_entitlements.access_scope` est encore un contrat JSON non finalisé. Les policies qui relient cet entitlement aux départements, parcours, modules et contenus premium restent à concevoir et à tester.
+- En conséquence, cette tranche ne rend pas encore de contenu premium privé. Ne pas placer de leçons confidentielles dans les fichiers JSON ou bundles servis publiquement par GitHub Pages.
+
 ## Contrôles avant activation
 
 1. Vérifier la provenance et l'état réel du schéma distant, notamment l'écart RLS non journalisé décrit dans le rapport de migration.
