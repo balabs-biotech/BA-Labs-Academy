@@ -79,11 +79,21 @@ Secret Edge requis : `RATE_LIMIT_HMAC_SECRET` (au moins 32 caractères aléatoir
 
 **Vérification obligatoire avant activation :** Supabase documente la présence de `cf-connecting-ip` dans les métadonnées d'ingress, mais ne formule pas dans sa documentation une garantie complète de résistance à l'usurpation pour tous les chemins d'accès. Avant ouverture publique, tester l'endpoint sur le domaine réel avec une valeur `CF-Connecting-IP` forgée et vérifier que l'en-tête reçu par la fonction correspond toujours à l'IP de connexion réelle. Si ce contrôle échoue ou si le chemin n'est pas couvert, ne pas utiliser cette source comme identité de limitation.
 
+
+## Fonctions d'émission et d'activation préparées
+
+- `academy-issue-access-code` : authentifie l'administrateur auprès de `/auth/v1/user`, génère un code aléatoire de 192 bits, calcule son HMAC-SHA-256 et appelle la RPC de registre avec l'identifiant utilisateur vérifié. Le code en clair est renvoyé une seule fois à l'administrateur; il n'est ni stocké ni journalisé.
+- `academy-redeem-access-code` : exige un compte authentifié et confirmé, calcule le HMAC du code fourni et appelle la RPC avec le JWT de l'apprenant afin que `auth.uid()` reste l'identité de l'appelant. La RPC consomme le code atomiquement et renvoie l'état de l'entitlement.
+- Module commun : `supabase/functions/_shared/access-code.ts` (génération cryptographique, HMAC, validation Auth, CORS et lecture bornée du corps).
+- Les trois endpoints déclarent `verify_jwt = false` pour gérer les prérequêtes CORS. La candidature publique repose sur Turnstile; les deux endpoints privés valident explicitement le JWT via `/auth/v1/user` avant toute opération. La désactivation de la vérification passerelle n'est donc jamais utilisée comme substitut à l'authentification applicative.
+- La durée du code n'est pas figée dans le code : `ACCESS_CODE_TTL_HOURS` doit être configuré entre 1 et 720 heures après décision métier. Le même `ACCESS_CODE_HMAC_SECRET` (au moins 32 caractères aléatoires) doit être configuré sur les fonctions d'émission et de consommation.
+- L'émission nécessite `SUPABASE_SERVICE_ROLE_KEY`; la consommation utilise `SUPABASE_PUBLISHABLE_KEY` ou `SUPABASE_ANON_KEY` avec le JWT de l'apprenant.
+
 ## Contrôles avant activation
 
 1. Vérifier la provenance et l'état réel du schéma distant, notamment l'écart RLS non journalisé décrit dans le rapport de migration.
 2. Valider la politique de conservation des candidatures closes, la durée de validité du code et la représentation finale de `access_scope`.
-3. Compléter les Edge Functions et les tests d'autorisation, d'anti-énumération, de limitation de débit, d'invitation, de rejeu et de concurrence; vérifier expérimentalement la fiabilité de l'en-tête IP avant d'activer le formulaire.
+3. Tester en environnement isolé les Edge Functions de candidature, d'émission et de consommation; vérifier l'authentification, l'anti-énumération, le rate limiting, les rejeux et les appels concurrents. Vérifier expérimentalement la fiabilité de l'en-tête IP avant d'activer le formulaire.
 4. Faire relire le SQL puis déplacer une migration validée dans `supabase/migrations/`; le manifeste devra alors être synchronisé avec le journal seulement après application explicitement autorisée.
 5. Appliquer la migration et déployer les fonctions uniquement après approbation explicite.
 
