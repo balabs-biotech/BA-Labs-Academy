@@ -1,10 +1,12 @@
--- Reject NULL and non-array payloads before attempting to expand JSON items.
-CREATE OR REPLACE FUNCTION public.academy_save_learning_path_items(p_path_id uuid, p_items jsonb)
- RETURNS integer
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.academy_save_learning_path_items(
+  p_path_id uuid,
+  p_items jsonb
+)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $function$
 declare
   v_uid uuid := auth.uid();
   v_item jsonb;
@@ -81,5 +83,4 @@ begin
   values(v_uid,'LEARNING_PATH',p_path_id,v_new->>'code','STRUCTURE_UPDATED',v_old,v_new);
   return v_count;
 end;
-$function$
-
+$function$;
