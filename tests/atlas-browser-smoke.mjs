@@ -70,7 +70,8 @@ try {
       secondaryHyphae: Number(element.dataset.secondaryHyphaCount || 0),
       visibleLabels: Number(element.dataset.visibleLabelCount || 0),
       hiddenLabels: Number(element.dataset.hiddenLabelCount || 0),
-      labelBoxes: JSON.parse(element.dataset.visibleNodeHitBoxes || "{}")
+      labelBoxes: JSON.parse(element.dataset.visibleNodeHitBoxes || "{}"),
+      visibleNodeLabels: JSON.parse(element.dataset.visibleNodeLabels || "{}")
     }));
     assert.equal(surface.renderer, "pixijs-webgl");
     assert.ok(surface.width > 0 && surface.height > 0, "The shared engine must create a real WebGL drawing surface");
@@ -81,6 +82,18 @@ try {
     assert.ok(surface.visibleLabels > 0, "The label layout must expose readable labels");
     const rootLabelBoxes = Object.entries(surface.labelBoxes).filter(([id]) => id.startsWith("department:"));
     assert.equal(rootLabelBoxes.length, 9, "All nine scientific roots must keep visible labels");
+    const expectedRootLabels = {
+      "department:MYC": "MYCOLOGIE", "department:MIC": "MICROBIO", "department:BIO": "PLANTES",
+      "department:AGR": "ÉCO", "department:BPR": "PROCÉDÉS", "department:BMT": "MATIÈRES",
+      "department:GEN": "INGÉ", "department:INF": "NUMÉRIQUE", "department:PHY": "PHYSIQUE"
+    };
+    for (const [id, expectedLabel] of Object.entries(expectedRootLabels)) {
+      assert.equal(surface.visibleNodeLabels[id], expectedLabel,
+        "Root " + id + " must use its compact scientific label on " + viewport.name);
+    }
+    const coreLabelBox = surface.labelBoxes["department:MYC"];
+    assert.ok(coreLabelBox.right <= surface.rect.width / 2 + 6,
+      "The MYCOLOGIE label must sit to the left of the central nucleus");
     for (let i = 0; i < rootLabelBoxes.length; i += 1) {
       for (let j = i + 1; j < rootLabelBoxes.length; j += 1) {
         const [leftId, left] = rootLabelBoxes[i];
