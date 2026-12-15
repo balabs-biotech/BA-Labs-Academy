@@ -635,6 +635,7 @@ function administrationView() {
     </div>
     <section class="section-block"><div class="section-heading"><div><span class="eyebrow">WORKFLOW ÉDITORIAL</span><h2>Chaîne de publication</h2></div></div>
     <div class="editorial-stages"><article><b>01</b><h3>Brouillon</h3><p>Préparation et structuration d’un contenu.</p></article><article><b>02</b><h3>Revue</h3><p>Soumission et examen par les rôles autorisés.</p></article><article><b>03</b><h3>Publication</h3><p>Validation finale et diffusion publique contrôlée.</p></article></div></section>
+    ${["OWNER","ADMIN"].includes(membership.role) ? accessApplicationsSectionView() : ""}
     ${["OWNER","ADMIN","EDITOR"].includes(membership.role) ? programmeAdministrationSectionView() : ""}
     ${["OWNER","ADMIN","EDITOR"].includes(membership.role) ? `
     <section class="section-block assessment-editorial">
@@ -1292,6 +1293,76 @@ function render() {
   if(verifyTrainingForm)verifyTrainingForm.addEventListener("submit",verifyTraining(verifyTrainingForm,document.querySelector("#training-document-verify-result")||document.querySelector("#training-public-verify-result")));
   const publicVerifyForm=document.querySelector("#training-public-verify-form");
   if(publicVerifyForm){const out=document.querySelector("#training-public-verify-result");publicVerifyForm.addEventListener("submit",verifyTraining(publicVerifyForm,out));if(publicVerifyForm.elements.token.value.trim())verifyTraining(publicVerifyForm,out)(new Event("submit",{cancelable:true}));}
+  document.querySelectorAll("[data-access-review]").forEach((form) => {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = form.querySelector('button[type="submit"]');
+      const feedback = form.querySelector("[data-access-review-feedback]");
+      const values = new FormData(form);
+      const status = String(values.get("status") || "");
+      let approvedScope = null;
+      if (status === "APPROVED") {
+        try {
+          approvedScope = JSON.parse(String(values.get("approved_scope") || ""));
+          if (!approvedScope || typeof approvedScope !== "object" ||
+              (Array.isArray(approvedScope) && approvedScope.length === 0) ||
+              (!Array.isArray(approvedScope) && Object.keys(approvedScope).length === 0)) {
+            throw new Error("Le périmètre accordé doit être un objet ou un tableau JSON non vide.");
+          }
+        } catch (error) {
+          feedback.textContent = error.message || "Le périmètre accordé doit être un JSON valide.";
+          return;
+        }
+      }
+      button.disabled = true;
+      feedback.textContent = "Enregistrement de la décision…";
+      try {
+        await reviewAccessApplication(
+          form.dataset.applicationId,
+          status,
+          String(values.get("decision_note") || ""),
+          approvedScope
+        );
+        await refresh();
+      } catch (error) {
+        feedback.textContent = error.message || "Décision impossible.";
+        button.disabled = false;
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-access-issue-code]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const card = button.closest("[data-access-application]");
+      const feedback = card?.querySelector("[data-access-code-feedback]");
+      button.disabled = true;
+      feedback.textContent = "Émission du code…";
+      try {
+        const result = await issueAccessCode(button.dataset.accessIssueCode);
+        const expires = result.expiresAt ? new Date(result.expiresAt).toLocaleString("fr-FR") : "date inconnue";
+        feedback.textContent = "Code à transmettre une seule fois : " + result.code + " · expiration : " + expires;
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "button button-outline";
+        copy.textContent = "Copier le code";
+        copy.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(result.code);
+            feedback.textContent = "Code copié. Transmets-le uniquement à l’adresse approuvée.";
+          } catch {
+            feedback.textContent = "Copie automatique indisponible. Sélectionne le code affiché et transmets-le à l’adresse approuvée.";
+          }
+        });
+        feedback.after(copy);
+        button.textContent = "Émettre un nouveau code";
+        button.disabled = false;
+      } catch (error) {
+        feedback.textContent = error.message || "Émission impossible.";
+        button.disabled = false;
+      }
+    });
+  });
+
   const membershipForm=document.querySelector("#membership-form");
   if(membershipForm) membershipForm.addEventListener("submit",async(event)=>{
     event.preventDefault();const button=membershipForm.querySelector('button[type="submit"]');const feedback=document.querySelector("#membership-feedback");const values=new FormData(membershipForm);
