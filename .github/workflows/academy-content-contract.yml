@@ -12,6 +12,7 @@ on:
       - "package.json"
       - "packages/content-schema/**"
       - ".github/workflows/academy-content-contract.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
