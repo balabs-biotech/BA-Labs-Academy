@@ -60,17 +60,49 @@ export function evaluateRegistryReadiness(modules) {
   return report;
 }
 
+function collectJsonFiles(directory) {
+  return fs.readdirSync(directory, { withFileTypes: true })
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .flatMap((entry) => {
+      const absolutePath = path.join(directory, entry.name);
+      if (entry.isDirectory()) return collectJsonFiles(absolutePath);
+      return entry.isFile() && entry.name.endsWith(".json") ? [absolutePath] : [];
+    });
+}
+
+function parseInputDirectory(args, defaultDirectory) {
+  const flagIndex = args.indexOf("--input-dir");
+  if (flagIndex === -1) return defaultDirectory;
+  const inputDirectory = args[flagIndex + 1];
+  if (!inputDirectory || inputDirectory.startsWith("--")) {
+    throw new Error("--input-dir requires a directory path");
+  }
+  return path.resolve(process.cwd(), inputDirectory);
+}
+
 function main() {
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
   const packageRoot = path.resolve(scriptDir, "..");
-  const fixturesDir = path.join(packageRoot, "fixtures");
-  const files = fs.readdirSync(fixturesDir).filter((name) => name.endsWith(".json")).sort();
-  const modules = files.map((file) => ({
-    ...JSON.parse(fs.readFileSync(path.join(fixturesDir, file), "utf8")),
-    file
+  const defaultDirectory = path.join(packageRoot, "fixtures");
+  const inputDirectory = parseInputDirectory(process.argv.slice(2), defaultDirectory);
+
+  if (!fs.existsSync(inputDirectory) || !fs.statSync(inputDirectory).isDirectory()) {
+    throw new Error("Content input directory does not exist: " + inputDirectory);
+  }
+
+  const files = collectJsonFiles(inputDirectory);
+  if (files.length === 0) {
+    throw new Error("No JSON content modules found in: " + inputDirectory);
+  }
+
+  const modules = files.map((absolutePath) => ({
+    ...JSON.parse(fs.readFileSync(absolutePath, "utf8")),
+    file: path.relative(inputDirectory, absolutePath).split(path.sep).join("/")
   }));
   const report = evaluateRegistryReadiness(modules);
   const totals = {
+    source_directory: path.relative(process.cwd(), inputDirectory) || ".",
+    files_scanned: files.length,
     ready_for_registry_import: report.ready.length,
     blocked_pending_business_id: report.pending.length,
     errors: report.errors.length
