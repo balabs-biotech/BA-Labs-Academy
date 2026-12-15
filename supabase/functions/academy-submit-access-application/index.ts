@@ -7,7 +7,7 @@ function allowedOrigins() {
 
 function response(status: number, body: unknown, origin: string | null) {
   const allowed = origin && allowedOrigins().includes(origin) ? origin : "null";
-  return new Response(JSON.stringify(body), {
+  return new Response(status === 204 ? null : JSON.stringify(body), {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
