@@ -109,3 +109,27 @@ test("eight Academy universes occupy one exact concentric ring around MYCOLOGIE"
   const gaps = angles.map((angle, index) => (angles[(index + 1) % 8] - angle + Math.PI * 2) % (Math.PI * 2));
   assert.ok(gaps.every((gap) => Math.abs(gap - Math.PI / 4) < 1e-6), "universe origins must be separated by exactly 45 degrees");
 });
+
+
+test("radial Academy descendants share generation rings and equal branch lengths", () => {
+  const graph = buildAcademyCatalogueGraph(catalogueMap, [], cataloguePathways);
+  const atlas = createAcademySharedAtlas({ graph, seed: "radial-generation-rings" });
+  const center = atlas.byId.get("department:MYC");
+  const radialNodes = atlas.nodes.filter((node) => node.level > 0);
+  const levels = [...new Set(radialNodes.map((node) => node.level))].sort((a, b) => a - b);
+  for (const level of levels) {
+    const generation = radialNodes.filter((node) => node.level === level);
+    const radii = generation.map((node) => Math.hypot(node.x - center.x, node.y - center.y));
+    assert.ok(Math.max(...radii) - Math.min(...radii) < 1e-5,
+      "all hyphae in generation " + level + " must lie on one concentric ring");
+  }
+  const parentByChild = new Map(atlas.edges.filter((edge) => !edge.cross).map((edge) => [edge.b.id, edge.a]));
+  for (const level of levels) {
+    const lengths = radialNodes.filter((node) => node.level === level).map((node) => {
+      const parent = parentByChild.get(node.id);
+      return Math.hypot(node.x - parent.x, node.y - parent.y);
+    });
+    assert.ok(Math.max(...lengths) - Math.min(...lengths) < 1e-5,
+      "all branches in generation " + level + " must have one consistent segment length");
+  }
+});
