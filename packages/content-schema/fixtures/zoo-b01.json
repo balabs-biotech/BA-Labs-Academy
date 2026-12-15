@@ -12,43 +12,71 @@
       "id": "ZOO-B01-LO01",
       "verb": "Décrire",
       "description": "Décrire les grands niveaux d’organisation biologique d’un animal.",
-      "competency_category": "knowledge"
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Niveaux d’organisation correctement ordonnés et nommés",
+        "Exemple biologique pertinent fourni"
+      ]
     },
     {
       "id": "ZOO-B01-LO02",
       "verb": "Distinguer",
       "description": "Distinguer besoins physiologiques, comportements observables et signes généraux d’alerte.",
-      "competency_category": "knowledge"
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Besoins physiologiques, comportements et signes d’alerte classés séparément",
+        "Aucune observation isolée présentée comme un diagnostic vétérinaire"
+      ]
     },
     {
       "id": "ZOO-B01-LO03",
       "verb": "Expliquer",
       "description": "Expliquer les facteurs qui influencent ingestion, abreuvement, repos, thermorégulation et activité.",
-      "competency_category": "knowledge"
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Facteurs d’ingestion, abreuvement, repos, thermorégulation et activité identifiés",
+        "Interactions entre au moins deux facteurs expliquées dans un contexte donné"
+      ]
     },
     {
       "id": "ZOO-B01-LO04",
       "verb": "Observer",
       "description": "Réaliser une observation comportementale structurée sans perturber inutilement les animaux.",
-      "competency_category": "practical_skill"
+      "competency_category": "practical_skill",
+      "evidence_criteria": [
+        "Éthogramme comportant catégories définies, durée et contexte d’observation",
+        "Perturbations et biais d’observation signalés"
+      ]
     },
     {
       "id": "ZOO-B01-LO05",
       "verb": "Construire",
       "description": "Construire une fiche individuelle et un registre de lot avec des données traçables.",
-      "competency_category": "practical_skill"
+      "competency_category": "practical_skill",
+      "evidence_criteria": [
+        "Fiche individuelle et registre de lot renseignés avec identifiants cohérents",
+        "Origine, date et unité des données consignées"
+      ]
     },
     {
       "id": "ZOO-B01-LO06",
       "verb": "Analyser",
-      "description": "Expliquer les interactions entre génétique, environnement, conduite d’élevage et performances.",
-      "competency_category": "analysis"
+      "description": "Analyser les interactions entre génétique, environnement, conduite d’élevage et performances.",
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Interactions entre génétique, environnement, conduite et performances analysées",
+        "Association observée distinguée d’une relation causale démontrée"
+      ]
     },
     {
       "id": "ZOO-B01-LO07",
       "verb": "Relier",
       "description": "Relier les besoins animaux aux ressources fourragères, à l’eau, aux sols et aux effluents dans un système intégré AGR↔ZOO.",
-      "competency_category": "analysis"
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Besoins animaux reliés aux ressources fourragères, à l’eau, aux sols et aux effluents",
+        "Au moins une boucle ou interaction du système AGR↔ZOO représentée et commentée"
+      ]
     }
   ],
   "lessons": [
