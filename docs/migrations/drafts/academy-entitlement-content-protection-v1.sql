@@ -265,6 +265,9 @@ begin
           from public.academy_learning_path_items i
           join public.academy_learning_paths lp on lp.id = i.path_id
           where i.content_id = p_content_id
+            and lp.status = 'PUBLISHED'
+            and lp.visibility in ('DISCOVERABLE','RESTRICTED')
+            and lp.published_at is not null
             and coalesce(e.access_scope->'learning_path_codes','[]'::jsonb)
                 @> jsonb_build_array(lp.code)
         )
@@ -273,6 +276,9 @@ begin
           from public.academy_program_node_resources r
           join public.academy_programs p on p.id = r.program_id
           where r.content_id = p_content_id
+            and p.status = 'PUBLISHED'
+            and p.visibility in ('DISCOVERABLE','RESTRICTED')
+            and p.published_at is not null
             and coalesce(e.access_scope->'program_codes','[]'::jsonb)
                 @> jsonb_build_array(p.code)
         )
