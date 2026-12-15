@@ -36,6 +36,7 @@ Règles intégrées au brouillon :
 - `academy_register_access_code(uuid,uuid,text,timestamptz)` : service_role seulement; reçoit l'identifiant de l'administrateur vérifié, l'application, le HMAC et l'expiration; remplace proprement une émission active et journalise l'acteur.
 - `academy_redeem_access_code(text)` : compte authentifié; verrouille le code, vérifie l'e-mail confirmé, consomme une seule fois et crée l'entitlement avec le périmètre réellement approuvé.
 - `academy_manage_learner_entitlement(uuid,text,text)` : Owner/Admin seulement; suspension, réactivation après suspension ou révocation terminale, avec audit.
+- `academy_revoke_access_code(uuid,text)` : Owner/Admin seulement; révoque un code encore actif et journalise l'acteur et la note interne.
 
 L'état de candidature passe à `ENROLLED` après consommation du code. Une adresse ne peut donc pas ouvrir une deuxième candidature tant qu'une candidature est en cours ou approuvée avec un code non consommé.
 
