@@ -8,6 +8,7 @@ import { getRoleCapabilities, hasEditorialAccess } from "./core/permissions.js";
 import { searchAcademy, searchTypeLabel } from "./features/search/index.js";
 import { renderKnowledgeMap } from "./features/catalogue/render.js";
 import { catalogueMap, catalogueTotals } from "./catalogue-map.js";
+import { coursesForModule } from "./module-course-map.js";
 import { cataloguePathways } from "./catalogue-pathways.js";
 
 const root = document.querySelector("#app");
@@ -223,6 +224,7 @@ function moduleDetail(sectionSlug, moduleIndex) {
   const department = section.parent;
   const title = section.modules[index - 1];
   const code = section.code + "-" + String(index).padStart(2, "0");
+  const linkedCourses = coursesForModule(code);
   const previous = index > 1 ? index - 1 : null;
   const next = index < section.modules.length ? index + 1 : null;
   return `<section class="page-intro module-page-intro">
@@ -242,6 +244,7 @@ function moduleDetail(sectionSlug, moduleIndex) {
         <div><span>03</span><strong>Activités pratiques</strong><small>À construire</small></div>
         <div><span>04</span><strong>Ressources pédagogiques</strong><small>À produire</small></div>
       </div>
+      ${linkedCourses.length && hasEditorialAccess(data.membership) ? `<section class="module-course-links"><span class="eyebrow">COURS ÉDITORIAUX ASSOCIÉS</span><h3>Contenus rédigés en préparation</h3><p>Ces cours sont reliés à ce module pour préparer leur intégration. Ils restent en brouillon et ne sont pas accessibles comme formations publiées.</p><div class="module-course-list">${linkedCourses.map((course) => `<article class="module-course-item"><span class="module-code">${escapeHtml(course.editorialRef)}</span><strong>${escapeHtml(course.title)}</strong><p>${escapeHtml(course.summary)}</p><small>État éditorial : brouillon · rattachement pédagogique</small></article>`).join("")}</div></section>` : ""}
     </article>
     <aside class="module-detail-aside">
       <span class="eyebrow">ANCRAGE TAXONOMIQUE</span>

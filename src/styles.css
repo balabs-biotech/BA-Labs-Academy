@@ -186,3 +186,14 @@
 #academy-atlas-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}#academy-atlas-canvas:active{cursor:grabbing}.academy-atlas .atlas-stage{position:relative;overflow:hidden}.academy-atlas .atlas-controls{position:absolute;z-index:3}.academy-atlas .atlas-selection{display:block}.academy-atlas .atlas-root-navigation{margin-top:0}.academy-atlas .atlas-legend .legend-department{color:#c88773}.academy-atlas .atlas-legend .legend-section{color:#8bb7a2}.academy-atlas .atlas-legend .legend-pathway{color:#a9a0d4}.academy-atlas .atlas-legend .legend-link{color:#80aeb8}
 @media(max-width:700px){.academy-atlas .atlas-stage{height:72vh;min-height:540px}.academy-atlas .atlas-root-navigation{padding:10px;gap:8px}
 }
+
+/* Editorial course references inside canonical module pages */
+.module-course-links{display:grid;gap:12px;margin-top:30px;padding-top:22px;border-top:1px solid rgba(167,194,178,.18)}
+.module-course-links h3{margin:2px 0 0;color:#dce7df;font-size:17px;letter-spacing:-.02em}
+.module-course-links>p{max-width:700px;margin:0;color:#9eafa4;font-size:12px;line-height:1.7}
+.module-course-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.module-course-item{display:grid;align-content:start;gap:9px;min-width:0;padding:15px;border:1px solid rgba(167,194,178,.16);background:linear-gradient(145deg,rgba(24,39,34,.92),rgba(15,27,24,.92))}
+.module-course-item>strong{color:#dbe5dc;font-size:13px;line-height:1.5}
+.module-course-item>p{margin:0;color:#9aada1;font-size:11px;line-height:1.65}
+.module-course-item>small{color:#c99c82;font-size:9px;letter-spacing:.035em}
+@media(max-width:640px){.module-course-list{grid-template-columns:1fr}.module-course-item{padding:13px}}
