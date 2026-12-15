@@ -93,9 +93,9 @@ Les clés de correction et les réponses d'évaluation ne doivent jamais être a
 - Les cours JSON, médias, PDF et fichiers complets ne doivent pas être intégrés au dépôt public GitHub Pages ni au bundle JavaScript.
 - Les métadonnées publiques peuvent rester dans le catalogue Supabase et dans l'Atlas.
 - Les supports payants doivent être stockés dans un bucket Supabase Storage privé, sans URL publique persistante. Le projet ne possède actuellement aucun bucket Storage.
-- Une fonction Edge authentifie le JWT, vérifie l'entitlement et le périmètre, puis délivre une URL signée de courte durée ou le contenu autorisé.
-- Les règles Storage doivent être testées indépendamment des policies SQL; connaître un chemin d'objet ne doit pas suffire à le télécharger.
-- Aucun secret de service, clé HMAC ou URL signée durable n'est intégré au frontend.
+- Une fonction Edge authentifie le JWT confirmé, vérifie l'entitlement dans le contexte du demandeur, puis délivre une URL signée de 60 secondes. Le brouillon est `supabase/functions/academy-download-content-asset/index.ts`; il n'est pas déployé.
+- Le brouillon de bucket/policy est `docs/migrations/drafts/academy-private-storage-v1.sql`. Il lie le chemin de l'objet à la ligne `academy_content_assets` et au droit actif sur son contenu parent. Les règles Storage doivent être testées indépendamment des policies SQL; connaître un chemin d'objet ne doit pas suffire à le télécharger.
+- Aucun secret de service, clé HMAC ou URL signée durable n'est intégré au frontend. L'upload, le remplacement et la suppression restent réservés au service_role dans cette première version.
 
 ## 7. Séquence d'implémentation
 
@@ -116,6 +116,6 @@ Les clés de correction et les réponses d'évaluation ne doivent jamais être a
 - Un droit accordé pour un département, un parcours, un programme ou une ressource ne déborde pas sur les autres.
 - Les questions d'évaluation réservées et leurs options ne sont pas exposées sans autorisation; les clés de réponse ne sont jamais lisibles depuis le client.
 - Aucun fichier payant n'est téléchargeable depuis le dépôt public, un bucket public ou une URL durable.
-- La révocation est effective sur les nouvelles demandes de contenu; la durée des URL signées est bornée et documentée.
+- La révocation est effective sur les nouvelles demandes de contenu; une URL déjà signée reste utilisable jusqu'à son expiration, plafonnée ici à 60 secondes.
 
 **État : non implémenté.** La spécification ne doit pas être présentée comme un contrôle de sécurité déjà actif.
