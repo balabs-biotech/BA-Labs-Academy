@@ -55,9 +55,18 @@ test("assessment answer keys are not selectable by browser roles", () => {
   assert.match(spec, /academy_assessment_answer_keys/);
 });
 
-test("unresolved catalogue and asset surfaces remain explicitly excluded", () => {
+test("asset metadata policies distinguish public external links from entitled storage assets", () => {
+  assert.match(sql, /Academy public external assets read/);
+  assert.match(sql, /delivery_type = 'EXTERNAL_URL'/);
+  assert.match(sql, /Academy entitled storage assets read/);
+  assert.match(sql, /delivery_type = 'SUPABASE_STORAGE'/);
+  assert.match(sql, /private\.academy_user_has_content_access\(content_id\)/);
+  assert.match(spec, /les URLs externes ne doivent pas servir à livrer du premium/i);
+});
+
+test("catalogue projection and private Storage delivery remain explicit follow-ups", () => {
   assert.match(sql, /safe catalogue projection/i);
-  assert.match(sql, /academy_content_assets/i);
+  assert.match(sql, /Edge Function only signs SUPABASE_STORAGE objects/i);
   assert.match(spec, /vue catalogue dédiée/);
-  assert.match(spec, /ne traite pas encore.*academy_content_assets/s);
+  assert.match(spec, /bucket privé/);
 });
