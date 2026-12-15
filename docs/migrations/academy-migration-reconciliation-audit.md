@@ -1,7 +1,7 @@
 # Audit de réconciliation des migrations Academy
 
 **Date de contrôle : 15 décembre 2026**  
-**Référence locale : branche `main` du dépôt `BA-Labs-Academy`**  
+**Référence initiale : branche `main` du dépôt `BA-Labs-Academy`; suivi et corrections documentés sur `docs/learner-admission-access-contract-v1`.**  
 **Base contrôlée : projet Supabase Academy `xmqxrqdeywfdstyedcwu`**  
 **Nature du contrôle : lecture seule. Aucune migration, donnée ou configuration n'a été modifiée.**
 
@@ -20,7 +20,7 @@ La comparaison a porté sur le nom normalisé de chaque migration et sur l'empre
 | Lignes du journal | 63 |
 | Fichiers SQL locaux | 48 |
 
-**Important :** « empreinte différente » ne prouve pas à elle seule une différence fonctionnelle. Elle signale que le SQL enregistré et le fichier local ne sont pas strictement identiques; les écarts peuvent inclure des modifications, commentaires ou fins de ligne. Les 18 fichiers doivent faire l'objet d'un diff textuel avant toute décision.
+**Important — état historique de l'audit initial :** « empreinte différente » ne prouve pas à elle seule une différence fonctionnelle. Elle signale que le SQL enregistré et le fichier local ne sont pas strictement identiques; les écarts peuvent inclure des modifications, commentaires ou fins de ligne. Les 18 fichiers doivent faire l'objet d'un diff textuel avant toute décision.
 
 ## 1. Fichiers locaux dont le SQL correspond exactement au journal
 
@@ -207,7 +207,7 @@ Il s'agit de deux historiques à examiner, pas de simples collisions de préfixe
 
 ## 7. Garde-fous
 
-- Aucun `db push`, `migration repair`, `apply_migration`, renommage, suppression ou réécriture de migration dans cet audit.
+- Aucun `db push`, `migration repair` ou `apply_migration` n'a été exécuté. La branche Git de travail a ensuite été réorganisée de façon réversible : les 63 anciens fichiers actifs ont été copiés dans une archive Git et le dossier actif a été reconstruit depuis le journal Supabase. Aucune migration déjà exécutée n'a été modifiée dans la base.
 - Aucune donnée métier modifiée.
 - Aucun changement de schéma.
 - Aucun déploiement de fonction Edge.
@@ -244,3 +244,28 @@ Contrôle effectué directement entre les dix fichiers de la branche et les SQL 
 Au contrôle de suivi, la PR #71 est toujours **ouverte et en brouillon**, non fusionnée. La branche contient 63 fichiers SQL pour 63 lignes de journal, mais seulement 61 préfixes de version locaux distincts. Le journal contient deux doublons de noms et les collisions de préfixes locaux restent présentes.
 
 La PR reste donc bloquée sur la réconciliation des versions et des divergences SQL. La présence de 63 fichiers ne signifie pas que les 63 versions sont correctement alignées. **Aucun `supabase db push`, aucune réparation de journal, aucune fusion et aucun déploiement ne sont autorisés par ce travail d'audit.**
+
+
+## 9. Canonisation du dossier actif — contrôle après reconstruction
+
+**Commit de reconstruction :** `fc0e83ecae8159750b7ee52d9deccf4e411f87e7`  
+**Branche :** `docs/learner-admission-access-contract-v1`
+
+La reconstruction a utilisé le SQL source complet de chaque ligne du journal, via `array_to_string(statements, E'\\n')`. Le contrôle de structure avant reconstruction avait établi 63 lignes, 63 versions distinctes, 63 blocs SQL (un par ligne) et 325 801 caractères SQL au total.
+
+Résultat vérifié dans l'arbre Git du commit :
+
+| Contrôle | Résultat |
+|---|---:|
+| Fichiers SQL actifs dans `supabase/migrations/` | 63 |
+| Versions actives distinctes | 63 |
+| Fichiers historiques conservés dans `supabase/migrations-archive/pre-canonicalization/` | 63 |
+| Collisions de préfixes dans le dossier actif | 0 |
+| Versions DB absentes du dossier actif | 0 |
+| Préfixes actifs absents du journal | 0 |
+
+Chaque fichier actif a désormais le préfixe de version du journal. Les deux versions portant des noms de migration historiquement proches restent deux fichiers distincts grâce à leurs préfixes DB uniques. Les anciens fichiers locaux, y compris les deux migrations locales non enregistrées et les variantes divergentes, sont conservés dans l'archive Git hors du dossier actif scanné par Supabase CLI.
+
+**Interprétation :** le dossier actif est maintenant une photographie canonique des 63 sources enregistrées dans le journal, pas une validation de leur qualité fonctionnelle ni du schéma distant actuel. Les variantes locales archivées ne doivent pas être réintroduites telles quelles. Toute amélioration de sécurité ou de logique doit être portée par une nouvelle migration corrective avec une version unique, après revue.
+
+**Limite de validation :** la correspondance structurelle versions/fichiers a été vérifiée dans Git et comparée au journal distant. Aucun `supabase migration list` local, `db diff`, `db push`, test PostgreSQL des migrations ou contrôle d'advisors n'a été exécuté. La branche ne doit donc pas être fusionnée ni déployée sur la seule base de cette canonisation.
