@@ -94,12 +94,12 @@ La comparaison en lecture seule entre le dépôt `main` et le journal de migrati
 - 48 fichiers SQL locaux contre 63 lignes dans le journal.
 - **28 fichiers locaux ont un SQL strictement identique** à une entrée du journal, même lorsque le préfixe de version local diffère de la version enregistrée.
 - **18 fichiers ont le même nom normalisé mais une empreinte SQL différente**; ces écarts doivent être comparés textuellement avant d'être qualifiés de fonctionnels.
-- 15 entrées du journal n'ont pas de fichier local correspondant.
-- 2 fichiers locaux n'ont pas d'entrée correspondante : `academy_programme_mapping_privileges_v1` et `academy_programme_mapping_visibility_v1`.
+- Les 15 sources DB-only ont depuis été restaurées dans la branche de travail à partir du SQL conservé par Supabase, sous leurs versions DB d'origine.
+- 2 fichiers locaux restent sans entrée correspondante : `academy_programme_mapping_privileges_v1` et `academy_programme_mapping_visibility_v1`.
 - Deux paires de fichiers locaux partagent un préfixe de version : `20261122017500` et `20261122018000`.
-- Deux noms de migration apparaissent deux fois dans le journal, avec des SQL différents; pour chacun, le fichier local correspond à la seconde entrée, pas à la première.
+- Deux noms de migration apparaissent deux fois dans le journal, avec des SQL différents; les deux historiques doivent rester distingués.
 
-Le rapport détaillé et la table des correspondances sont dans [`docs/migrations/academy-migration-reconciliation-audit.md`](../migrations/academy-migration-reconciliation-audit.md).
+Le rapport détaillé, les correspondances et les 15 sources restaurées sont dans [`docs/migrations/academy-migration-reconciliation-audit.md`](../migrations/academy-migration-reconciliation-audit.md).
 
 C'est un **blocage de reproductibilité des migrations**. Un `supabase db push` lancé sans réconciliation pourrait rejouer des migrations déjà exécutées ou traiter différemment des fichiers locaux. Il faut maintenant produire les diffs textuels des 18 couples, retrouver les 15 migrations DB-only dans l'historique Git et vérifier les effets des deux fichiers locaux non enregistrés. Ne pas renommer, marquer comme appliqué, réinitialiser ou pousser quoi que ce soit à l'aveugle.
 
