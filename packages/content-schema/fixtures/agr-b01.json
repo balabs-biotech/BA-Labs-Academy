@@ -12,49 +12,81 @@
       "id": "AGR-B01-LO01",
       "verb": "Décrire",
       "description": "Décrire le contexte d’un site en documentant relief, pente, occupation, végétation, drainage apparent et historique connu.",
-      "competency_category": "analysis"
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Fiche de site renseignée avec les six catégories d’observation demandées",
+        "Informations observées distinguées des données historiques rapportées"
+      ]
     },
     {
       "id": "AGR-B01-LO02",
       "verb": "Identifier",
       "description": "Identifier les principales couches et les horizons observables d’un profil sans prétendre réaliser seul une classification taxonomique complète.",
-      "competency_category": "knowledge"
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Couches et horizons observables localisés et décrits",
+        "Aucune classification taxonomique non étayée par les critères requis"
+      ]
     },
     {
       "id": "AGR-B01-LO03",
       "verb": "Distinguer",
       "description": "Distinguer texture, structure, porosité, consistance et densité apparente.",
-      "competency_category": "knowledge"
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Texture, structure, porosité, consistance et densité apparente définies sans confusion",
+        "Chaque propriété reliée à une observation ou une méthode adaptée"
+      ]
     },
     {
       "id": "AGR-B01-LO04",
       "verb": "Expliquer",
       "description": "Expliquer les relations entre eau, air, racines et organisation des particules.",
-      "competency_category": "knowledge"
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Relations eau–air–racines expliquées à partir de l’organisation du sol",
+        "Au moins une limite ou interaction contextuelle explicitée"
+      ]
     },
     {
       "id": "AGR-B01-LO05",
       "verb": "Interpréter",
       "description": "Interpréter le rôle du pH, de la salinité, de la matière organique et des éléments nutritifs sans confondre leurs fonctions.",
-      "competency_category": "knowledge"
+      "competency_category": "knowledge",
+      "evidence_criteria": [
+        "Rôles du pH, de la conductivité électrique, de la matière organique et des nutriments différenciés",
+        "Méthodes de mesure ou d’extraction prises en compte dans l’interprétation"
+      ]
     },
     {
       "id": "AGR-B01-LO06",
       "verb": "Sélectionner",
       "description": "Sélectionner des indicateurs physiques, chimiques et biologiques adaptés à une question agronomique.",
-      "competency_category": "analysis"
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Indicateurs choisis en fonction d’une question agronomique explicite",
+        "Justification du choix et limites de chaque indicateur présentées"
+      ]
     },
     {
       "id": "AGR-B01-LO07",
       "verb": "Documenter",
       "description": "Prélever, étiqueter et documenter des échantillons de manière traçable.",
-      "competency_category": "practical_skill"
+      "competency_category": "practical_skill",
+      "evidence_criteria": [
+        "Échantillon identifié par un identifiant unique, une profondeur et une date",
+        "Fiche de prélèvement et conditions de conservation documentées"
+      ]
     },
     {
       "id": "AGR-B01-LO08",
       "verb": "Argumenter",
       "description": "Présenter un diagnostic argumenté en indiquant les incertitudes, les limites et les analyses complémentaires nécessaires.",
-      "competency_category": "analysis"
+      "competency_category": "analysis",
+      "evidence_criteria": [
+        "Diagnostic structuré à partir des données disponibles",
+        "Incertitudes, limites et analyses complémentaires clairement formulées"
+      ]
     }
   ],
   "lessons": [
