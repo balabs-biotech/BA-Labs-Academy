@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const sql = await readFile(new URL("../docs/migrations/drafts/academy-private-storage-v1.sql", import.meta.url), "utf8");
 const edge = await readFile(new URL("../supabase/functions/academy-download-content-asset/index.ts", import.meta.url), "utf8");
 const spec = await readFile(new URL("../docs/access/entitlement-content-protection-v1.md", import.meta.url), "utf8");
+const shared = await readFile(new URL("../supabase/functions/_shared/access-code.ts", import.meta.url), "utf8");
 
 test("private Academy bucket is draft-only and non-public", () => {
   assert.match(sql, /DRAFT ONLY — NOT AN ACTIVE SUPABASE MIGRATION/);
@@ -37,7 +38,8 @@ test("download Edge Function accepts only asset ID and verifies caller entitleme
 test("signed URL lifetime is short and fixed server-side", () => {
   assert.match(edge, /SIGNED_URL_TTL_SECONDS = 60/);
   assert.match(edge, /expiresIn: SIGNED_URL_TTL_SECONDS/);
-  assert.match(edge, /cache-control/);
+  assert.match(edge, /corsResponse/);
+  assert.match(shared, /"cache-control": "no-store"/);
   assert.match(spec, /60 secondes/);
 });
 
