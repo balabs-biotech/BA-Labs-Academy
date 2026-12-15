@@ -316,7 +316,7 @@
       "resource_type": "institutional_resource",
       "title": "FAO — Guidelines for Soil Description, 4th edition",
       "url": "https://www.fao.org/land-water/land/land-governance-and-planning/land-resources-planning-toolbox/detail/guidelines-for-soil-description/en",
-      "attribution": "FAO. Référence de description morphologique des sols."
+      "attribution": "Jahn, R., Blume, H. P., Asio, V. B., Spaargaren, O., & Schad, P. (2006). Guidelines for Soil Description, 4th edition. FAO, Rome. ISBN 978-92-5-105521-2."
     },
     {
       "resource_type": "institutional_resource",
@@ -340,25 +340,25 @@
       "resource_type": "article",
       "title": "Field soil aggregate stability kit for soil quality and rangeland health evaluations",
       "url": "https://doi.org/10.1016/S0341-8162(00)00173-9",
-      "attribution": "Herrick et al. (2001), Catena. DOI: 10.1016/S0341-8162(00)00173-9."
+      "attribution": "Herrick, J. E., Whitford, W. G., de Soyza, A. G., Van Zee, J. W., Havstad, K. M., Seybold, C. A., & Walton, M. (2001). Catena, 44(1), 27–35. DOI: 10.1016/S0341-8162(00)00173-9."
     },
     {
       "resource_type": "article",
       "title": "Salinisation of soils in semi-arid endorheic zone: Case of Chott El Beida (Algeria)",
       "url": "https://doi.org/10.1002/ldr.4887",
-      "attribution": "Laoufi, H. et al. (2023). Land Degradation & Development, 34(18), 5923–5939. Étude pédologique d'un chott du nord de l'Algérie, dans la région de Sétif."
+      "attribution": "Laoufi, H., Ait Mechedal, M., & Daoud, Y. (2023). Land Degradation & Development, 34(18), 5923–5939. DOI: 10.1002/ldr.4887. Étude de la salinité du Chott El Beida, wilaya de Sétif."
     },
     {
       "resource_type": "article",
       "title": "Detecting salinity hazards within a semiarid context by means of combining soil and remote-sensing data",
       "url": "https://doi.org/10.1016/j.geoderma.2005.10.009",
-      "attribution": "Geoderma (2006), 134(1–2), 217–230. Étude de cartographie de la salinité dans la plaine du Bas-Chéliff, Algérie."
+      "attribution": "Geoderma (2006), 134(1–2), 217–230. Étude de cartographie de la salinité dans la plaine du Bas-Chéliff, Algérie. DOI: 10.1016/j.geoderma.2005.10.009."
     },
     {
       "resource_type": "article",
       "title": "Diagnosis of Soil Salinity in the Low-Chellif Plain, North-West Algeria, By Joint Measurements Of Electrical And Hydraulic Conductivities",
       "url": "https://doi.org/10.2478/contagri-2024-0012",
-      "attribution": "Fettouch, D. et al. (2024). Contemporary Agriculture, 73(1–2). Étude combinant conductivité électrique et conductivité hydraulique."
+      "attribution": "Fettouch, D., Berkane, I., Boulenouar, H., Gorine, M., Benkhelifa, M., & Reinheimer dos Santos, D. (2024). Contemporary Agriculture, 73(1–2), 95–103. DOI: 10.2478/contagri-2024-0012."
     }
   ]
 }
