@@ -277,8 +277,7 @@ declare
   v_email text;
   v_code_id uuid;
 begin
-  if p_code_hash is null or p_code_hash !~ '^[0-9a-f]{64}
- or p_expires_at <= now() then
+  if p_code_hash is null or p_code_hash !~ '^[0-9a-f]{64}$' or p_expires_at <= now() then
     raise exception 'Invalid access code parameters' using errcode = '22023';
   end if;
 
