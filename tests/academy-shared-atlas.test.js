@@ -96,3 +96,15 @@ test("Academy pins the exact merged public shared engine snapshot", async () => 
   assert.ok(syncScript.includes("ecosystem-core/explorer-2d-network.js"));
   assert.ok(syncScript.includes("ecosystem-core/explorer-2d-pixi.js"));
 });
+
+
+test("committed Academy engine contains the pinned Petri-sphere implementation", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const network = await readFile(new URL("../src/features/atlas/shared/explorer-2d-network.js", import.meta.url), "utf8");
+  const adapter = await readFile(new URL("../src/features/atlas/adapters/academy-shared-graph.js", import.meta.url), "utf8");
+  assert.ok(adapter.includes('layoutMode: "petri-sphere"'));
+  assert.ok(network.includes('options.layoutMode === "petri-sphere"'),
+    "the committed shared engine must implement the mode selected by the Academy adapter");
+  assert.ok(network.includes("function createPetriSphereLayout"),
+    "the committed shared engine must contain the nested Petri-sphere layout");
+});
