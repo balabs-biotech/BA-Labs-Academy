@@ -81,3 +81,8 @@ test("rejects provisional editorial references in runtime import mode",()=>{
  assert.notEqual(r.status,0);
  assert.match(r.stderr,/missing assigned business_id required for runtime import/);
 });
+
+test("rejects a module that mixes provisional and assigned identifiers",()=>{
+ const doc=read("mic-r01.json");doc.business_id="MIC-R01";
+ const r=run(setup({"mic.json":doc}));assert.notEqual(r.status,0);assert.match(r.stderr,/must match exactly one schema in oneOf/);
+});
