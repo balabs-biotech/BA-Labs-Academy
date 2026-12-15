@@ -168,6 +168,24 @@ export function createVernpixiNetwork(tree,options={}){
    nodes.push(rootNode);byId.set(root.id,rootNode);
    const walk=(data,parent,depth,branchAngle,path)=>{
     const kids=data.children||[];if(!kids.length)return;
+    if(options.radialGrowth===true){
+     // Keep each generation on a shared concentric ring while allowing
+     // deterministic angular fanning around each parent's outward direction.
+     const ringRadius=420+depth*150;
+     const parentAngle=Math.atan2(parent.y,parent.x);
+     const spread=Math.min(1.18,.34+Math.log2(kids.length+1)*.22);
+     kids.forEach((child,j)=>{
+      const hsh=hash(child.id);
+      const fraction=kids.length===1?0:(j/(kids.length-1)-.5);
+      const jitter=((hsh%1000)/1000-.5)*.075;
+      const a=parentAngle+fraction*spread+jitter;
+      const x=Math.cos(a)*ringRadius,y=Math.sin(a)*ringRadius;
+      const n={id:child.id,title:child.title,x,y,r:Math.max(2.1,8-depth*1.25),level:depth,data:child,rootId:root.id,colorKey:layoutId,parent:parent.id,angle:a};
+      nodes.push(n);byId.set(n.id,n);edges.push({a:parent,b:n,depth,seed:hsh});
+      walk(child,n,depth+1,a,path.concat(child.id));
+     });
+     return;
+    }
     const spread=Math.min(2.45,1.05+Math.log2(kids.length+1)*.42);
     const dist=depth===1?195+Math.sqrt(kids.length)*12:depth===2?160+Math.sqrt(kids.length)*28:depth===3?86+Math.sqrt(kids.length)*16:Math.max(29,47-depth*2);
     kids.forEach((child,j)=>{
