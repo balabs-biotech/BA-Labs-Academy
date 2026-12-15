@@ -83,6 +83,14 @@ test("confirmed signup redirects restore the session and route the learner to ac
     dispatchEvent() {}
   };
   globalThis.fetch = async (url) => {
+    if (String(url).endsWith("/auth/v1/logout?scope=local")) return new Response(null, { status: 204 });
+    assert.match(String(url), /\/auth\/v1\/user$/);
+    return new Response(JSON.stringify({
+      id: "learner-user-id",
+      email: "learner@example.test",
+      email_confirmed_at: "2026-12-15T00:00:00.000Z"
+    }), { status: 200, headers: { "content-type": "application/json" } });
+  };
     assert.match(String(url), /\/auth\/v1\/user$/);
     return new Response(JSON.stringify({
       id: "learner-user-id",
