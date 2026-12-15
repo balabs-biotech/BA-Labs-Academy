@@ -40,7 +40,7 @@ test("public admission applies a persistent keyed-IP rate limit before Turnstile
   assert.ok(edge.includes("academy_consume_access_submission_rate_limit"));
   assert.ok(edge.includes("cf-connecting-ip"));
   assert.ok(edge.includes("crypto.subtle.importKey"));
-  assert.ok(edge.includes("rateLimited"));
+  assert.ok(edge.includes("limit.allowed"));
   assert.ok(sql.includes("create table public.academy_access_submission_rate_limits"));
   assert.ok(sql.includes("create or replace function public.academy_consume_access_submission_rate_limit"));
   assert.ok(sql.includes("grant execute on function public.academy_consume_access_submission_rate_limit(text,integer,integer) to service_role"));
