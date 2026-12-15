@@ -7,7 +7,7 @@ import { createAcademySharedAtlas } from "../src/features/atlas/adapters/academy
 
 const build = (relations = []) => buildAcademyCatalogueGraph(catalogueMap, [], cataloguePathways, relations);
 
-test("canonical Academy catalogue contains nine scientific universes and ten pathways", () => {
+test("canonical Academy catalogue contains nine scientific roots and ten pathways", () => {
   const graph = build();
   const departments = graph.nodes.filter((node) => node.entity_type === "DEPARTMENT" && node.level === 0);
   const pathways = graph.nodes.filter((node) => node.entity_type === "PATHWAY" && node.level === 0);
@@ -20,10 +20,11 @@ test("canonical Academy catalogue contains nine scientific universes and ten pat
   assert.equal(new Set(graph.nodes.map((node) => node.id)).size, graph.nodes.length);
 });
 
-test("the MYC core and eight satellite universes remain one nine-root disciplinary structure", () => {
+test("the MYC core and eight satellite universes remain one nine-root scientific structure", () => {
   const graph = build();
   const atlas = createAcademySharedAtlas({ graph, seed: "academy-nine-universe-regression" });
   assert.equal(atlas.metrics.coreCount, 1);
+  assert.equal(atlas.metrics.rootCount, 9);
   assert.equal(atlas.metrics.universeCount, 8);
   assert.equal(atlas.metrics.sourceCount, 8);
   assert.equal(atlas.metrics.canonicalNodeCount, graph.nodes.length);
