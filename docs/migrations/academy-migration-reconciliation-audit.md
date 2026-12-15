@@ -1,0 +1,148 @@
+# Audit de réconciliation des migrations Academy
+
+**Date de contrôle : 15 décembre 2026**  
+**Référence locale : branche `main` du dépôt `BA-Labs-Academy`**  
+**Base contrôlée : projet Supabase Academy `xmqxrqdeywfdstyedcwu`**  
+**Nature du contrôle : lecture seule. Aucune migration, donnée ou configuration n'a été modifiée.**
+
+## Résultat exécutif
+
+Le dépôt contient 48 fichiers SQL de migration. Le journal `supabase_migrations.schema_migrations` contient 63 lignes.
+
+La comparaison a porté sur le nom normalisé de chaque migration et sur l'empreinte MD5 du SQL local complet comparée à l'empreinte de `array_to_string(statements, E'\\n')` stocké dans Supabase.
+
+| Résultat | Nombre |
+|---|---:|
+| Fichiers locaux avec SQL identique à une entrée du journal | 28 |
+| Fichiers locaux avec entrée de même nom mais empreinte SQL différente | 18 |
+| Fichiers locaux sans entrée de même nom dans le journal | 2 |
+| Entrées du journal dont le nom n'existe pas localement | 15 |
+| Lignes du journal | 63 |
+| Fichiers SQL locaux | 48 |
+
+**Important :** « empreinte différente » ne prouve pas à elle seule une différence fonctionnelle. Elle signale que le SQL enregistré et le fichier local ne sont pas strictement identiques; les écarts peuvent inclure des modifications, commentaires ou fins de ligne. Les 18 fichiers doivent faire l'objet d'un diff textuel avant toute décision.
+
+## 1. Fichiers locaux dont le SQL correspond exactement au journal
+
+Le SQL local est identique à une entrée Supabase. Lorsque la version du fichier local diffère de la version enregistrée, la version indiquée ci-dessous est la référence réellement présente dans le journal.
+
+| Fichier local | Version enregistrée dans Supabase |
+|---|---|
+| `20261121171321_academy_competency_public_policy_hardening_v1.sql` | `20261121171321` |
+| `20261121174648_academy_learner_table_least_privilege_v1.sql` | `20261121174648` |
+| `20261121174943_academy_path_item_progress_backend_v1.sql` | `20261121174943` |
+| `20261121191500_academy_competency_editorial_atlas_sync_v1.sql` | `20261121185517` |
+| `20261121200000_academy_content_editorial_classification_v1.sql` | `20261121185859` |
+| `20261121201500_academy_content_editor_read_access_v1.sql` | `20261121185939` |
+| `20261121213000_academy_membership_governance_v1.sql` | `20261121190247` |
+| `20261121214500_academy_membership_policy_no_recursion_v1.sql` | `20261121190333` |
+| `20261121215500_academy_membership_validation_hardening_v1.sql` | `20261121190354` |
+| `20261121223000_academy_assessment_certification_engine_v1.sql` | `20261121190654` |
+| `20261121224500_academy_assessment_editor_read_access_v1.sql` | `20261121190719` |
+| `20261121230000_academy_assessment_rpc_hardening_v1.sql` | `20261121190851` |
+| `20261121231500_academy_assessment_editor_answer_key_access_v1.sql` | `20261121190948` |
+| `20261121233000_academy_path_assessment_link_validation_v1.sql` | `20261121191210` |
+| `20261121234500_academy_audit_vocabulary_and_certificate_events_v1.sql` | `20261121191302` |
+| `20261122001000_academy_disciplinary_architecture_v2.sql` | `20261121191515` |
+| `20261122002000_academy_disciplinary_atlas_sync_v1.sql` | `20261121191549` |
+| `20261122010000_academy_competency_evidence_graph_v1.sql` | `20261121191835` |
+| `20261122011000_academy_competency_atlas_anchor_integrity_v1.sql` | `20261121192039` |
+| `20261122012000_academy_competency_prerequisite_graph_v1.sql` | `20261121192124` |
+| `20261122014000_academy_training_operations_schema_v1.sql` | `20261121194321` |
+| `20261122014500_academy_training_document_issuer_guard_v1.sql` | `20261121194414` |
+| `20261122015000_academy_training_operations_rpc_v1.sql` | `20261121194609` |
+| `20261122015500_academy_training_lifecycle_controls_v1.sql` | `20261121194637` |
+| `20261122018100_academy_programme_audit_entity_v1.sql` | `20261121203237` |
+| `20261122018200_academy_programme_hierarchy_depth_v1.sql` | `20261121203509` |
+| `20261122019500_academy_programme_curriculum_mapping_v1.sql` | `20261121203742` |
+| `20261122019600_academy_programme_node_paths_v1.sql` | `20261121203845` |
+
+Ces 28 correspondances démontrent que plusieurs différences de préfixe de version sont des décalages de numérotation alors que le contenu SQL est identique. **Ne pas réappliquer ces migrations.**
+
+## 2. Fichiers locaux dont l'empreinte SQL diffère
+
+La version ci-dessous est la version du journal portant le même nom normalisé.
+
+| Fichier local | Version DB | Taille locale | Taille DB |
+|---|---:|---:|---:|
+| `20261121170934_academy_learning_paths_competencies_progress_v1.sql` | 20261121170934 | 10 572 | 10 573 |
+| `20261121183144_academy_learning_path_editorial_workflow_v1.sql` | 20261121183144 | 10 304 | 12 101 |
+| `20261121183158_academy_learning_path_editorial_structure_fix_v1.sql` | 20261121183158 | 4 696 | 4 760 |
+| `20261121183355_academy_learning_path_items_null_validation_v1.sql` | 20261121183355 | 4 679 | 4 601 |
+| `20261121183442_academy_learning_path_atlas_publication_sync_v1.sql` | 20261121183442 | 5 430 | 5 160 |
+| `20261121183619_academy_learning_path_atomic_editorial_save_v1.sql` | 20261121183619 | 4 640 | 4 365 |
+| `20261121185120_academy_taxonomy_editor_read_access_v1.sql` | 20261121185015 | 811 | 726 |
+| `20261122013000_academy_content_asset_versioning_v1.sql` | 20261121192501 | 6 975 | 6 714 |
+| `20261122013500_academy_content_assets_public_select_rls_v1.sql` | 20261121192720 | 70 | 69 |
+| `20261122016000_academy_training_document_lifecycle_v1.sql` | 20261121195139 | 7 649 | 7 561 |
+| `20261122016500_academy_training_enrollment_status_v1.sql` | 20261121200015 | 2 529 | 2 545 |
+| `20261122017000_academy_training_partner_agreement_governance_v1.sql` | 20261121200436 | 10 110 | 10 111 |
+| `20261122017500_academy_training_attendance_evidence_integrity_v1.sql` | 20261121200934 | 3 568 | 3 654 |
+| `20261122017500_academy_training_partner_scope_integrity_v1.sql` | 20261121200625 | 3 871 | 3 902 |
+| `20261122018000_academy_programme_hierarchy_v1.sql` | 20261121202928 | 17 563 | 17 391 |
+| `20261122018000_academy_public_training_catalog_read_v1.sql` | 20261121201129 | 742 | 746 |
+| `20261122018300_academy_programme_node_identity_preservation_v1.sql` | 20261121203858 | 9 974 | 9 617 |
+| `20261122018500_academy_training_billing_controls_v1.sql` | 20261121201342 | 4 451 | 4 464 |
+
+Le diff textuel de ces 18 couples est le prochain travail nécessaire. Tant que ces diffs n'ont pas été classés (écart cosmétique, correction locale non appliquée, SQL réellement appliqué différent, ou historique réécrit), ne pas modifier les versions ni marquer des migrations comme appliquées.
+
+## 3. Deux fichiers locaux sans entrée correspondante
+
+- `20261122019700_academy_programme_mapping_privileges_v1.sql`
+- `20261122019800_academy_programme_mapping_visibility_v1.sql`
+
+Ils ne doivent pas être poussés automatiquement. Il faut d'abord vérifier si leurs effets sont déjà présents dans le schéma et s'ils sont nécessaires, puis décider s'ils doivent devenir de nouvelles migrations avec des versions uniques.
+
+## 4. Quinze entrées Supabase sans fichier local correspondant
+
+- `20261120232353` — `academy_public_registry_v1`
+- `20261120232837` — `academy_fk_performance_indexes_v1`
+- `20261120232937` — `academy_public_readonly_grants_v1`
+- `20261120233059` — `academy_membership_foundation_v1`
+- `20261120233346` — `academy_editorial_workflow_v1`
+- `20261120233353` — `academy_editorial_workflow_lockdown_v1`
+- `20261120233410` — `academy_editorial_role_guard_fix_v1`
+- `20261120233424` — `academy_editorial_audit_index_v1`
+- `20261120233539` — `academy_graph_publication_v1`
+- `20261120233552` — `academy_editorial_security_hardening_v2`
+- `20261120233721` — `academy_release_validation_and_audit_fix_v1`
+- `20261120233823` — `academy_first_owner_bootstrap_v1`
+- `20261121192530` — `academy_content_asset_versioning_audit_fix_v1`
+- `20261121201431` — `academy_training_billing_controls_hardening_v1`
+- `20261214211951` — `academy_rebootstrap_disciplinary_registry_v1`
+
+Ces entrées peuvent correspondre à des migrations historiques supprimées ou non versionnées dans le dépôt actuel. Elles ne doivent pas être recréées sous un nouveau nom sans preuve.
+
+## 5. Duplications et collisions
+
+### Préfixes locaux réutilisés
+
+- `20261122017500` est utilisé par `academy_training_attendance_evidence_integrity_v1` et `academy_training_partner_scope_integrity_v1`.
+- `20261122018000` est utilisé par `academy_programme_hierarchy_v1` et `academy_public_training_catalog_read_v1`.
+
+Les versions locales doivent être uniques. Les fichiers ne doivent cependant pas être renommés avant d'avoir établi leur correspondance historique.
+
+### Noms de migration présents plusieurs fois dans le journal
+
+- `academy_competency_editorial_atlas_sync_v1` apparaît sous les versions `20261121185336` et `20261121185517`; le SQL du fichier local correspond exactement à `20261121185517`, pas à `20261121185336`.
+- `academy_content_editorial_classification_v1` apparaît sous les versions `20261121185819` et `20261121185859`; le SQL du fichier local correspond exactement à `20261121185859`, pas à `20261121185819`.
+
+Il s'agit de deux historiques à examiner, pas de simples collisions de préfixe local.
+
+## 6. Procédure de réconciliation recommandée
+
+1. Conserver le dépôt et le journal Supabase tels quels pendant l'audit.
+2. Pour chacun des 18 fichiers à empreinte différente, produire un diff texte complet entre le fichier local et le SQL enregistré dans `statements`; classifier chaque écart.
+3. Pour les 15 migrations DB-only, rechercher l'historique Git (commits, branches, anciennes versions) afin de retrouver le SQL d'origine. Ne pas fabriquer des fichiers de remplacement à partir du schéma courant.
+4. Vérifier le schéma actuel et les effets des deux migrations locales non enregistrées.
+5. Établir une table finale : fichier source canonique, version DB réellement exécutée, empreinte identique ou justification de divergence, statut de conservation.
+6. Après revue, reconstruire une arborescence de migrations cohérente sans rejouer les migrations historiques. Toute réparation de l'historique ou modification de base doit faire l'objet d'une autorisation explicite distincte.
+7. Ajouter ensuite seulement les nouvelles migrations d'admission, avec versions uniques, et tests de sécurité.
+
+## 7. Garde-fous
+
+- Aucun `db push`, `migration repair`, `apply_migration`, renommage, suppression ou réécriture de migration dans cet audit.
+- Aucune donnée métier modifiée.
+- Aucun changement de schéma.
+- Aucun déploiement de fonction Edge.
+- Aucun changement d'hébergement : GitHub Pages reste la cible du frontend Academy.
