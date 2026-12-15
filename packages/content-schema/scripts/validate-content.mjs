@@ -11,7 +11,7 @@ const ajv = new Ajv2020({ allErrors: true, strict: true });
 addFormats(ajv);
 const validateShape = ajv.compile(schema);
 const forbidden = new Set(["status","editorial_status","visibility","published_at","department_code","department_codes","domain_code","domain_codes","atlas_nodes","atlas_edges","relations","membership","editorial","notion_page_id","internal_notes","review_notes","editorial_history"]);
-const errors = [], businessIds = new Set(), entityIds = new Map();
+const errors = [], businessIds = new Set(), editorialRefs = new Set(), entityIds = new Map();
 const files = fs.readdirSync(fixturesDir).filter(f => f.endsWith(".json")).sort();
 if (!files.length) errors.push("No fixture JSON files found.");
 const register = (id,file,kind) => {
@@ -26,6 +26,8 @@ for (const file of files) {
  if (!doc || typeof doc!=="object" || Array.isArray(doc)) continue;
  errors.push(...validateTraceability(doc,file));
  if (typeof doc.business_id==="string") { if(businessIds.has(doc.business_id))errors.push(file+": duplicate business_id "+doc.business_id); businessIds.add(doc.business_id); }
+ if (typeof doc.editorial_ref==="string") { if(editorialRefs.has(doc.editorial_ref))errors.push(file+": duplicate editorial_ref "+doc.editorial_ref); editorialRefs.add(doc.editorial_ref); }
+ if (typeof doc.business_id!=="string" && typeof doc.editorial_ref!=="string") errors.push(file+": requires an assigned business_id or a provisional editorial_ref");
  for (const [key,kind] of [["learning_outcomes","learning outcome"],["lessons","lesson"],["activities","activity"],["assessments","assessment"]])
   for (const item of Array.isArray(doc[key])?doc[key]:[]) if(item&&typeof item==="object")register(item.id,file,kind);
  const lessons=Array.isArray(doc.lessons)?doc.lessons:[];
