@@ -117,7 +117,20 @@ Les choix suivants restent des paramètres métier à valider avant d'appliquer 
 
 En attendant ces décisions, les durées et les mécanismes restent des paramètres de conception, pas des valeurs codées ni des réglages actifs.
 
-## 8. Hors périmètre de cette proposition
+
+
+## 9. État technique observé avant implémentation
+
+Inventaire en lecture seule du projet Academy :
+
+- Les tables `academy_access_applications`, `academy_access_codes` et `academy_learner_entitlements` n'existent pas encore.
+- `academy_memberships` porte les rôles internes `OWNER/ADMIN/EDITOR/REVIEWER`; elle ne doit pas être réutilisée comme table d'accès apprenant.
+- `academy_path_enrollments` et `academy_path_item_progress` suivent l'inscription et la progression par parcours; elles ne constituent pas une entitlement générale à l'Academy.
+- Aucune Edge Function n'est actuellement déployée dans le projet.
+
+Le workflow nécessitera donc une nouvelle migration SQL, au moins une Edge Function serveur pour les opérations publiques/administratives sensibles, un mécanisme d'envoi d'e-mail configuré et des tests d'autorisation. Le navigateur GitHub Pages ne recevra jamais de secret privilégié. Aucune de ces ressources n'a été créée ou déployée dans cette étape.
+
+## 10. Hors périmètre de cette proposition
 
 - Aucun changement de rôle Owner/Admin/Editor/Reviewer.
 - Aucun auto-enregistrement public.
