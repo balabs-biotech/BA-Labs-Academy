@@ -1,0 +1,78 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { catalogueMap } from "../src/catalogue-map.js";
+import { cataloguePathways } from "../src/catalogue-pathways.js";
+import { buildAcademyCatalogueGraph } from "../src/features/atlas/adapters/academy-catalogue-graph.js";
+import { createAcademySharedAtlas } from "../src/features/atlas/adapters/academy-shared-graph.js";
+
+const TAU = Math.PI * 2;
+const radius = (node) => Math.hypot(node.x, node.y);
+const normalize = (angle) => (angle % TAU + TAU) % TAU;
+
+function atlasFixture() {
+  const graph = buildAcademyCatalogueGraph(catalogueMap, [], cataloguePathways);
+  return createAcademySharedAtlas({ graph, seed: "petri-sphere-regression" });
+}
+
+test("MYCOLOGIE is fixed at the centre and eight universes occupy one evenly spaced first sphere", () => {
+  const atlas = atlasFixture();
+  const core = atlas.byId.get("department:MYC");
+  const universes = atlas.nodes.filter((node) => node.level === 0 && node.id !== core.id);
+  assert.equal(core.x, 0);
+  assert.equal(core.y, 0);
+  assert.equal(universes.length, 8);
+  const radii = universes.map(radius);
+  assert.ok(radii.every((value) => Math.abs(value - 340) < 1e-8), "all eight universe anchors share the first shell");
+  const angles = universes.map((node) => normalize(node.angle)).sort((a, b) => a - b);
+  for (let index = 0; index < angles.length; index += 1) {
+    const next = angles[(index + 1) % angles.length] + (index === angles.length - 1 ? TAU : 0);
+    assert.ok(Math.abs((next - angles[index]) - TAU / 8) < 1e-8, "universe anchors must be evenly spaced");
+  }
+});
+
+test("every child recursively remains inside its parent's angular territory", () => {
+  const atlas = atlasFixture();
+  const hierarchicalEdges = atlas.edges.filter((edge) => !edge.cross);
+  assert.ok(hierarchicalEdges.length > 300);
+  for (const edge of hierarchicalEdges) {
+    const parent = edge.a;
+    const child = edge.b;
+    assert.ok(child.sector, "every child must carry an allocated angular sector");
+    assert.ok(child.sector.start >= parent.sector.start - 1e-10);
+    assert.ok(child.sector.end <= parent.sector.end + 1e-10);
+    assert.ok(child.sector.end > child.sector.start);
+    assert.ok(child.angle >= child.sector.start - 1e-10);
+    assert.ok(child.angle <= child.sector.end + 1e-10);
+  }
+});
+
+test("successive generations expand through ordered concentric shells", () => {
+  const atlas = atlasFixture();
+  for (const edge of atlas.edges.filter((item) => !item.cross)) {
+    assert.ok(radius(edge.b) > radius(edge.a), "a child shell must be outside its parent shell");
+  }
+  const universeRoots = atlas.nodes.filter((node) => node.level === 0 && node.id !== "department:MYC");
+  for (const root of universeRoots) {
+    const firstGeneration = atlas.nodes.filter((node) => node.rootId === root.id && node.level === 1);
+    const secondGeneration = atlas.nodes.filter((node) => node.rootId === root.id && node.level === 2);
+    assert.ok(firstGeneration.length > 0);
+    assert.ok(secondGeneration.length > 0);
+    assert.ok(firstGeneration.every((node) => radius(node) > radius(root)));
+    assert.ok(secondGeneration.every((node) => radius(node) > Math.min(...firstGeneration.map(radius))));
+  }
+});
+
+test("the eight satellite territories connect through a controlled Petri-ring of eight anastomoses", () => {
+  const atlas = atlasFixture();
+  const bridges = atlas.edges.filter((edge) => edge.interterritory === true);
+  assert.equal(bridges.length, 8);
+  assert.ok(bridges.every((edge) => edge.visualOnly && edge.anastomosis && edge.cross));
+  assert.equal(atlas.metrics.interterritoryAnastomases ?? atlas.metrics.interterritoryAnastomoses, 8);
+  const adjacency = new Map([...new Set(bridges.flatMap((edge) => [edge.a.rootId, edge.b.rootId]))].map((id) => [id, new Set()]));
+  for (const edge of bridges) {
+    adjacency.get(edge.a.rootId).add(edge.b.rootId);
+    adjacency.get(edge.b.rootId).add(edge.a.rootId);
+  }
+  assert.equal(adjacency.size, 8);
+  assert.ok([...adjacency.values()].every((neighbors) => neighbors.size === 2), "each universe joins its two neighbors in the ring");
+});
