@@ -79,6 +79,17 @@ try {
     assert.equal(surface.sceneNodes, 330, "All canonical Academy nodes must be represented");
     assert.ok(surface.secondaryHyphae > 0, "The biological engine must render secondary hyphae");
     assert.ok(surface.visibleLabels > 0, "The label layout must expose readable labels");
+    const rootLabelBoxes = Object.entries(surface.labelBoxes).filter(([id]) => id.startsWith("department:"));
+    assert.equal(rootLabelBoxes.length, 9, "All nine scientific roots must keep visible labels");
+    for (let i = 0; i < rootLabelBoxes.length; i += 1) {
+      for (let j = i + 1; j < rootLabelBoxes.length; j += 1) {
+        const [leftId, left] = rootLabelBoxes[i];
+        const [rightId, right] = rootLabelBoxes[j];
+        const overlaps = left.left < right.right + 3 && left.right > right.left - 3
+          && left.top < right.bottom + 3 && left.bottom > right.top - 3;
+        assert.equal(overlaps, false, `Root labels ${leftId} and ${rightId} must not overlap on ${viewport.name}`);
+      }
+    }
     for (const [id, box] of Object.entries(surface.labelBoxes)) {
       assert.ok(box.left >= 0 && box.right <= surface.rect.width, `Label ${id} must remain inside the horizontal viewport`);
       assert.ok(box.top >= 0 && box.bottom <= surface.rect.height, `Label ${id} must remain inside the vertical viewport`);
