@@ -1,2 +1,8 @@
 [functions.academy-submit-access-application]
 verify_jwt = false
+
+[functions.academy-issue-access-code]
+verify_jwt = false
+
+[functions.academy-redeem-access-code]
+verify_jwt = false
