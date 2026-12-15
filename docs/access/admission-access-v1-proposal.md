@@ -89,15 +89,19 @@ Les noms définitifs des RPC / Edge Functions seront fixés dans la migration va
 
 ## 7. Point de blocage détecté dans le dépôt
 
-La comparaison en lecture seule entre le dépôt `main` et le journal de migrations du projet Academy (projet actif `xmqxrqdeywfdstyedcwu`) révèle une dérive plus large :
+La comparaison en lecture seule entre le dépôt `main` et le journal de migrations du projet Academy (`xmqxrqdeywfdstyedcwu`) a été approfondie par empreinte MD5 du SQL stocké dans `supabase_migrations.schema_migrations.statements` :
 
-- 48 fichiers SQL locaux contre 63 entrées dans le journal Supabase.
-- 46 fichiers locaux ont un nom de migration correspondant au journal après normalisation du préfixe; parmi eux, **37 ont un identifiant de version local différent de la version réellement enregistrée**.
+- 48 fichiers SQL locaux contre 63 lignes dans le journal.
+- **28 fichiers locaux ont un SQL strictement identique** à une entrée du journal, même lorsque le préfixe de version local diffère de la version enregistrée.
+- **18 fichiers ont le même nom normalisé mais une empreinte SQL différente**; ces écarts doivent être comparés textuellement avant d'être qualifiés de fonctionnels.
 - 15 entrées du journal n'ont pas de fichier local correspondant.
-- 2 fichiers locaux n'ont pas d'entrée correspondante dans le journal : `academy_programme_mapping_privileges_v1` et `academy_programme_mapping_visibility_v1`.
-- Deux paires de fichiers locaux partagent un préfixe de version : `20261122017500` (attendance evidence / partner scope) et `20261122018000` (programme hierarchy / public training catalogue).
+- 2 fichiers locaux n'ont pas d'entrée correspondante : `academy_programme_mapping_privileges_v1` et `academy_programme_mapping_visibility_v1`.
+- Deux paires de fichiers locaux partagent un préfixe de version : `20261122017500` et `20261122018000`.
+- Deux noms de migration apparaissent deux fois dans le journal, avec des SQL différents; pour chacun, le fichier local correspond à la seconde entrée, pas à la première.
 
-C'est un **blocage de reproductibilité des migrations**. Un `supabase db push` lancé sans réconciliation pourrait rejouer des migrations déjà exécutées ou traiter différemment des fichiers locaux. Il faut établir une table de correspondance fichier/version, comparer le SQL des migrations locales aux changements réellement appliqués et déterminer le sort des 15 entrées DB-only et des 2 migrations locales non enregistrées. Ne pas renommer, marquer comme appliqué, réinitialiser ou pousser quoi que ce soit à l'aveugle.
+Le rapport détaillé et la table des correspondances sont dans [`docs/migrations/academy-migration-reconciliation-audit.md`](../migrations/academy-migration-reconciliation-audit.md).
+
+C'est un **blocage de reproductibilité des migrations**. Un `supabase db push` lancé sans réconciliation pourrait rejouer des migrations déjà exécutées ou traiter différemment des fichiers locaux. Il faut maintenant produire les diffs textuels des 18 couples, retrouver les 15 migrations DB-only dans l'historique Git et vérifier les effets des deux fichiers locaux non enregistrés. Ne pas renommer, marquer comme appliqué, réinitialiser ou pousser quoi que ce soit à l'aveugle.
 
 L'audit effectué ici est strictement en lecture seule : aucun changement de schéma, de données ou d'historique n'a été effectué. La résolution de cette dérive doit précéder toute nouvelle migration du workflow d'admission.
 
