@@ -1,0 +1,653 @@
+-- DRAFT ONLY — NOT AN ACTIVE SUPABASE MIGRATION.
+-- Do not copy into supabase/migrations/ or execute against the live project
+-- until the admission draft is approved, tested on an isolated database, and reviewed.
+--
+-- Scope: entitlement resolution and replacement SELECT policies for the core
+-- content/path/program/assessment graph. Storage asset delivery and catalogue
+-- metadata projection are intentionally excluded pending separate decisions.
+--
+-- Prerequisite: docs/migrations/drafts/academy-learner-admission-v1.sql
+-- must have been reviewed and applied in an isolated test database first.
+--
+-- Important: PostgreSQL combines permissive policies with OR. This draft
+-- explicitly removes every existing SELECT policy on the covered tables
+-- before recreating the complete SELECT policy set.
+
+begin;
+
+create schema if not exists private;
+
+create or replace function private.academy_access_scope_is_valid(p_scope jsonb)
+returns boolean
+language plpgsql
+immutable
+set search_path = ''
+as $function$
+declare
+  v_key text;
+  v_field text;
+  v_item jsonb;
+  v_value text;
+  v_allowed constant text[] := array[
+    'version','department_codes','learning_path_codes',
+    'program_codes','assessment_codes','content_business_ids'
+  ];
+  v_fields constant text[] := array[
+    'department_codes','learning_path_codes','program_codes',
+    'assessment_codes','content_business_ids'
+  ];
+begin
+  if p_scope is null or jsonb_typeof(p_scope) <> 'object'
+     or p_scope->>'version' <> '1'
+     or (p_scope - v_allowed) <> '{}'::jsonb then
+    return false;
+  end if;
+
+  foreach v_field in array v_fields loop
+    if p_scope ? v_field and jsonb_typeof(p_scope->v_field) <> 'array' then
+      return false;
+    end if;
+
+    if p_scope ? v_field then
+      for v_item in select value from jsonb_array_elements(p_scope->v_field) loop
+        if jsonb_typeof(v_item) <> 'string' then
+          return false;
+        end if;
+        v_value := v_item #>> '{}';
+        if v_value is null or v_value = '' or v_value <> btrim(v_value)
+           or char_length(v_value) > 120
+           or v_value = '*'
+           or upper(v_value) = 'ALL' then
+          return false;
+        end if;
+      end loop;
+
+      if (
+        select count(*) <> count(distinct value #>> '{}')
+        from jsonb_array_elements(p_scope->v_field)
+      ) then
+        return false;
+      end if;
+    end if;
+  end loop;
+
+  return true;
+exception
+  when others then
+    return false;
+end;
+$function$;
+
+-- These SECURITY DEFINER helpers live in a non-exposed schema. They are
+-- required to read entitlement rows and traverse protected tables without
+-- recursively invoking their RLS policies. They return booleans only.
+-- Keep search_path empty and do not expose this schema through the Data API.
+
+create or replace function private.academy_user_has_program_access(p_program_id uuid)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_code text;
+begin
+  if v_user_id is null then return false; end if;
+
+  select p.code into v_code
+  from public.academy_programs p
+  where p.id = p_program_id
+    and p.status = 'PUBLISHED'
+    and p.visibility in ('DISCOVERABLE','RESTRICTED')
+    and p.published_at is not null;
+
+  if v_code is null then return false; end if;
+
+  return exists (
+    select 1
+    from public.academy_learner_entitlements e
+    where e.user_id = v_user_id
+      and e.status = 'ACTIVE'
+      and private.academy_access_scope_is_valid(e.access_scope)
+      and coalesce(e.access_scope->'program_codes','[]'::jsonb)
+          @> jsonb_build_array(v_code)
+  );
+end;
+$function$;
+
+create or replace function private.academy_user_has_path_access(p_path_id uuid)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_code text;
+begin
+  if v_user_id is null then return false; end if;
+
+  select lp.code into v_code
+  from public.academy_learning_paths lp
+  where lp.id = p_path_id
+    and lp.status = 'PUBLISHED'
+    and lp.visibility in ('DISCOVERABLE','RESTRICTED')
+    and lp.published_at is not null;
+
+  if v_code is null then return false; end if;
+
+  if exists (
+    select 1
+    from public.academy_learner_entitlements e
+    where e.user_id = v_user_id
+      and e.status = 'ACTIVE'
+      and private.academy_access_scope_is_valid(e.access_scope)
+      and coalesce(e.access_scope->'learning_path_codes','[]'::jsonb)
+          @> jsonb_build_array(v_code)
+  ) then
+    return true;
+  end if;
+
+  return exists (
+    select 1
+    from public.academy_program_node_paths pn
+    join public.academy_programs p on p.id = pn.program_id
+    join public.academy_learner_entitlements e on e.user_id = v_user_id
+    where pn.learning_path_id = p_path_id
+      and p.status = 'PUBLISHED'
+      and p.visibility in ('DISCOVERABLE','RESTRICTED')
+      and p.published_at is not null
+      and e.status = 'ACTIVE'
+      and private.academy_access_scope_is_valid(e.access_scope)
+      and coalesce(e.access_scope->'program_codes','[]'::jsonb)
+          @> jsonb_build_array(p.code)
+  );
+end;
+$function$;
+
+create or replace function private.academy_user_has_assessment_access(p_assessment_id uuid)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_code text;
+begin
+  if v_user_id is null then return false; end if;
+
+  select a.code into v_code
+  from public.academy_assessments a
+  where a.id = p_assessment_id
+    and a.status = 'PUBLISHED'
+    and a.visibility in ('DISCOVERABLE','RESTRICTED')
+    and a.published_at is not null;
+
+  if v_code is null then return false; end if;
+
+  if exists (
+    select 1
+    from public.academy_learner_entitlements e
+    where e.user_id = v_user_id
+      and e.status = 'ACTIVE'
+      and private.academy_access_scope_is_valid(e.access_scope)
+      and coalesce(e.access_scope->'assessment_codes','[]'::jsonb)
+          @> jsonb_build_array(v_code)
+  ) then
+    return true;
+  end if;
+
+  if exists (
+    select 1
+    from public.academy_path_assessments pa
+    where pa.assessment_id = p_assessment_id
+      and private.academy_user_has_path_access(pa.path_id)
+  ) then
+    return true;
+  end if;
+
+  return exists (
+    select 1
+    from public.academy_program_node_assessments pna
+    join public.academy_programs p on p.id = pna.program_id
+    where pna.assessment_id = p_assessment_id
+      and private.academy_user_has_program_access(p.id)
+  );
+end;
+$function$;
+
+create or replace function private.academy_user_has_content_access(p_content_id uuid)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_business_id text;
+begin
+  if v_user_id is null then return false; end if;
+
+  select c.business_id into v_business_id
+  from public.content_items c
+  where c.id = p_content_id
+    and c.status = 'PUBLISHED'
+    and c.editorial_status = 'PUBLISHED'
+    and c.visibility in ('DISCOVERABLE','RESTRICTED')
+    and c.published_at is not null;
+
+  if v_business_id is null then return false; end if;
+
+  return exists (
+    select 1
+    from public.academy_learner_entitlements e
+    where e.user_id = v_user_id
+      and e.status = 'ACTIVE'
+      and private.academy_access_scope_is_valid(e.access_scope)
+      and (
+        coalesce(e.access_scope->'content_business_ids','[]'::jsonb)
+          @> jsonb_build_array(v_business_id)
+        or exists (
+          select 1
+          from public.content_department_links d
+          where d.content_id = p_content_id
+            and coalesce(e.access_scope->'department_codes','[]'::jsonb)
+                @> jsonb_build_array(d.department_code)
+        )
+        or exists (
+          select 1
+          from public.academy_learning_path_items i
+          join public.academy_learning_paths lp on lp.id = i.path_id
+          where i.content_id = p_content_id
+            and coalesce(e.access_scope->'learning_path_codes','[]'::jsonb)
+                @> jsonb_build_array(lp.code)
+        )
+        or exists (
+          select 1
+          from public.academy_program_node_resources r
+          join public.academy_programs p on p.id = r.program_id
+          where r.content_id = p_content_id
+            and coalesce(e.access_scope->'program_codes','[]'::jsonb)
+                @> jsonb_build_array(p.code)
+        )
+      )
+  );
+end;
+$function$;
+
+create or replace function private.academy_user_can_read_path(p_path_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1 from public.academy_learning_paths lp
+    where lp.id = p_path_id
+      and lp.status = 'PUBLISHED'
+      and lp.visibility = 'PUBLIC'
+      and lp.published_at is not null
+  ) or private.academy_user_has_path_access(p_path_id);
+$function$;
+
+create or replace function private.academy_user_can_read_program(p_program_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1 from public.academy_programs p
+    where p.id = p_program_id
+      and p.status = 'PUBLISHED'
+      and p.visibility = 'PUBLIC'
+      and p.published_at is not null
+  ) or private.academy_user_has_program_access(p_program_id);
+$function$;
+
+create or replace function private.academy_user_can_read_assessment(p_assessment_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1 from public.academy_assessments a
+    where a.id = p_assessment_id
+      and a.status = 'PUBLISHED'
+      and a.visibility = 'PUBLIC'
+      and a.published_at is not null
+  ) or private.academy_user_has_assessment_access(p_assessment_id);
+$function$;
+
+-- Fail closed if a covered table has an ALL policy: it must be reviewed
+-- separately rather than silently removed by this SELECT-only draft.
+do $block$
+declare
+  v_table text;
+begin
+  foreach v_table in array array[
+    'content_items','content_department_links','content_domain_links',
+    'academy_learning_paths','academy_learning_path_items',
+    'academy_path_item_prerequisites','academy_programs','academy_program_nodes',
+    'academy_program_node_resources','academy_program_node_paths',
+    'academy_program_node_assessments','academy_assessments',
+    'academy_assessment_questions','academy_assessment_options',
+    'academy_path_assessments'
+  ] loop
+    if exists (
+      select 1 from pg_policies
+      where schemaname = 'public'
+        and tablename = v_table
+        and cmd = 'ALL'
+    ) then
+      raise exception 'ALL policy found on %, review before policy replacement', v_table;
+    end if;
+  end loop;
+end;
+$block$;
+
+-- Remove all existing SELECT policies on the covered graph so no old
+-- permissive policy can OR around the entitlement checks.
+do $block$
+declare
+  v_policy record;
+begin
+  for v_policy in
+    select schemaname, tablename, policyname
+    from pg_policies
+    where schemaname = 'public'
+      and cmd = 'SELECT'
+      and tablename = any(array[
+        'content_items','content_department_links','content_domain_links',
+        'academy_learning_paths','academy_learning_path_items',
+        'academy_path_item_prerequisites','academy_programs','academy_program_nodes',
+        'academy_program_node_resources','academy_program_node_paths',
+        'academy_program_node_assessments','academy_assessments',
+        'academy_assessment_questions','academy_assessment_options',
+        'academy_path_assessments'
+      ])
+  loop
+    execute format('drop policy %I on %I.%I',
+      v_policy.policyname, v_policy.schemaname, v_policy.tablename);
+  end loop;
+end;
+$block$;
+
+-- Content records: PUBLIC remains public; DISCOVERABLE/RESTRICTED records
+-- require an active, exact-scope entitlement. Editorial membership is separate.
+create policy "Academy content public read"
+on public.content_items for select to anon, authenticated
+using (
+  status = 'PUBLISHED'
+  and editorial_status = 'PUBLISHED'
+  and visibility = 'PUBLIC'
+  and published_at is not null
+);
+
+create policy "Academy content editorial read"
+on public.content_items for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy content entitlement read"
+on public.content_items for select to authenticated
+using (
+  status = 'PUBLISHED'
+  and editorial_status = 'PUBLISHED'
+  and visibility in ('DISCOVERABLE','RESTRICTED')
+  and published_at is not null
+  and private.academy_user_has_content_access(id)
+);
+
+-- Department/domain links inherit the parent content's access decision.
+create policy "Academy department links public read"
+on public.content_department_links for select to anon, authenticated
+using (exists (
+  select 1 from public.content_items c
+  where c.id = content_department_links.content_id
+    and c.status = 'PUBLISHED'
+    and c.editorial_status = 'PUBLISHED'
+    and c.visibility = 'PUBLIC'
+    and c.published_at is not null
+));
+
+create policy "Academy department links editorial read"
+on public.content_department_links for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy department links entitlement read"
+on public.content_department_links for select to authenticated
+using (private.academy_user_has_content_access(content_id));
+
+create policy "Academy domain links public read"
+on public.content_domain_links for select to anon, authenticated
+using (exists (
+  select 1 from public.content_items c
+  where c.id = content_domain_links.content_id
+    and c.status = 'PUBLISHED'
+    and c.editorial_status = 'PUBLISHED'
+    and c.visibility = 'PUBLIC'
+    and c.published_at is not null
+));
+
+create policy "Academy domain links editorial read"
+on public.content_domain_links for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy domain links entitlement read"
+on public.content_domain_links for select to authenticated
+using (private.academy_user_has_content_access(content_id));
+
+-- Learning paths.
+create policy "Academy paths public read"
+on public.academy_learning_paths for select to anon, authenticated
+using (status = 'PUBLISHED' and visibility = 'PUBLIC' and published_at is not null);
+
+create policy "Academy paths editorial read"
+on public.academy_learning_paths for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy paths entitlement read"
+on public.academy_learning_paths for select to authenticated
+using (private.academy_user_has_path_access(id));
+
+create policy "Academy path items editorial read"
+on public.academy_learning_path_items for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy path items public read"
+on public.academy_learning_path_items for select to anon, authenticated
+using (
+  private.academy_user_can_read_path(path_id)
+  and exists (
+    select 1 from public.content_items c
+    where c.id = academy_learning_path_items.content_id
+      and c.status = 'PUBLISHED'
+      and c.editorial_status = 'PUBLISHED'
+      and c.visibility = 'PUBLIC'
+      and c.published_at is not null
+  )
+);
+
+create policy "Academy path items entitlement read"
+on public.academy_learning_path_items for select to authenticated
+using (
+  private.academy_user_can_read_path(path_id)
+  and (
+    exists (
+      select 1 from public.content_items c
+      where c.id = academy_learning_path_items.content_id
+        and c.status = 'PUBLISHED'
+        and c.editorial_status = 'PUBLISHED'
+        and c.visibility = 'PUBLIC'
+        and c.published_at is not null
+    )
+    or private.academy_user_has_content_access(content_id)
+  )
+);
+
+create policy "Academy path prerequisites editorial read"
+on public.academy_path_item_prerequisites for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy path prerequisites learner read"
+on public.academy_path_item_prerequisites for select to anon, authenticated
+using (private.academy_user_can_read_path(path_id));
+
+-- Programmes and their graph.
+create policy "Academy programs public read"
+on public.academy_programs for select to anon, authenticated
+using (status = 'PUBLISHED' and visibility = 'PUBLIC' and published_at is not null);
+
+create policy "Academy programs editorial read"
+on public.academy_programs for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy programs entitlement read"
+on public.academy_programs for select to authenticated
+using (private.academy_user_has_program_access(id));
+
+create policy "Academy program nodes editorial read"
+on public.academy_program_nodes for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy program nodes learner read"
+on public.academy_program_nodes for select to anon, authenticated
+using (private.academy_user_can_read_program(program_id));
+
+create policy "Academy program resources editorial read"
+on public.academy_program_node_resources for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy program resources learner read"
+on public.academy_program_node_resources for select to anon, authenticated
+using (
+  private.academy_user_can_read_program(program_id)
+  and (
+    exists (
+      select 1 from public.content_items c
+      where c.id = academy_program_node_resources.content_id
+        and c.status = 'PUBLISHED'
+        and c.editorial_status = 'PUBLISHED'
+        and c.visibility = 'PUBLIC'
+        and c.published_at is not null
+    )
+    or private.academy_user_has_content_access(content_id)
+  )
+);
+
+create policy "Academy program paths editorial read"
+on public.academy_program_node_paths for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy program paths learner read"
+on public.academy_program_node_paths for select to anon, authenticated
+using (
+  private.academy_user_can_read_program(program_id)
+  and private.academy_user_can_read_path(learning_path_id)
+);
+
+create policy "Academy program assessments editorial read"
+on public.academy_program_node_assessments for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy program assessments learner read"
+on public.academy_program_node_assessments for select to anon, authenticated
+using (
+  private.academy_user_can_read_program(program_id)
+  and private.academy_user_can_read_assessment(assessment_id)
+);
+
+-- Assessments: public assessment records remain public; other published
+-- assessments require direct, path, or programme entitlement.
+create policy "Academy assessments public read"
+on public.academy_assessments for select to anon, authenticated
+using (status = 'PUBLISHED' and visibility = 'PUBLIC' and published_at is not null);
+
+create policy "Academy assessments editorial read"
+on public.academy_assessments for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy assessments entitlement read"
+on public.academy_assessments for select to authenticated
+using (private.academy_user_has_assessment_access(id));
+
+create policy "Academy assessment questions editorial read"
+on public.academy_assessment_questions for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy assessment questions learner read"
+on public.academy_assessment_questions for select to anon, authenticated
+using (private.academy_user_can_read_assessment(assessment_id));
+
+create policy "Academy assessment options editorial read"
+on public.academy_assessment_options for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy assessment options learner read"
+on public.academy_assessment_options for select to anon, authenticated
+using (exists (
+  select 1
+  from public.academy_assessment_questions q
+  where q.id = academy_assessment_options.question_id
+    and private.academy_user_can_read_assessment(q.assessment_id)
+));
+
+create policy "Academy path assessments editorial read"
+on public.academy_path_assessments for select to authenticated
+using (public.academy_is_editorial_member());
+
+create policy "Academy path assessments learner read"
+on public.academy_path_assessments for select to anon, authenticated
+using (
+  private.academy_user_can_read_path(path_id)
+  and private.academy_user_can_read_assessment(assessment_id)
+);
+
+-- Answer keys must never be SELECT-readable by anon or authenticated users.
+-- A server-side grading function with tightly scoped privileges is required.
+drop policy if exists "Editorial members can read assessment answer keys"
+  on public.academy_assessment_answer_keys;
+revoke select on public.academy_assessment_answer_keys from anon, authenticated;
+grant select on public.academy_assessment_answer_keys to service_role;
+
+-- Internal helpers are callable only for RLS predicate evaluation and return
+-- booleans. The private schema must remain absent from exposed API schemas.
+grant usage on schema private to anon, authenticated;
+revoke all on function private.academy_access_scope_is_valid(jsonb) from public, anon, authenticated;
+revoke all on function private.academy_user_has_program_access(uuid) from public, anon, authenticated;
+revoke all on function private.academy_user_has_path_access(uuid) from public, anon, authenticated;
+revoke all on function private.academy_user_has_assessment_access(uuid) from public, anon, authenticated;
+revoke all on function private.academy_user_has_content_access(uuid) from public, anon, authenticated;
+revoke all on function private.academy_user_can_read_path(uuid) from public, anon, authenticated;
+revoke all on function private.academy_user_can_read_program(uuid) from public, anon, authenticated;
+revoke all on function private.academy_user_can_read_assessment(uuid) from public, anon, authenticated;
+
+grant execute on function private.academy_user_has_program_access(uuid) to anon, authenticated;
+grant execute on function private.academy_user_has_path_access(uuid) to anon, authenticated;
+grant execute on function private.academy_user_has_assessment_access(uuid) to anon, authenticated;
+grant execute on function private.academy_user_has_content_access(uuid) to anon, authenticated;
+grant execute on function private.academy_user_can_read_path(uuid) to anon, authenticated;
+grant execute on function private.academy_user_can_read_program(uuid) to anon, authenticated;
+grant execute on function private.academy_user_can_read_assessment(uuid) to anon, authenticated;
+
+commit;
+
+-- FOLLOW-UP REQUIRED BEFORE THIS DRAFT CAN BE CONSIDERED COMPLETE:
+-- 1. Add a safe catalogue projection for DISCOVERABLE metadata that excludes
+--    destination_url and any asset path. Update the frontend to use that view.
+-- 2. Review academy_content_assets delivery_type/storage_path semantics and
+--    replace its current policies; do not expose private asset URLs.
+-- 3. Review competency, attempt, response, and grading RPC policies separately.
+-- 4. Build a private Storage bucket + Edge delivery contract and test signed URL
+--    expiry/revocation. No bucket is created by this draft.
+-- 5. Execute pgTAP positive/negative tests on an isolated database only.
