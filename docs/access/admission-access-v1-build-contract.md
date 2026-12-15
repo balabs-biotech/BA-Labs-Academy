@@ -30,6 +30,21 @@ Règles intégrées au brouillon :
 - Le code expiré, révoqué, déjà consommé, associé à une candidature non approuvée ou présenté par une autre adresse est refusé.
 - Le rejeu du même code par le même compte retourne un état idempotent uniquement si l'entitlement correspondant existe déjà.
 
+## Edge Function de candidature préparée
+
+Source : `supabase/functions/academy-submit-access-application/index.ts`.
+
+- Route publique `POST`, sans secret navigateur; appel DB via service_role uniquement côté Edge.
+- CORS fermé par allowlist `ACADEMY_ALLOWED_ORIGINS`.
+- Vérification Turnstile côté serveur et correspondance du hostname avec l'origine autorisée.
+- Limite de corps à 8 KiB, validation des champs et normalisation de l'e-mail.
+- Réponse neutre `202 { accepted: true }` même lorsqu'une candidature active existe déjà, afin de ne pas confirmer l'existence d'une adresse.
+- Aucun détail de candidature, e-mail, motivation, jeton ou secret n'est écrit dans les logs.
+
+Secrets/configuration requis au déploiement : `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SECRET_KEY`, `ACADEMY_ALLOWED_ORIGINS`. La fonction n'est pas déployée. Elle devra être déployée sans vérification JWT Supabase, car l'authentification publique repose sur Turnstile et l'allowlist d'origine.
+
+**Blocage avant ouverture publique :** une limitation de débit persistante au niveau IP/réseau doit encore être choisie et testée. Turnstile et l'index anti-doublon ne remplacent pas à eux seuls une politique de rate limiting.
+
 ## RPC SQL préparées dans le brouillon
 
 - `academy_review_access_application(uuid,text,text,jsonb)` : Owner/Admin seulement; transitions depuis `SUBMITTED` ou `UNDER_REVIEW`; une approbation exige un périmètre `approved_scope` structuré.
