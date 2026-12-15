@@ -323,6 +323,46 @@ $function$;
 revoke all on function public.academy_register_access_code(uuid,uuid,text,timestamptz) from public, anon, authenticated;
 grant execute on function public.academy_register_access_code(uuid,text,timestamptz) to service_role;
 
+
+create or replace function public.academy_revoke_access_code(
+  p_code_id uuid,
+  p_note text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_actor uuid := auth.uid();
+  v_application_id uuid;
+begin
+  if v_actor is null or not public.academy_is_owner_or_admin() then
+    raise exception 'Active Owner or Admin role required' using errcode = '42501';
+  end if;
+  if p_note is not null and char_length(p_note) > 1000 then
+    raise exception 'Revocation note is too long' using errcode = '22023';
+  end if;
+
+  update public.academy_access_codes
+  set status = 'REVOKED', revoked_at = now()
+  where id = p_code_id and status = 'ISSUED'
+  returning application_id into v_application_id;
+
+  if v_application_id is null then
+    raise exception 'Active access code not found' using errcode = 'P0002';
+  end if;
+
+  insert into public.academy_access_events(application_id,actor_user_id,event_type,metadata)
+  values (v_application_id,v_actor,'CODE_REVOKED',jsonb_build_object('note',left(coalesce(p_note,''),1000)));
+
+  return jsonb_build_object('code_id',p_code_id,'status','REVOKED');
+end;
+$function$;
+
+revoke all on function public.academy_revoke_access_code(uuid,text) from public, anon;
+grant execute on function public.academy_revoke_access_code(uuid,text) to authenticated;
+
 create or replace function public.academy_manage_learner_entitlement(
   p_user_id uuid,
   p_new_status text,
