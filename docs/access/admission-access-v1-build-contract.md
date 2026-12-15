@@ -11,7 +11,7 @@
 
 ## Schéma préparé
 
-Le brouillon `academy-learner-admission-v1.sql` contient quatre tables :
+Le brouillon `academy-learner-admission-v1.sql` contient cinq tables :
 
 | Table | Responsabilité |
 |---|---|
@@ -19,6 +19,7 @@ Le brouillon `academy-learner-admission-v1.sql` contient quatre tables :
 | `academy_access_codes` | Hash HMAC du code, durée, consommation et révocation |
 | `academy_learner_entitlements` | Droit apprenant lié à un compte Auth |
 | `academy_access_events` | Journal d'audit sans code en clair |
+| `academy_access_submission_rate_limits` | Compteur persistant par IP pseudonymisée HMAC |
 
 Règles intégrées au brouillon :
 - RLS activée sur les quatre tables; aucune lecture publique.
@@ -43,7 +44,7 @@ Source : `supabase/functions/academy-submit-access-application/index.ts`.
 
 Secrets/configuration requis au déploiement : `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SECRET_KEY`, `ACADEMY_ALLOWED_ORIGINS`. La fonction n'est pas déployée. Elle devra être déployée sans vérification JWT Supabase, car l'authentification publique repose sur Turnstile et l'allowlist d'origine.
 
-**Blocage avant ouverture publique :** une limitation de débit persistante au niveau IP/réseau doit encore être choisie et testée. Turnstile et l'index anti-doublon ne remplacent pas à eux seuls une politique de rate limiting.
+**Limitation de débit préparée, non activée :** le brouillon SQL contient maintenant une table de compteurs et une RPC atomique; l'Edge Function appelle cette RPC avec un HMAC de l'IP. Le seuil préparé est de 10 requêtes par heure. Cette protection reste inactive tant que la migration et la fonction ne sont pas déployées; la provenance de `cf-connecting-ip` doit être testée sur le chemin réel avant toute ouverture publique.
 
 ## RPC SQL préparées dans le brouillon
 
@@ -98,6 +99,8 @@ Secret Edge requis : `RATE_LIMIT_HMAC_SECRET` (au moins 32 caractères aléatoir
 - Les pages réutilisent les composants et tokens visuels Academy existants; le site reste une application statique GitHub Pages.
 
 ## Préconditions Auth et protection des contenus
+
+La spécification complète des droits apprenants, des policies RLS à remplacer et de la livraison des fichiers privés est décrite dans `docs/access/entitlement-content-protection-v1.md`. Elle n'est pas encore implémentée.
 
 - Activer la confirmation d'adresse e-mail dans Supabase Auth.
 - Ajouter l'URL exacte `https://balabs-biotech.github.io/BA-Labs-Academy/` à la liste des Redirect URLs autorisées.
