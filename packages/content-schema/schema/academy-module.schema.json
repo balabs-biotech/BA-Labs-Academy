@@ -341,7 +341,7 @@
       ]
     }
   },
-  "anyOf": [
+  "oneOf": [
     {
       "required": [
         "business_id"
