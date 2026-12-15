@@ -216,7 +216,7 @@ export async function signInWithPassword(email, password) {
     body: { email: email.trim(), password }
   });
   const session = storeSession(payload);
-  publishSession("SIGNED_IN", session);
+  publishSession(session, "SIGNED_IN");
   return session;
 }
 
