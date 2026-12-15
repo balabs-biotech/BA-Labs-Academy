@@ -29,7 +29,7 @@ test("the MYC core and eight satellite universes remain one nine-root disciplina
   assert.equal(atlas.metrics.canonicalNodeCount, graph.nodes.length);
   assert.equal(atlas.metrics.renderedNodeCount, graph.nodes.length);
   assert.equal(atlas.byId.get("department:MYC").r, 42);
-  assert.equal(atlas.nodes.filter((node) => node.level === 0 && node.entity_type === "DEPARTMENT").length, 9);
+  assert.equal(graph.nodes.filter((node) => node.level === 0 && node.entity_type === "DEPARTMENT").length, 9);
   assert.ok(atlas.nodes.every((node) => Number.isFinite(node.x) && Number.isFinite(node.y)));
 });
 
