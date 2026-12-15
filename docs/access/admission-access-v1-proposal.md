@@ -87,23 +87,33 @@ Les noms définitifs des RPC / Edge Functions seront fixés dans la migration va
 5. Déployer les fonctions serveur et secrets, puis connecter le frontend.
 6. Tester en environnement contrôlé avec des comptes de test avant toute ouverture publique.
 
-## 7. Point de blocage détecté dans le dépôt
+## 7. État de réconciliation des migrations
 
-La comparaison en lecture seule entre le dépôt `main` et le journal de migrations du projet Academy (`xmqxrqdeywfdstyedcwu`) a été approfondie par empreinte MD5 du SQL stocké dans `supabase_migrations.schema_migrations.statements` :
+La dérive historique des migrations a été traitée dans la branche de travail, sans modifier le projet Supabase :
 
-- 48 fichiers SQL locaux contre 63 lignes dans le journal.
-- **28 fichiers locaux ont un SQL strictement identique** à une entrée du journal, même lorsque le préfixe de version local diffère de la version enregistrée.
-- **18 fichiers ont le même nom normalisé mais une empreinte SQL différente**; ces écarts doivent être comparés textuellement avant d'être qualifiés de fonctionnels.
-- Les 15 sources DB-only ont depuis été restaurées dans la branche de travail à partir du SQL conservé par Supabase, sous leurs versions DB d'origine.
-- 2 fichiers locaux restent sans entrée correspondante : `academy_programme_mapping_privileges_v1` et `academy_programme_mapping_visibility_v1`.
-- Deux paires de fichiers locaux partagent un préfixe de version : `20261122017500` et `20261122018000`.
-- Deux noms de migration apparaissent deux fois dans le journal, avec des SQL différents; les deux historiques doivent rester distingués.
+- Les 15 sources DB-only ont été récupérées depuis le journal Supabase.
+- Le dossier actif `supabase/migrations/` contient maintenant 63 fichiers, un par version distincte du journal.
+- Les 63 préfixes actifs correspondent aux 63 versions enregistrées; aucune collision de préfixe et aucun fichier actif hors journal ne subsistent.
+- Les 63 anciens fichiers locaux ont été conservés dans `supabase/migrations-archive/pre-canonicalization/`, hors du dossier actif.
+- Les variantes qui élargissaient certains droits ou contrats locaux n'ont pas été réintroduites dans les sources canoniques. Toute correction doit passer par une nouvelle migration versionnée.
 
-Le rapport détaillé, les correspondances et les 15 sources restaurées sont dans [`docs/migrations/academy-migration-reconciliation-audit.md`](../migrations/academy-migration-reconciliation-audit.md).
+Le manifeste de référence est `supabase/migration-journal-manifest.json`. Le contrôle structurel est automatisé par `npm run validate:migrations`, intégré au workflow CI Academy existant. Le rapport de réconciliation conserve le détail des écarts et de la reconstruction : [rapport d'audit](../migrations/academy-migration-reconciliation-audit.md).
 
-C'est un **blocage de reproductibilité des migrations**. Un `supabase db push` lancé sans réconciliation pourrait rejouer des migrations déjà exécutées ou traiter différemment des fichiers locaux. Il faut maintenant produire les diffs textuels des 18 couples, retrouver les 15 migrations DB-only dans l'historique Git et vérifier les effets des deux fichiers locaux non enregistrés. Ne pas renommer, marquer comme appliqué, réinitialiser ou pousser quoi que ce soit à l'aveugle.
+**Limite actuelle :** la correspondance des versions et des fichiers a été contrôlée dans Git et comparée au journal distant. La validation par Supabase CLI (`migration list`, `db diff`), les advisors et les tests PostgreSQL n'ont pas encore été exécutés. La canonisation ne prouve donc pas que le schéma distant est identique à ce que produirait une reconstruction locale.
 
-L'audit effectué ici est strictement en lecture seule : aucun changement de schéma, de données ou d'historique n'a été effectué. La résolution de cette dérive doit précéder toute nouvelle migration du workflow d'admission.
+Aucun `db push`, `migration repair`, `apply_migration`, changement de schéma ou modification de données n'a été effectué. La PR reste en brouillon et aucune activation de l'admission n'est autorisée à ce stade.
+
+## 7 bis. Décisions à figer avant activation
+
+Les choix suivants restent des paramètres métier à valider avant d'appliquer la migration ou d'ouvrir le formulaire public :
+
+- Durée de conservation des candidatures rejetées ou abandonnées (`retention_until`).
+- Durée de validité du code individuel et procédure de réémission.
+- Définition du périmètre d'accès (`access_scope`) : univers, parcours, catalogue ou combinaison de ces niveaux.
+- Politique d'invitation et de confirmation de l'adresse e-mail.
+- Solution anti-robot et limites de débit adaptées à l'exposition publique.
+
+En attendant ces décisions, les durées et les mécanismes restent des paramètres de conception, pas des valeurs codées ni des réglages actifs.
 
 ## 8. Hors périmètre de cette proposition
 
