@@ -13,6 +13,9 @@ Lecture seule du projet `xmqxrqdeywfdstyedcwu` le 15 décembre 2026 :
 - Les rôles éditoriaux sont séparés des futurs droits apprenants, mais les policies de contenu n'ont pas encore de branche d'autorisation par entitlement.
 - Les tables `academy_learner_entitlements`, `academy_access_applications`, `academy_access_codes`, `academy_access_events` et `academy_access_submission_rate_limits` ne sont pas présentes dans le schéma actif au moment du contrôle. Elles n'existent que dans le SQL de brouillon.
 - Le contrôle de contenu a retourné deux lignes `content_items`, toutes deux `DRAFT / INTERNAL`. Aucun contenu publié n'a été observé dans les tables interrogées à cette date.
+- `content_items.business_id` existe et est unique; les relations vers les départements, parcours et programmes utilisent les codes métier attendus.
+- `academy_assessment_answer_keys` possède une policy de lecture réservée aux membres éditoriaux, mais le privilège SQL `SELECT` est accordé à `authenticated`. Le brouillon de protection doit retirer ce privilège aux rôles navigateur et réserver la lecture au traitement serveur.
+- `academy_assessment_attempts` et `academy_assessment_responses` ont également un privilège SQL `SELECT` pour `anon`, mais le contrôle n'a trouvé que des policies `authenticated` limitées à l'utilisateur propriétaire; les grants et policies doivent être revérifiés ensemble.
 - Aucun bucket Storage dont le nom ou l'identifiant contient « academy » n'a été trouvé par le contrôle ciblé.
 
 Ce constat confirme que l'admission n'est pas déployée et qu'aucun accès premium n'est actuellement démontré comme protégé par entitlement.
@@ -67,7 +70,9 @@ Les rôles `OWNER/ADMIN/EDITOR/REVIEWER` restent traités par les politiques éd
 
 ## 5. Tables et surfaces à couvrir
 
-La migration de protection devra auditer et corriger les policies de lecture des tables suivantes, sans laisser une ancienne policy permissive contourner la nouvelle :
+Une première ébauche SQL non active a été ajoutée dans `docs/migrations/drafts/academy-entitlement-content-protection-v1.sql`. Elle propose la résolution d'accès et le remplacement complet des policies SELECT du graphe principal contenu/parcours/programmes/évaluations. Elle n'est pas encore validée par PostgreSQL et ne couvre pas toutes les surfaces ci-dessous.
+
+La migration finale devra auditer et corriger les policies de lecture des tables suivantes, sans laisser une ancienne policy permissive contourner la nouvelle :
 
 - `content_items`
 - `content_department_links`, `content_domain_links`
@@ -79,7 +84,9 @@ La migration de protection devra auditer et corriger les policies de lecture des
 
 PostgreSQL combine les policies permissives avec OR. Ajouter une policy d'entitlement sans retirer ou remplacer les policies publiques trop larges ne sécurise rien. Chaque table doit être examinée avec `pg_policies` après migration.
 
-Les clés de correction et les réponses d'évaluation ne doivent jamais être accessibles au navigateur avant la soumission. Les tables de réponses correctes restent strictement interdites à `anon` et `authenticated`; seule la RPC de correction côté serveur peut les lire.
+Le brouillon actuel ne traite pas encore `academy_content_assets`, les compétences, les tentatives/réponses, ni la projection catalogue. Il exclut volontairement les assets tant que les valeurs de `delivery_type` et le modèle de livraison ne sont pas validés. Les métadonnées `DISCOVERABLE` devront passer par une vue catalogue dédiée qui n'expose ni `destination_url`, ni chemin Storage; il ne faut pas relâcher la policy de la table source pour contourner ce besoin.
+
+Les clés de correction et les réponses d'évaluation ne doivent jamais être accessibles au navigateur avant la soumission. Les tables de réponses correctes restent strictement interdites à `anon` et `authenticated`; seule la RPC de correction côté serveur peut les lire. Le contrôle a trouvé un privilège SQL `SELECT` pour `authenticated` sur `academy_assessment_answer_keys`; la policy éditoriale actuelle ne suffit pas à justifier le maintien de ce privilège navigateur.
 
 ## 6. Livraison des fichiers privés
 
