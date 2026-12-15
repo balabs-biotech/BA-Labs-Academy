@@ -89,12 +89,17 @@ Les noms définitifs des RPC / Edge Functions seront fixés dans la migration va
 
 ## 7. Point de blocage détecté dans le dépôt
 
-L'arborescence actuelle contient deux paires de migrations partageant le même préfixe de version :
+La comparaison en lecture seule entre le dépôt `main` et le journal de migrations du projet Academy (projet actif `xmqxrqdeywfdstyedcwu`) révèle une dérive plus large :
 
-- `20261122017500` : `academy_training_attendance_evidence_integrity` et `academy_training_partner_scope_integrity`
-- `20261122018000` : `academy_programme_hierarchy` et `academy_public_training_catalog_read`
+- 48 fichiers SQL locaux contre 63 entrées dans le journal Supabase.
+- 46 fichiers locaux ont un nom de migration correspondant au journal après normalisation du préfixe; parmi eux, **37 ont un identifiant de version local différent de la version réellement enregistrée**.
+- 15 entrées du journal n'ont pas de fichier local correspondant.
+- 2 fichiers locaux n'ont pas d'entrée correspondante dans le journal : `academy_programme_mapping_privileges_v1` et `academy_programme_mapping_visibility_v1`.
+- Deux paires de fichiers locaux partagent un préfixe de version : `20261122017500` (attendance evidence / partner scope) et `20261122018000` (programme hierarchy / public training catalogue).
 
-Les versions de migration doivent être uniques. Avant d'ajouter une nouvelle migration ou de renommer ces fichiers, il faut comparer les fichiers au journal réel `supabase_migrations.schema_migrations` du projet Academy. Ne pas renommer à l'aveugle : une migration déjà appliquée ne doit pas être rejouée sous une nouvelle version, et une migration omise ne doit pas être considérée comme appliquée. Aucun changement de base n'a été effectué dans le cadre de cet audit.
+C'est un **blocage de reproductibilité des migrations**. Un `supabase db push` lancé sans réconciliation pourrait rejouer des migrations déjà exécutées ou traiter différemment des fichiers locaux. Il faut établir une table de correspondance fichier/version, comparer le SQL des migrations locales aux changements réellement appliqués et déterminer le sort des 15 entrées DB-only et des 2 migrations locales non enregistrées. Ne pas renommer, marquer comme appliqué, réinitialiser ou pousser quoi que ce soit à l'aveugle.
+
+L'audit effectué ici est strictement en lecture seule : aucun changement de schéma, de données ou d'historique n'a été effectué. La résolution de cette dérive doit précéder toute nouvelle migration du workflow d'admission.
 
 ## 8. Hors périmètre de cette proposition
 
