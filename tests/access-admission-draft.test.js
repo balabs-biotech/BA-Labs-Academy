@@ -43,11 +43,16 @@ test("redemption is an authenticated atomic transaction with single-use code con
 });
 
 test("approved applications can be re-applied for after review while pending duplicates are blocked", () => {
-  assert.match(sql, /one_open_per_email[\\s\\S]*where status in \\('SUBMITTED','UNDER_REVIEW'\\)/);
+  assert.match(sql, /one_open_per_email[\\s\\S]*where status in \\('SUBMITTED','UNDER_REVIEW','APPROVED'\\)/);
 });
 
 test("replayed redemption preserves the actual entitlement state", () => {
   assert.match(sql, /v_existing_entitlement_status text/);
   assert.match(sql, /return jsonb_build_object\\('status', v_existing_entitlement_status\\)/);
   assert.match(sql, /check \\(\\(status = 'REVOKED'\\) = \\(revoked_at is not null\\)\\)/);
+});
+
+test("successful redemption closes the approved application to prevent duplicate admissions", () => {
+  assert.match(sql, /set status = 'ENROLLED', updated_at = now\(\)/);
+  assert.match(sql, /'WITHDRAWN','ENROLLED'/);
 });
