@@ -112,3 +112,27 @@ Required before enabling paid pathways:
 4. Decide whether path enrollment itself is created by a dedicated entitlement-aware RPC; the current table INSERT policy permits only PUBLIC paths.
 
 No live database objects or policies were changed by this inspection.
+
+## Draft remediation added — pathway lifecycle
+
+A separate follow-up SQL draft now exists:
+
+`docs/migrations/drafts/academy-entitlement-path-lifecycle-v1.sql`
+
+It is deliberately outside `supabase/migrations/` and has not been executed. It:
+- Replaces only the learner INSERT/UPDATE policies on `academy_path_enrollments`, preserving the owner-scoped SELECT policy.
+- Allows enrollment on a published PUBLIC path or a published path covered by the caller's active entitlement.
+- Replaces `academy_record_path_item_progress` so it checks active enrollment, path entitlement, content entitlement, and prerequisites before recording progress.
+- Replaces `academy_issue_path_certificate` so a published paid path requires current entitlement at issuance, while retaining required-step and assessment completion checks.
+- Prevents the existing certificate retry path from silently clearing `revoked_at`; a revoked certificate for the same path version now requires administrative review.
+- Keeps both learner write RPCs authenticated-only with an empty search path.
+
+A static contract test was added at `tests/entitlement-path-lifecycle-draft.test.js` (five assertions). It is not a PostgreSQL/RLS integration test.
+
+## Remaining verification before activation
+
+- Validate the new lifecycle SQL against the exact live schema in an isolated database; especially verify return types, constraints, unique conflict behavior, and the replacement policies.
+- Run positive/negative role tests for PUBLIC, entitled, out-of-scope, suspended, and revoked learners.
+- Confirm the frontend calls `academy_record_path_item_progress` and `academy_issue_path_certificate` as expected.
+- Decide separately whether an already-issued certificate remains valid after later entitlement revocation. The draft intentionally does not rewrite historical certificates.
+- The static test has not yet been run in CI on the latest branch head. The last two green workflow runs were for the previous code commit; the latest documentation/SQL draft commits currently have no reported workflow run.
