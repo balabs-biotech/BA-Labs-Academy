@@ -136,3 +136,14 @@ A static contract test was added at `tests/entitlement-path-lifecycle-draft.test
 - Confirm the frontend calls `academy_record_path_item_progress` and `academy_issue_path_certificate` as expected.
 - Decide separately whether an already-issued certificate remains valid after later entitlement revocation. The draft intentionally does not rewrite historical certificates.
 - The static test has not yet been run in CI on the latest branch head. The last two green workflow runs were for the previous code commit; the latest documentation/SQL draft commits currently have no reported workflow run.
+
+## Targeted ACL sweep across the full content graph
+
+A second read-only ACL sweep covered the content, path, programme, assessment, competency and asset tables referenced by the entitlement draft.
+
+- No anonymous/authenticated direct INSERT, UPDATE, DELETE or TRUNCATE grants were found on `content_items`, content department/domain links, content assets, learning paths/items, path prerequisites, programme-node relationship tables, competencies, or competency-link tables.
+- The known exceptions remain the four programme structure base tables (direct DML and TRUNCATE) and seven assessment/attempt/response/certificate base tables (TRUNCATE). Their companion privilege-hardening drafts cover those grants.
+- `academy_member_progress` and `academy_path_enrollments` retain authenticated INSERT/UPDATE by design, with owner and published-resource checks in their RLS policies. The path-enrollment policy replacement is now in the separate entitlement-aware lifecycle draft.
+- `academy_learner_competency_mastery` is a security-invoker view. Its ACL displays broad privilege flags in the generic privilege inspection, but it is not a base table and the aggregate view is not directly writable; the companion draft narrows it to authenticated SELECT. Underlying evidence RLS and grants remain decisive.
+
+This sweep found no additional direct client DML/TRUNCATE exceptions in the targeted content graph beyond those already documented.
