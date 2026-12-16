@@ -366,3 +366,24 @@ L'ACL effective actuelle est donc fermée à `anon`, mais la source canonique is
 La lecture de `src/data.js` confirme que `saveProgramDraft`, `publishProgram`, `publishDepartment` et `publishDomain` passent par des RPC éditoriaux. Le brouillon `academy-programme-privilege-hardening-v1.sql` peut donc retirer les privilèges DML directs sur les quatre tables structurelles tout en conservant `SELECT`, sous réserve de la validation PostgreSQL isolée et de la revue des autres consommateurs du schéma.
 
 **Portée de cette passe** : comparaison de sources et lecture des ACL effectives; aucun changement de base, aucune migration appliquée, aucun déploiement et aucune fusion.
+
+
+### Vérification de compatibilité du correctif de filiation des assets — 16 décembre
+
+La fonction live `academy_save_content_assets(uuid,jsonb)` et la table `academy_content_assets` ont été inspectées en lecture seule pour vérifier le brouillon `academy-content-asset-lineage-hardening-v1.sql`.
+
+Contrats confirmés dans le schéma actuel :
+- signature et retour : `(uuid,jsonb) returns integer`;
+- fonction `SECURITY DEFINER`, `search_path = ''`;
+- colonnes `asset_version` et `previous_version_id` présentes;
+- contrainte unique `(content_id, asset_code, asset_version)`;
+- FK `previous_version_id` vers `academy_content_assets(id)`;
+- liste autorisée des types d'assets confirmée par CHECK;
+- types de livraison et contraintes URL/Storage confirmés;
+- colonnes de l'événement éditorial confirmées : `actor_user_id, entity_type, entity_id, action, new_data, note`.
+
+Une première version du brouillon utilisait des noms de colonnes d'événement qui ne correspondaient pas au schéma live. Cette incompatibilité a été corrigée avant toute exécution; un test statique vérifie désormais le contrat exact des colonnes d'audit. La validation des types d'assets repose sur la contrainte CHECK déjà présente dans la table, afin de ne pas maintenir deux listes indépendantes.
+
+Le brouillon ajoute un verrou transactionnel par couple contenu/code avant le calcul du prochain numéro de version, puis renseigne `previous_version_id`. Il conserve les droits `SELECT` authentifiés uniquement pour la fonction et ne réintroduit pas le grant anonyme observé dans l'ancienne variante archivée.
+
+**Limite restante :** cette inspection valide les noms, types et contraintes visibles, pas l'exécution de la fonction dans PostgreSQL. Le brouillon reste hors du dossier actif et ne doit pas être appliqué avant un test isolé.
