@@ -57,3 +57,32 @@ This is not applied. Before activation, verify all programme writes use approved
 Do not confuse a table ACL with effective row visibility: for ordinary SELECT/DML, RLS policies also apply. However, TRUNCATE is not row-filtered by RLS and must be removed at the privilege layer. Views must be classified separately from base tables; a security-invoker view inherits the caller's underlying table permissions and policies.
 
 This note and the SQL draft do not authorize migration execution, bucket creation, Edge Function deployment, Supabase secret changes, PR merge, or GitHub Pages deployment.
+
+
+## Additional confirmed client TRUNCATE grants
+
+A repository-wide read-only privilege scan of base tables in the `academy_%` namespace found the same broad TRUNCATE grant on these additional tables:
+
+- `academy_assessment_attempts`
+- `academy_assessment_options`
+- `academy_assessment_questions`
+- `academy_assessment_responses`
+- `academy_assessments`
+- `academy_certificates`
+- `academy_path_assessments`
+
+For these tables, anon/authenticated did not have direct INSERT/UPDATE/DELETE in the scan, but both roles did have TRUNCATE. This is still a privilege defect because TRUNCATE is not governed by RLS.
+
+Companion draft:
+`docs/migrations/drafts/academy-assessment-competency-privilege-hardening-v1.sql`
+
+It removes direct client DML/TRUNCATE on assessment, attempt, response, certificate, competency-evidence, mastery-view and path-progress objects, while restoring only the SELECT grants needed by the current RLS policies. Certificate verification remains through the dedicated verification RPC, not anonymous table access.
+
+## Preserved learner-write exceptions
+
+The live schema intentionally grants authenticated INSERT/UPDATE on:
+
+- `academy_member_progress`
+- `academy_path_enrollments`
+
+These are backed by owner-scoped RLS policies and are used for learner progress/enrollment. They are not included in the blanket revoke drafts. Their existing row ownership and published-resource checks need dedicated negative tests.
