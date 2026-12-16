@@ -23,6 +23,7 @@ test("programme hierarchy enforces parent order and rejects missing parents or c
  assert.match(depthMigration,/academy_validate_program_node_parent/);
  assert.match(depthMigration,/Programme hierarchy cannot move to the same or a higher level/);
  assert.match(depthMigration,/when 'ACTIVITY' then 10/);
+ assert.ok(identityMigration.includes("coalesce(v_item->>'node_type','') not in ('CYCLE','YEAR','SEMESTER','BLOCK','MODULE','UNIT','CHAPTER','SEQUENCE','LESSON','ACTIVITY')"));
  assert.match(migration,/Programme hierarchy contains a missing parent or cycle/);
 });
 
