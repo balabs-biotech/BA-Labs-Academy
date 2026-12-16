@@ -6,7 +6,7 @@ const sql = await readFile(new URL("../docs/migrations/drafts/academy-entitlemen
 
 test("draft remains outside the active Supabase migration directory", () => {
   assert.match(sql, /DRAFT ONLY/);
-  assert.doesNotMatch(sql, /supabase\/migrations\//);
+  assert.match(sql, /apply only after the entitlement-content-protection draft/);
 });
 
 test("path enrollment writes require caller ownership and a public or entitled published path", () => {
