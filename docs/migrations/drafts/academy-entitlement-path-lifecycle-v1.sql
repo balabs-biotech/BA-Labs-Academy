@@ -169,6 +169,8 @@ declare
   v_path public.academy_learning_paths%rowtype;
   v_missing integer;
   v_missing_assessments integer;
+  v_unauthorized_content integer;
+  v_unauthorized_assessments integer;
   v_existing text;
   v_revoked_at timestamptz;
   v_code text;
@@ -210,6 +212,49 @@ begin
 
   if v_missing > 0 then
     raise exception 'Required learning steps remain incomplete' using errcode = '23514';
+  end if;
+
+  -- Revalidate current access to every required resource at certificate time.
+  -- Historical progress alone must not bypass a later entitlement revocation.
+  select count(*) into v_unauthorized_content
+  from public.academy_learning_path_items i
+  left join public.content_items c on c.id = i.content_id
+  where i.path_id = p_path_id
+    and i.is_required
+    and (
+      c.id is null
+      or c.status <> 'PUBLISHED'
+      or c.editorial_status <> 'PUBLISHED'
+      or c.published_at is null
+      or not (
+        c.visibility = 'PUBLIC'
+        or private.academy_user_has_content_access(c.id)
+      )
+    );
+
+  if v_unauthorized_content > 0 then
+    raise exception 'Current access to one or more required learning resources is missing'
+      using errcode = '42501';
+  end if;
+
+  select count(*) into v_unauthorized_assessments
+  from public.academy_path_assessments pa
+  left join public.academy_assessments a on a.id = pa.assessment_id
+  where pa.path_id = p_path_id
+    and pa.is_required
+    and (
+      a.id is null
+      or a.status <> 'PUBLISHED'
+      or a.published_at is null
+      or not (
+        a.visibility = 'PUBLIC'
+        or private.academy_user_has_assessment_access(a.id)
+      )
+    );
+
+  if v_unauthorized_assessments > 0 then
+    raise exception 'Current access to one or more required assessments is missing'
+      using errcode = '42501';
   end if;
 
   select count(*) into v_missing_assessments
