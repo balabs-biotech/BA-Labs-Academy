@@ -423,7 +423,7 @@ Limite : inspection des ACL, RLS, options de vue et métadonnées RPC uniquement
 
 ## 14. Revue complémentaire des divergences historiques — 16 décembre
 
-Sept différences supplémentaires entre sources canoniques actives et variantes archivées ont été examinées, puis rapprochées de l'ordre d'exécution des migrations et de l'état PostgreSQL actuel.
+Neuf différences supplémentaires entre sources canoniques actives et variantes archivées ont été examinées, puis rapprochées de l'ordre d'exécution des migrations et de l'état PostgreSQL actuel.
 
 ### Workflow éditorial des parcours
 
