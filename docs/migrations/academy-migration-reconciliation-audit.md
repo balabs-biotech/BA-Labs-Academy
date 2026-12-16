@@ -387,3 +387,35 @@ Une première version du brouillon utilisait des noms de colonnes d'événement 
 Le brouillon ajoute un verrou transactionnel par couple contenu/code avant le calcul du prochain numéro de version, puis renseigne `previous_version_id`. Il conserve les droits `SELECT` authentifiés uniquement pour la fonction et ne réintroduit pas le grant anonyme observé dans l'ancienne variante archivée.
 
 **Limite restante :** cette inspection valide les noms, types et contraintes visibles, pas l'exécution de la fonction dans PostgreSQL. Le brouillon reste hors du dossier actif et ne doit pas être appliqué avant un test isolé.
+
+
+## 13. Revue effective des privilèges client — 16 décembre
+
+Une nouvelle inspection strictement read-only des ACL, politiques RLS, vues et RPC a été réalisée pour les deux brouillons de hardening des privilèges.
+
+### Constat ACL confirmé
+
+Les quatre tables de structure de programme (academy_programs, academy_program_nodes, academy_program_departments, academy_program_domains) accordent actuellement à anon et authenticated les privilèges directs INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER et MAINTAIN. Le chemin frontend observé pour les écritures de programme passe par les RPC éditoriaux; les RPC academy_save_program_draft, academy_publish_program, academy_publish_department et academy_publish_domain sont SECURITY DEFINER, utilisent search_path='' et ne sont pas exécutables par anon. Le retrait des privilèges directs DML des deux rôles client est donc cohérent avec le chemin d'écriture observé, sous réserve des tests isolés et de la revue des autres consommateurs.
+
+Les tables d'évaluation (academy_assessments, questions, options et liens parcours) accordent actuellement à anon et authenticated SELECT ainsi que des privilèges auxiliaires TRUNCATE, REFERENCES, TRIGGER et MAINTAIN. Les tentatives, réponses et certificats accordent également SELECT à anon et authenticated; RLS limite actuellement les lectures authentifiées par propriétaire, mais le rôle anon conserve un grant SQL de lecture inutile. Les brouillons de hardening révoquent ces privilèges, puis ne réaccordent que le SELECT requis.
+
+### RLS et vue de maîtrise
+
+Les politiques live inspectées sont :
+- academy_assessment_attempts : lecture authentifiée avec user_id = auth.uid();
+- academy_assessment_responses : lecture si la tentative liée appartient à auth.uid();
+- academy_certificates : lecture authentifiée avec user_id = auth.uid();
+- academy_competency_evidence : lecture authentifiée avec user_id = auth.uid();
+- academy_path_item_progress : lecture authentifiée avec user_id = auth.uid().
+
+academy_learner_competency_mastery est une vue security_invoker=true, fondée sur academy_competency_evidence; elle n'a pas de RLS propre. Sa protection dépend donc des privilèges SQL sur la vue et de la RLS de la table sous-jacente. Le brouillon retire l'accès anon à la vue et conserve uniquement SELECT pour authenticated, ce qui permet à la RLS de la table evidence de filtrer les lignes.
+
+### Contrat RPC vérifié
+
+Les RPC d'écriture consultées (academy_save_program_draft, publication programme/département/domaine, démarrage et soumission d'évaluation, enregistrement de progression et émission de certificat) sont SECURITY DEFINER, ont search_path='' et ne sont pas exécutables par anon. Les RPC destinées aux éditeurs ou aux apprenants restent exécutables par authenticated. Aucun grant RPC n'a été modifié.
+
+### Renforcement des assertions de brouillons
+
+Les deux brouillons ont été renforcés pour vérifier explicitement l'absence de privilèges client REFERENCES, TRIGGER et MAINTAIN, en plus des privilèges DML et TRUNCATE. Ces privilèges auxiliaires sont effectivement présents dans les ACL live et doivent être couverts par les assertions post-REVOKE, pas seulement supposés retirés par REVOKE ALL.
+
+Limite : inspection des ACL, RLS, options de vue et métadonnées RPC uniquement. Aucun SQL de hardening n'a été exécuté; aucun test PostgreSQL isolé n'a été réalisé; la base, les fonctions et les politiques de production sont inchangées.
