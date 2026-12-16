@@ -9,6 +9,13 @@ test("draft remains outside the active Supabase migration directory", () => {
   assert.match(sql, /apply only after the entitlement-content-protection draft/);
 });
 
+test("path enrollment replaces the exact live public-only policy names", () => {
+  assert.match(sql, /drop policy if exists "Members can enroll in public paths"/);
+  assert.match(sql, /drop policy if exists "Members can update their own path enrollments"/);
+  assert.match(sql, /Members can enroll in public or entitled paths/);
+  assert.match(sql, /Members can update their own public or entitled path enrollments/);
+});
+
 test("path enrollment writes require caller ownership and a public or entitled published path", () => {
   assert.match(sql, /Members can enroll in public or entitled paths/);
   assert.match(sql, /user_id = \(select auth\.uid\(\)\)/);
@@ -36,6 +43,8 @@ test("certificate issuance is entitlement-aware and preserves completion validat
   assert.match(sql, /private\.academy_user_has_assessment_access\(a\.id\)/);
   assert.match(sql, /Current access to one or more required learning resources is missing/);
   assert.match(sql, /Current access to one or more required assessments is missing/);
+  assert.match(sql, /CERTIFICATE_ISSUED/);
+  assert.match(sql, /'CERTIFICATE'/);
   assert.match(sql, /grant execute on function public\.academy_issue_path_certificate\(uuid\)\s+to authenticated/i);
 });
 
