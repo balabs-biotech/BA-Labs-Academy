@@ -419,3 +419,52 @@ Les RPC d'écriture consultées (academy_save_program_draft, publication program
 Les deux brouillons ont été renforcés pour vérifier explicitement l'absence de privilèges client REFERENCES, TRIGGER et MAINTAIN, en plus des privilèges DML et TRUNCATE. Ces privilèges auxiliaires sont effectivement présents dans les ACL live et doivent être couverts par les assertions post-REVOKE, pas seulement supposés retirés par REVOKE ALL.
 
 Limite : inspection des ACL, RLS, options de vue et métadonnées RPC uniquement. Aucun SQL de hardening n'a été exécuté; aucun test PostgreSQL isolé n'a été réalisé; la base, les fonctions et les politiques de production sont inchangées.
+
+
+## 14. Revue complémentaire des divergences historiques — 16 décembre
+
+Sept différences supplémentaires entre sources canoniques actives et variantes archivées ont été examinées, puis rapprochées de l'ordre d'exécution des migrations et de l'état PostgreSQL actuel.
+
+### Workflow éditorial des parcours
+
+- La migration canonique \`20261121183144_academy_learning_path_editorial_workflow_v1.sql\` pose les politiques de lecture des brouillons et des ressources éditoriales, vérifie que les deux extrémités d'un prérequis appartiennent au même parcours publié, définit les RPC de sauvegarde et de publication, puis révoque les droits \`PUBLIC, anon\` et accorde \`EXECUTE\` à \`authenticated\`.
+- La variante archivée est essentiellement la même logique avec une mise en forme différente; elle ne constitue pas une meilleure source à restaurer.
+- La variante archivée de \`20261121183158_academy_learning_path_editorial_structure_fix_v1.sql\` contient déjà le garde-fou NULL, tandis que la version canonique sépare ce contrôle dans la migration suivante \`20261121183355_academy_learning_path_items_null_validation_v1.sql\`. La migration canonique suivante ajoute explicitement \`p_items IS NULL OR jsonb_typeof(p_items) IS DISTINCT FROM 'array'\`, et l'inspection live confirme ce garde-fou dans la fonction installée.
+- La migration canonique \`20261121183442_academy_learning_path_atlas_publication_sync_v1.sql\` ne répète pas les grants de publication présents dans l'archive. Ils ont déjà été posés dans la migration éditoriale initiale; \`CREATE OR REPLACE FUNCTION\` conserve les ACL existantes. L'état live confirme \`anon_execute=false\`, \`authenticated_execute=true\`.
+- La migration canonique \`20261121183619_academy_learning_path_atomic_editorial_save_v1.sql\` ne répète pas les ACL du helper \`academy_save_learning_path_draft\`; la migration éditoriale initiale les a déjà définies. L'état live confirme les droits attendus sur le helper et sur \`academy_save_learning_path_editorial\`.
+
+**Conclusion parcours :** les différences de séquencement et de duplication d'ACL ne révèlent pas de défaut final dans le schéma live examiné. Ne pas restaurer les variantes archivées.
+
+### Documents de formation et preuves de présence
+
+- La migration canonique \`20261121195139_academy_training_document_lifecycle_v1.sql\` et sa variante archivée ont la même logique fonctionnelle observée; l'écart visible dans la déclaration locale concerne une variable \`oldj\` inutilisée.
+- La migration canonique \`20261121200934_academy_training_attendance_evidence_integrity_v1.sql\` et sa variante archivée ont la même logique de calcul des journées attendues/validées et les mêmes trois triggers de protection; les écarts sont de présentation SQL.
+- Le schéma live confirme les trois triggers : verrouillage de la complétion, contrôle des documents à l'émission et immutabilité des présences après complétion ou émission d'un document actif.
+- \`academy_training_attendance_complete(uuid)\` est \`SECURITY DEFINER\`, \`search_path=''\` et n'est pas directement exécutable par les rôles navigateur.
+
+**Conclusion formation :** aucune divergence fonctionnelle restante identifiée dans ces deux paires. La variante archivée n'est pas nécessaire.
+
+### Hiérarchie des programmes
+
+La variante archivée de \`academy_programme_hierarchy_v1\` introduisait déjà les dix types de nœuds (\`CYCLE\`, \`YEAR\`, \`SEMESTER\`, \`BLOCK\`, \`MODULE\`, \`UNIT\`, \`CHAPTER\`, \`SEQUENCE\`, \`LESSON\`, \`ACTIVITY\`), alors que la migration canonique initiale n'en introduisait que six. Cette différence est compensée dans la séquence canonique active par deux migrations ultérieures :
+
+1. \`20261121203509_academy_programme_hierarchy_depth_v1.sql\` étend le CHECK de \`node_type\` et les rangs du trigger aux dix niveaux.
+2. \`20261121203858_academy_programme_node_identity_preservation_v1.sql\` étend également la validation de \`academy_save_program_draft\` aux dix types, tout en préservant les identifiants stables des nœuds lors des modifications.
+
+L'inspection live confirme que \`academy_save_program_draft\` accepte \`CHAPTER\` et \`ACTIVITY\`, utilise le mécanisme \`v_processed_codes\` de préservation des identifiants, est \`SECURITY DEFINER\`, et n'est pas exécutable par \`anon\`.
+
+**Conclusion hiérarchie :** ne pas restaurer la variante de migration initiale à dix niveaux; la séquence canonique active atteint le même contrat final et ajoute la préservation des identifiants.
+
+### Facturation des formations
+
+La première migration canonique \`20261121201342_academy_training_billing_controls_v1.sql\` ne teste pas explicitement \`v_owner IS NULL\`, contrairement à la variante archivée. La migration canonique suivante \`20261121201431_academy_training_billing_controls_hardening_v1.sql\` ajoute explicitement ce contrôle avant les validations métier. L'inspection live confirme que la fonction installée contient \`v_owner IS NULL OR v_owner NOT IN ('BA_LABS','PARTNER')\`, est \`SECURITY DEFINER\`, \`search_path=''\`, et n'est pas exécutable par \`anon\`.
+
+La table impose également \`billing_owner NOT NULL\` et un CHECK limité à \`BA_LABS\` ou \`PARTNER\`; ces contraintes constituent un dernier rempart, mais ne remplacent pas le garde-fou explicite du RPC.
+
+**Conclusion facturation :** la lacune de la première version est corrigée dans la migration canonique de hardening suivante. Ne pas restaurer l'archive.
+
+### Couverture de tests renforcée
+
+Les tests statiques de hiérarchie vérifient désormais que la RPC finale autorise les dix types, pas seulement que le CHECK/trigger les autorise. Les tests de facturation vérifient le garde-fou explicite \`v_owner IS NULL\` dans la migration de hardening, plutôt que de contrôler uniquement la première version.
+
+**Limites :** vérification de fichiers Git, ordre des migrations, ACL, définitions de fonctions, contraintes et triggers live en lecture seule. Aucun SQL n'a été exécuté, aucun test PostgreSQL isolé n'a été réalisé, et aucune modification de production n'a été faite.
