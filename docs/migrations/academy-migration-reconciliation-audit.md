@@ -326,3 +326,43 @@ Il ne doit être déplacé dans le dossier actif qu'après :
 3. choix explicite entre une nouvelle migration de réaffirmation et une réparation de journal, selon la provenance réelle du SQL historique;
 4. autorisation explicite avant toute application distante.
 
+
+
+## 12. Revue fonctionnelle ciblée — SQL des assets et RPC de parcours (16 décembre)
+
+Contrôle comparatif des sources DB canoniques actives, des variantes archivées et des ACL effectives du projet Supabase Academy. Les requêtes sur la base étaient strictement en lecture seule.
+
+### Versionnement des assets — divergence confirmée
+
+Comparaison :
+- source DB canonique : `20261121192501_academy_content_asset_versioning_v1.sql`;
+- ancienne variante locale : `supabase/migrations-archive/pre-canonicalization/20261122013000_academy_content_asset_versioning_v1.sql`.
+
+Différences fonctionnelles vérifiées :
+
+1. **Grant anonyme** : la source DB canonique accorde `SELECT` uniquement à `authenticated`; la variante archivée l'accorde à `anon, authenticated`. La source DB canonique est la référence la moins exposée et doit être conservée.
+2. **Validation du tableau** : la source DB canonique ne teste pas explicitement `p_assets IS NULL`. Avec un identifiant de contenu valide et un argument SQL NULL, les conditions de validation peuvent toutes évaluer à NULL; le bloc `IF` ne lève alors pas d'exception et la boucle peut ne traiter aucun asset. La variante archivée contient le garde-fou explicite.
+3. **Chaînage des versions** : la variante archivée calcule et renseigne `previous_version_id`; la source DB canonique ne le fait pas. La contrainte de clé étrangère existe, mais le lien de filiation des versions n'est pas alimenté par cette fonction canonique.
+
+**Conclusion** : ne pas restaurer la variante archivée. Préparer, après revue, une migration corrective séparée qui conserve le grant authentifié uniquement, ajoute le contrôle NULL et rétablit le chaînage `previous_version_id` sans modifier l'historique exécuté. Aucun SQL correctif n'a été appliqué.
+
+### Sauvegarde atomique des parcours — ACL effective contrôlée
+
+Comparaison :
+- source DB canonique : `20261121183619_academy_learning_path_atomic_editorial_save_v1.sql`;
+- variante archivée de même préfixe.
+
+La variante archivée révoque explicitement les droits `PUBLIC, anon` sur `academy_save_learning_path_draft`, puis accorde `EXECUTE` à `authenticated`. La source DB canonique ne porte explicitement que les révocations/grants de `academy_save_learning_path_editorial(..., jsonb)`.
+
+Une requête read-only sur `pg_proc.proacl` et `has_function_privilege` confirme néanmoins l'état effectif actuel :
+- `academy_save_learning_path_draft(...)` : `anon_execute=false`, `authenticated_execute=true`;
+- `academy_save_learning_path_editorial(..., jsonb)` : `anon_execute=false`, `authenticated_execute=true`;
+- les deux fonctions sont `SECURITY DEFINER` et ont `search_path=''`.
+
+L'ACL effective actuelle est donc fermée à `anon`, mais la source canonique isolée ne réaffirme pas elle-même l'ACL du helper. Il faut identifier quelle migration antérieure établit cet état avant de conclure à la reproductibilité d'un bootstrap à partir du seul fichier. La variante archivée ne doit pas être substituée à la source DB.
+
+### Confirmation du chemin d'écriture des programmes
+
+La lecture de `src/data.js` confirme que `saveProgramDraft`, `publishProgram`, `publishDepartment` et `publishDomain` passent par des RPC éditoriaux. Le brouillon `academy-programme-privilege-hardening-v1.sql` peut donc retirer les privilèges DML directs sur les quatre tables structurelles tout en conservant `SELECT`, sous réserve de la validation PostgreSQL isolée et de la revue des autres consommateurs du schéma.
+
+**Portée de cette passe** : comparaison de sources et lecture des ACL effectives; aucun changement de base, aucune migration appliquée, aucun déploiement et aucune fusion.
