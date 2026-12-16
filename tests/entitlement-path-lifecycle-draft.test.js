@@ -30,6 +30,12 @@ test("certificate issuance is entitlement-aware and preserves completion validat
   assert.match(sql, /private\.academy_user_has_path_access\(p\.id\)/);
   assert.match(sql, /Required learning steps remain incomplete/);
   assert.match(sql, /Required assessment results are missing or below threshold/);
+  assert.match(sql, /v_unauthorized_content/);
+  assert.match(sql, /private\.academy_user_has_content_access\(c\.id\)/);
+  assert.match(sql, /v_unauthorized_assessments/);
+  assert.match(sql, /private\.academy_user_has_assessment_access\(a\.id\)/);
+  assert.match(sql, /Current access to one or more required learning resources is missing/);
+  assert.match(sql, /Current access to one or more required assessments is missing/);
   assert.match(sql, /grant execute on function public\.academy_issue_path_certificate\(uuid\)\s+to authenticated/i);
 });
 
