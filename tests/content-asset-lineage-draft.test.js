@@ -28,3 +28,8 @@ test("asset function preserves role guard, private bucket check, and authenticat
   assert.match(sql, /revoke all on function public\.academy_save_content_assets\(uuid,jsonb\) from public,anon/i);
   assert.match(sql, /grant execute on function public\.academy_save_content_assets\(uuid,jsonb\) to authenticated/i);
 });
+
+test("asset audit event uses the verified live event-table columns", () => {
+  assert.match(sql, /academy_editorial_events\(actor_user_id,entity_type,entity_id,action,new_data,note\)/i);
+  assert.doesNotMatch(sql, /actor_user_id,event_type,entity_type,entity_id,note,metadata/i);
+});
