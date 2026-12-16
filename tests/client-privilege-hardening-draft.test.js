@@ -19,6 +19,9 @@ test("programme base tables revoke direct client writes and restore SELECT only"
   assert.match(programme, /grant select on table[\s\S]*to anon, authenticated/i);
   assert.match(programme, /has_table_privilege\('anon',[\s\S]*'TRUNCATE'/i);
   assert.match(programme, /has_table_privilege\('authenticated',[\s\S]*'DELETE'/i);
+  for (const privilege of ['INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER', 'MAINTAIN']) {
+    assert.ok(programme.includes(`'${privilege}'`), `missing programme privilege assertion: ${privilege}`);
+  }
 });
 
 test("assessment and learner-private objects have least-privilege client grants", () => {
@@ -28,6 +31,9 @@ test("assessment and learner-private objects have least-privilege client grants"
   assert.match(assessment, /revoke all privileges on table public\.academy_learner_competency_mastery from anon, authenticated/i);
   assert.match(assessment, /has_table_privilege\('anon',[\s\S]*'TRUNCATE'/i);
   assert.match(assessment, /has_table_privilege\('authenticated',[\s\S]*'TRUNCATE'/i);
+  for (const privilege of ['INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER', 'MAINTAIN']) {
+    assert.ok(assessment.includes(`'${privilege}'`), `missing assessment privilege assertion: ${privilege}`);
+  }
 });
 
 test("audit distinguishes the mastery view from base tables and records all residual TRUNCATE grants", () => {
