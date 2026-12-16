@@ -6,64 +6,54 @@
 
 ## Read-only findings
 
-The current live schema contains learner-owned state tables that are not in
-`academy-entitlement-content-protection-v1.sql`:
+The current live schema contains learner-owned state tables not covered by the proposed content-entitlement policy replacement:
 
 - `academy_member_progress`
 - `academy_path_enrollments`
 - `academy_path_item_progress`
 - `academy_competency_evidence`
-- `academy_learner_competency_mastery`
 
-The first four have existing RLS policies intended to scope records to the
-authenticated learner or to editorial members. The proposed content-entitlement
-migration does not replace those policies. They must be regression-tested,
-not casually replaced by content visibility rules.
+These tables have existing learner-scoped policies. The entitlement migration must not replace those policies with content visibility rules. Add regression tests proving that learner A cannot read or mutate learner B's rows, while each learner retains access to their own permitted history.
 
-`academy_learner_competency_mastery` currently has RLS enabled and no policy
-listed in `pg_policies`. Although the roles have SELECT table privilege,
-RLS with no applicable policy is default-deny for ordinary client roles.
-This is not evidence of an active read exposure. Add a negative test proving
-that anon and authenticated users cannot read it unless a deliberate owner
-policy is designed and approved.
+### Competency mastery view — corrected classification
 
-## Direct DML grants requiring a least-privilege decision
+`academy_learner_competency_mastery` is a **security-invoker view**, not a base table. It aggregates `academy_competency_evidence` and `academy_competencies`. Its view ACL contains broad PostgreSQL privilege labels, but table-only operations such as TRUNCATE do not apply to a view. Do not report it as a TRUNCATE vulnerability.
 
-The live privilege audit reports anon and authenticated INSERT/UPDATE/DELETE
-table privileges on:
+The view's effective data access depends on caller privileges and the underlying table policies. Verify that anonymous callers cannot query underlying evidence and that authenticated callers only see their own evidence-derived mastery. The live evidence table has a SELECT policy requiring `user_id = auth.uid()`.
 
+## Confirmed privilege issue: programme base tables
+
+The following live objects are ordinary base tables with RLS enabled:
+
+- `academy_programs`
+- `academy_program_nodes`
 - `academy_program_departments`
 - `academy_program_domains`
-- `academy_program_nodes`
-- `academy_programs`
 
-RLS policies are also present, so table grants alone do not prove an exploitable
-write path. However, editorial writes appear to be mediated by SECURITY DEFINER
-RPCs. Before activation, verify whether browser clients need direct DML at all.
-If not, revoke direct client DML and retain the approved RPC surface only.
-Do not make this change until every frontend write path has been checked.
+Read-only ACL inspection shows `anon` and `authenticated` have broad table privileges, including INSERT, UPDATE, DELETE and TRUNCATE. The current RLS policy inventory shows SELECT policies for these tables but no corresponding client INSERT/UPDATE/DELETE policies.
+
+RLS does not protect TRUNCATE. The TRUNCATE grant therefore bypasses row-level policy enforcement and is a genuine privilege defect.
+
+The frontend uses `academy_save_program_draft` as a SECURITY DEFINER RPC for programme writes; the database migration history also revokes direct execution from anon and grants execution to authenticated. The proposed hardening draft revokes all direct client privileges on these four base tables, then restores SELECT only for anon/authenticated. It preserves service_role and owner privileges for the approved server/RPC path.
+
+Draft remediation:
+`docs/migrations/drafts/academy-programme-privilege-hardening-v1.sql`
+
+This is not applied. Before activation, verify all programme writes use approved SECURITY DEFINER RPCs and no UI path relies on direct table DML.
 
 ## Required isolated-database regression tests
 
-1. Anonymous SELECT on `academy_learner_competency_mastery` returns no rows.
-2. Authenticated user A cannot read learner mastery, evidence, progress,
-   enrollments, or path-item progress belonging to user B.
-3. Authenticated user A can read their own permitted progress/evidence rows.
-4. No learner can directly INSERT/UPDATE/DELETE programme structure rows unless
-   an explicitly approved direct-write use case is documented.
-5. Editorial RPCs continue to create/update programme structures for authorized
-   Owner/Admin/Editor roles and reject learners and anonymous callers.
-6. Entitlement revocation blocks protected content and asset metadata while
-   preserving access to the learner's own historical progress records, subject
-   to the product's retention policy.
+1. Anonymous SELECT sees only published programme rows permitted by RLS.
+2. Authenticated learners can read only published programme rows, not editorial drafts.
+3. Anonymous and authenticated roles cannot INSERT, UPDATE, DELETE or TRUNCATE the four programme base tables.
+4. Authorized editorial RPCs can create/update programme structures; learners and anonymous callers cannot.
+5. The competency mastery security-invoker view returns no evidence for anonymous callers and only the caller's own evidence-derived rows for authenticated callers.
+6. Authenticated user A cannot read user B's competency evidence, progress, enrollments or path-item progress.
+7. Authenticated user A can read and update only their own permitted progress records.
+8. Entitlement revocation blocks protected content and asset metadata while preserving the learner's own historical progress, subject to the product's retention policy.
 
 ## Important interpretation
 
-Do not confuse a SQL table privilege with effective row visibility: with RLS
-enabled, the applicable policies also determine which rows are accessible.
-Conversely, do not rely on RLS alone as the only least-privilege boundary when
-direct DML grants are unnecessary.
+Do not confuse a table ACL with effective row visibility: for ordinary SELECT/DML, RLS policies also apply. However, TRUNCATE is not row-filtered by RLS and must be removed at the privilege layer. Views must be classified separately from base tables; a security-invoker view inherits the caller's underlying table permissions and policies.
 
-This note does not authorize migration execution, policy changes, bucket
-creation, Edge Function deployment, Supabase secret changes, PR merge, or
-GitHub Pages deployment.
+This note and the SQL draft do not authorize migration execution, bucket creation, Edge Function deployment, Supabase secret changes, PR merge, or GitHub Pages deployment.
