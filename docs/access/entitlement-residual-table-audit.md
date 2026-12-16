@@ -147,3 +147,17 @@ A second read-only ACL sweep covered the content, path, programme, assessment, c
 - `academy_learner_competency_mastery` is a security-invoker view. Its ACL displays broad privilege flags in the generic privilege inspection, but it is not a base table and the aggregate view is not directly writable; the companion draft narrows it to authenticated SELECT. Underlying evidence RLS and grants remain decisive.
 
 This sweep found no additional direct client DML/TRUNCATE exceptions in the targeted content graph beyond those already documented.
+
+## Lifecycle draft — schema and frontend contract verification
+
+The pathway lifecycle draft was checked read-only against the live Academy schema:
+
+- The two policy names it replaces match the current live policy names exactly.
+- The RPC signatures and return types match the live functions: `academy_record_path_item_progress(uuid, boolean) returns academy_path_item_progress` and `academy_issue_path_certificate(uuid) returns text`.
+- The progress upsert key matches the live primary key `(user_id, path_item_id)`; enrollment upsert key matches `(user_id, path_id)`.
+- The certificate unique key is `(user_id, path_id, path_version)`; certificate event vocabulary accepts `entity_type='CERTIFICATE'` and `action='CERTIFICATE_ISSUED'`.
+- The frontend already calls the same RPC names and argument names, and uses an upsert for `academy_path_enrollments`. No frontend API rename is required for this draft.
+
+A further authorization gap was closed in the draft: certificate issuance now rechecks current access to every required content item and required assessment. Completed historical progress alone cannot bypass a later resource-level entitlement revocation.
+
+A dedicated test specification was added at `docs/testing/academy-entitlement-isolated-postgres-test-plan.md`. It defines 25 positive/negative checks covering anonymous access, active/suspended/revoked entitlement states, path/content/assessment scope, prerequisite handling, certificates, and learner A/B isolation. It is a test plan, not executed PostgreSQL evidence.
