@@ -1,0 +1,83 @@
+# Academy — isolated PostgreSQL entitlement test plan
+
+Status: test specification only. No live database writes have been performed.
+
+## Why this must run in isolation
+
+The Academy migration journal and repository migration snapshot are not yet reconciled. Do not use the live Academy project as a test target, and do not run `supabase db push`, `migration repair`, or `apply_migration` to make a test pass.
+
+The entitlement and pathway lifecycle SQL files under `docs/migrations/drafts/` are not active migrations. The test database must be disposable and must be created from a reviewed, reconciled schema snapshot before applying these drafts.
+
+## Required fixture identities
+
+Create two confirmed Auth users, learner A and learner B, plus one active editorial Owner/Admin only if the test needs to exercise editorial workflows. Use synthetic emails and generated UUIDs. Never copy production user IDs or learner data.
+
+Create the following published resources with distinct stable business identifiers:
+
+- One PUBLIC content item and one PUBLIC path.
+- One RESTRICTED content item and one RESTRICTED path, each with a distinct path code.
+- One RESTRICTED assessment attached to the restricted path.
+- One required path item referencing the restricted content, plus a second item whose prerequisite is the first.
+- One active entitlement for learner A scoped only to the restricted path code.
+- One suspended entitlement and one revoked entitlement for separate synthetic users or separate isolated test cases.
+- An unrelated RESTRICTED path/content/assessment outside all granted scopes.
+
+The fixture builder must use actual required columns and constraints from the reconciled schema, not assumptions copied from this document.
+
+## Test matrix
+
+### Anonymous and unentitled access
+
+1. Anonymous cannot SELECT restricted path, content, assessment, questions, options, answer keys, or private assets.
+2. Anonymous can SELECT only rows explicitly published PUBLIC under the safe public catalogue contract.
+3. Authenticated learner without entitlement cannot SELECT restricted path, content, assessment, or associated protected assets.
+4. Authenticated learner without entitlement cannot enroll in a restricted path, record progress, start a restricted assessment, or issue a certificate.
+
+### Active entitlement
+
+5. Learner A with an exact active path entitlement can read the restricted path and its associated restricted content through the path mapping.
+6. Learner A can enroll through the existing `enrollInPath` upsert path; verify both initial INSERT and repeat/upsert behavior.
+7. Learner A can record progress only for a path item in an active enrollment and only when both path and content access are valid.
+8. An item with an incomplete prerequisite cannot be marked complete.
+9. Completing the prerequisite allows the next item to be recorded.
+10. Learner A can start and submit the restricted assessment attached to the entitled path.
+11. Learner A can issue a certificate only after all required items and assessments are complete and all required resources remain currently accessible.
+12. Certificate issuance writes exactly one `CERTIFICATE_ISSUED` editorial event and preserves the result snapshot.
+
+### Scope and entitlement state
+
+13. Learner A cannot read or act on an unrelated restricted path, content, assessment, or asset.
+14. Suspended entitlement does not authorize new reads, enrollment, progress, assessment activity, or certificate issuance.
+15. Revoked entitlement does not authorize new reads, enrollment, progress, assessment activity, or certificate issuance.
+16. Removing access to a required content item or assessment after completion blocks certificate issuance.
+17. A revoked certificate for the same path version is not silently reactivated by a retry.
+18. Decide and test separately whether an already-issued certificate remains verifiable after later entitlement revocation; historical certificate records must not be silently rewritten.
+
+### Learner isolation
+
+19. Learner A cannot SELECT, INSERT, UPDATE, or DELETE learner B's progress, enrollment, assessment attempts, responses, evidence, or certificates.
+20. Learner B cannot use learner A's path enrollment or progress to satisfy prerequisites or certificate completion.
+21. `academy_learner_competency_mastery` remains a security-invoker view and exposes only the caller's permitted evidence-derived rows.
+
+### Privilege and RPC boundaries
+
+22. Anonymous and authenticated roles cannot read answer keys directly.
+23. Only authenticated callers can execute learner progress and certificate RPCs; unauthenticated calls fail closed.
+24. Direct browser-role DML on editorial programme structure remains denied unless an explicit, tested editor RPC is the approved write path.
+25. All SECURITY DEFINER functions have an empty or otherwise explicitly hardened search_path and validate `auth.uid()` internally.
+
+## Acceptance criteria
+
+- Run against a clean disposable PostgreSQL/Supabase instance built from the reconciled schema.
+- Apply draft SQL only in that disposable instance and in documented dependency order.
+- Run under actual `anon` and `authenticated` roles with JWT claim settings; do not simulate RLS by running every assertion as the database owner.
+- Positive and negative assertions must both pass.
+- Capture the schema commit, migration snapshot hash, test command, and full test output.
+- Tear down the disposable database after the run.
+- No production project ID, secret, real email, or learner data appears in fixtures or logs.
+
+## Current blockers
+
+- Migration journal/snapshot reconciliation remains unresolved.
+- The entitlement-content protection and pathway lifecycle drafts have not been executed against PostgreSQL.
+- This test plan is not proof of RLS correctness; it defines the required evidence before activation.
