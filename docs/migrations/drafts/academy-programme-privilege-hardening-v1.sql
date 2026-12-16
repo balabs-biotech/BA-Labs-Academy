@@ -51,7 +51,13 @@ begin
        or has_table_privilege('anon', format('public.%I', v_name), 'UPDATE')
        or has_table_privilege('authenticated', format('public.%I', v_name), 'UPDATE')
        or has_table_privilege('anon', format('public.%I', v_name), 'DELETE')
-       or has_table_privilege('authenticated', format('public.%I', v_name), 'DELETE') then
+       or has_table_privilege('authenticated', format('public.%I', v_name), 'DELETE')
+       or has_table_privilege('anon', format('public.%I', v_name), 'REFERENCES')
+       or has_table_privilege('authenticated', format('public.%I', v_name), 'REFERENCES')
+       or has_table_privilege('anon', format('public.%I', v_name), 'TRIGGER')
+       or has_table_privilege('authenticated', format('public.%I', v_name), 'TRIGGER')
+       or has_table_privilege('anon', format('public.%I', v_name), 'MAINTAIN')
+       or has_table_privilege('authenticated', format('public.%I', v_name), 'MAINTAIN') then
       raise exception 'Unexpected client DML/TRUNCATE privilege remains on public.%', v_name;
     end if;
 
