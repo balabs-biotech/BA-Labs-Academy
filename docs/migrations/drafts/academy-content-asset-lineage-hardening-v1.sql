@@ -55,7 +55,7 @@ begin
     if v_code is null or v_code !~ '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$' or v_title is null then
       raise exception 'Each asset requires a valid asset_code and title';
     end if;
-    if v_kind is null or v_kind not in ('DOCUMENT','VIDEO','AUDIO','IMAGE','DATASET','PROTOCOL','SIMULATION','PRACTICAL_ACTIVITY','PRESENTATION','EXTERNAL_LINK','OTHER') then
+    if v_kind is null then
       raise exception 'Unsupported asset kind: %',v_kind;
     end if;
 
@@ -106,8 +106,8 @@ begin
     v_count:=v_count+1;
   end loop;
 
-  insert into public.academy_editorial_events(actor_user_id,event_type,entity_type,entity_id,note,metadata)
-  values(auth.uid(),'CONTENT_ASSETS_VERSIONED','CONTENT',p_content_id,'Resource assets versioned',jsonb_build_object('count',v_count));
+  insert into public.academy_editorial_events(actor_user_id,entity_type,entity_id,action,new_data,note)
+  values(auth.uid(),'CONTENT',p_content_id,'CONTENT_ASSETS_VERSIONED',jsonb_build_object('count',v_count),'Resource assets versioned');
 
   return v_count;
 end;
