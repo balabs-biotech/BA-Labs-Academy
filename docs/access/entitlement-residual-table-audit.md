@@ -86,3 +86,29 @@ The live schema intentionally grants authenticated INSERT/UPDATE on:
 - `academy_path_enrollments`
 
 These are backed by owner-scoped RLS policies and are used for learner progress/enrollment. They are not included in the blanket revoke drafts. Their existing row ownership and published-resource checks need dedicated negative tests.
+
+## Follow-up read-only verification — learner state and RPC boundaries
+
+Verified directly against the live Academy database:
+
+- `academy_learner_competency_mastery` is a view with `security_invoker=true`. The earlier classification is confirmed: anonymous SELECT on the view is not sufficient to read its rows because the invoker also needs underlying table privileges; `anon` has no SELECT grant on `academy_competency_evidence`. Authenticated SELECT on evidence is constrained by `user_id = auth.uid()`.
+- `academy_path_item_progress` has authenticated SELECT only at the table ACL layer, with an owner-scoped SELECT policy. It has no direct client INSERT/UPDATE grants or policies. Writes are intentionally routed through `academy_record_path_item_progress(uuid, boolean)`, a SECURITY DEFINER RPC that checks `auth.uid()`, active enrollment, published path/content, and prerequisites before upserting the caller's row. Its EXECUTE grant is authenticated-only.
+- `academy_member_progress` and `academy_path_enrollments` have authenticated INSERT/UPDATE grants and matching owner-scoped `USING` and `WITH CHECK` predicates. Their INSERT/UPDATE checks currently require PUBLIC published content/path. Preserve these policies until paid progress semantics are explicitly redesigned.
+- `academy_competency_evidence` is SELECT-only for authenticated users under owner RLS; writes occur inside the authenticated-only `academy_submit_assessment` SECURITY DEFINER RPC. `academy_learner_competency_mastery` must remain a security-invoker view.
+
+## Newly identified functional gap in paid pathway support
+
+The entitlement draft permits an active entitlement to read published `DISCOVERABLE` or `RESTRICTED` pathways. However, the live write/completion RPCs still hard-code `visibility = 'PUBLIC'`:
+
+- `academy_record_path_item_progress` refuses to record progress for a non-PUBLIC path or content item.
+- `academy_issue_path_certificate` only finds a PUBLISHED/PUBLIC pathway and checks its public enrollment.
+
+Therefore, a learner could pass the proposed entitlement SELECT checks for a paid pathway but still be unable to record progress or receive its completion certificate. This is a product-flow defect, not a reason to loosen RLS.
+
+Required before enabling paid pathways:
+1. Design and review replacement RPC definitions that authorize either PUBLIC access or the appropriate active entitlement for the path and each protected content item.
+2. Preserve user ownership, active enrollment, prerequisite validation, attempt ownership, and certificate snapshot semantics.
+3. Test that revoked/suspended entitlements cannot make new progress or issue a certificate, while historical progress remains readable by its owner.
+4. Decide whether path enrollment itself is created by a dedicated entitlement-aware RPC; the current table INSERT policy permits only PUBLIC paths.
+
+No live database objects or policies were changed by this inspection.
