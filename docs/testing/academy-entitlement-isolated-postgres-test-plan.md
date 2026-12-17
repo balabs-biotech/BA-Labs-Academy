@@ -1,12 +1,22 @@
 # Academy — isolated PostgreSQL entitlement test plan
 
-Status: test specification only. No live database writes have been performed.
+Status: specification plus initial isolated SQL validation. No live database writes have been performed.
+
+## Validation completed (2026-12-17)
+
+- Commit tested: `d2e29d065b0b9e4e28d434cb9b292fdc24b1a66c`.
+- GitHub Actions run `50183056804` completed successfully.
+- The disposable Supabase stack started, and all 63 canonical migrations were replayed successfully.
+- The 32-assertion pgTAP schema contract passed.
+- The four draft SQL files were applied successfully, in dependency order: learner admission, entitlement/content protection, pathway lifecycle, private Storage.
+- The local stack was stopped with `supabase stop --no-backup`.
+- This validates migration replay, schema contract, and SQL application compatibility only. It does not yet validate role-specific RLS outcomes or the 25 behavioral scenarios.
 
 ## Why this must run in isolation
 
-The Academy migration journal and repository migration snapshot are not yet reconciled. Do not use the live Academy project as a test target, and do not run `supabase db push`, `migration repair`, or `apply_migration` to make a test pass.
+The 63-entry migration journal and the 63-file canonical repository snapshot have been reconciled. The disposable CI rebuild now confirms that all 63 migrations replay successfully. Do not use the live Academy project as a test target, and do not run `supabase db push`, `migration repair`, or `apply_migration` to make a test pass.
 
-The entitlement and pathway lifecycle SQL files under `docs/migrations/drafts/` are not active migrations. The test database must be disposable and must be created from a reviewed, reconciled schema snapshot before applying these drafts.
+The entitlement and pathway lifecycle SQL files under `docs/migrations/drafts/` remain inactive drafts. The test database must be disposable and created from the reconciled schema snapshot before applying these drafts. The four drafts have now passed one isolated application run.
 
 ## Required fixture identities
 
@@ -78,6 +88,8 @@ The fixture builder must use actual required columns and constraints from the re
 
 ## Current blockers
 
-- Migration journal/snapshot reconciliation remains unresolved.
-- The entitlement-content protection and pathway lifecycle drafts have not been executed against PostgreSQL.
-- This test plan is not proof of RLS correctness; it defines the required evidence before activation.
+- Behavioral role-based RLS scenarios 1–25 have not yet been executed.
+- Synthetic Auth users, content/path/assessment fixtures, and entitlement state fixtures still need to be created in the disposable database.
+- Positive and negative assertions must run under actual `anon` and `authenticated` JWT claims; database-owner execution is not sufficient.
+- Private Storage object delivery and signed-URL expiry/revocation need separate behavioral tests.
+- This plan is not proof of RLS correctness; the successful SQL application is only the prerequisite for those tests.
