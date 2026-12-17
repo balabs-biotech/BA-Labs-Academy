@@ -8,6 +8,8 @@ on:
       - "content/modules/**"
       - "tests/**"
       - "supabase/migrations/**"
+      - "supabase/tests/**"
+      - "supabase/config.toml"
       - "supabase/migrations-archive/**"
       - "supabase/migration-journal-manifest.json"
       - "scripts/validate-supabase-migrations.mjs"
@@ -51,3 +53,38 @@ jobs:
         run: npm run registry:readiness --workspace=@ba-labs-academy/content-schema
       - name: Evaluate canonical module registry readiness
         run: npm run registry:readiness:modules --workspace=@ba-labs-academy/content-schema
+
+  postgres-integration:
+    name: Rebuild Supabase locally and run pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pinned Supabase CLI
+        id: supabase-cli
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+
+      - name: Verify Docker runtime
+        run: docker info
+
+      - name: Start an isolated local Supabase stack
+        run: supabase start
+
+      - name: Rebuild database from the 63 canonical migrations
+        run: supabase db reset
+
+      - name: Run PostgreSQL integration contract
+        run: supabase test db supabase/tests/database/academy-schema-contract.test.sql
+
+      - name: Stop local Supabase stack
+        if: always() && steps.supabase-cli.outcome == 'success'
+        run: supabase stop --no-backup
