@@ -1,0 +1,100 @@
+begin;
+
+select plan(6);
+
+-- Synthetic, confirmed Auth identities; all fixtures are transaction-scoped.
+insert into auth.users (
+  id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+) values
+  ('10000000-0000-4000-8000-000000000001','authenticated','authenticated',
+   'rls-learner-a@example.invalid','',now(),'{}'::jsonb,'{}'::jsonb,now(),now()),
+  ('10000000-0000-4000-8000-000000000002','authenticated','authenticated',
+   'rls-learner-b@example.invalid','',now(),'{}'::jsonb,'{}'::jsonb,now(),now());
+
+insert into public.academy_access_applications (
+  id, full_name, email_normalized, requested_scope, approved_scope, status
+) values (
+  '20000000-0000-4000-8000-000000000001',
+  'Synthetic Learner A', 'rls-learner-a@example.invalid',
+  'MYC-RLS-01',
+  '{"version":1,"department_codes":[],"learning_path_codes":["MYC-RLS-01"],"program_codes":[],"assessment_codes":[],"content_business_ids":["MYC-RLS-CONTENT-01"]}'::jsonb,
+  'APPROVED'
+);
+
+insert into public.academy_learner_entitlements (
+  user_id, application_id, status, access_scope
+) values (
+  '10000000-0000-4000-8000-000000000001',
+  '20000000-0000-4000-8000-000000000001',
+  'ACTIVE',
+  '{"version":1,"department_codes":[],"learning_path_codes":["MYC-RLS-01"],"program_codes":[],"assessment_codes":[],"content_business_ids":["MYC-RLS-CONTENT-01"]}'::jsonb
+);
+
+insert into public.content_items (
+  business_id, slug, title, resource_type, language_code,
+  editorial_status, status, visibility, published_at
+) values (
+  'MYC-RLS-CONTENT-01', 'myc-rls-content-01', 'RLS restricted content fixture',
+  'LESSON', 'fr', 'PUBLISHED', 'PUBLISHED', 'RESTRICTED', now()
+);
+
+insert into public.academy_learning_paths (
+  code, slug, title, status, visibility, published_at
+) values (
+  'MYC-RLS-01', 'myc-rls-01', 'RLS restricted path fixture',
+  'PUBLISHED', 'RESTRICTED', now()
+);
+
+-- Anonymous access must fail closed for both protected resources.
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select set_config('request.jwt.claim.sub', '', true);
+
+select is(
+  (select count(*)::integer from public.content_items where business_id='MYC-RLS-CONTENT-01'),
+  0,
+  'anonymous role cannot read restricted content'
+);
+select is(
+  (select count(*)::integer from public.academy_learning_paths where code='MYC-RLS-01'),
+  0,
+  'anonymous role cannot read restricted pathway'
+);
+
+-- Learner A has the exact active scope.
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"10000000-0000-4000-8000-000000000001"}', true);
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+
+select is(
+  (select count(*)::integer from public.content_items where business_id='MYC-RLS-CONTENT-01'),
+  1,
+  'entitled learner A can read the exact scoped content'
+);
+select is(
+  (select count(*)::integer from public.academy_learning_paths where code='MYC-RLS-01'),
+  1,
+  'entitled learner A can read the exact scoped pathway'
+);
+
+-- Learner B is authenticated but has no entitlement.
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"10000000-0000-4000-8000-000000000002"}', true);
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+
+select is(
+  (select count(*)::integer from public.content_items where business_id='MYC-RLS-CONTENT-01'),
+  0,
+  'authenticated but unentitled learner B cannot read restricted content'
+);
+select is(
+  (select count(*)::integer from public.academy_learning_paths where code='MYC-RLS-01'),
+  0,
+  'authenticated but unentitled learner B cannot read restricted pathway'
+);
+
+select * from finish();
+rollback;
