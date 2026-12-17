@@ -96,7 +96,7 @@ A focused pgTAP regression file, `supabase/tests/database/academy-entitlement-pu
 
 The repository now contains `supabase/tests/database/academy-entitlement-rls-contract.test.sql`. It creates two synthetic confirmed Auth users, one restricted content item, one restricted learning path, and one exact-scope active entitlement for learner A. It switches into actual PostgreSQL `anon` and `authenticated` roles and sets the Supabase JWT claim settings.
 
-The file currently defines 10 pgTAP assertions:
+The original smoke-test version defined 10 pgTAP assertions:
 - anonymous cannot read restricted content or path;
 - entitled learner A can read the exact scoped content and path;
 - authenticated learner B without an entitlement cannot read either;
@@ -105,10 +105,33 @@ The file currently defines 10 pgTAP assertions:
 
 The CI workflow was extended to execute this test after the four draft SQL files and the publication-visibility regression test. GitHub Actions run `50185697602` completed successfully on PR head `23d5c01322013737141e566d4087df2928baf1d7`. The disposable database replayed all 63 canonical migrations, applied the four draft SQL files, passed the 3-assertion publication test, and passed all 10 role-based RLS assertions. The engine workflow `50185697641` also passed its full suite and browser/WebGL checks. These 10 assertions are **verified**; this does not validate the remaining behavioral scenarios.
 
-## Next RLS extension in progress\n\nThe RLS test is being extended with four enrollment checks: entitled learner A can enroll in the exact restricted path; unentitled learner B cannot enroll; B cannot read A's enrollment; and B cannot forge an enrollment for A. These additions are pending CI execution and are not counted as passed.\n\n## Current blockers
+## Next RLS extension in progress\n\nThe RLS test has been extended with four enrollment checks: entitled learner A can enroll in the exact restricted path; unentitled learner B cannot enroll; B cannot read A's enrollment; and B cannot forge an enrollment for A. The four additions are pending successful execution on the latest commit and are not counted as passed.\n\n## Current blockers
 
 - Behavioral role-based RLS scenarios 1–25 have not yet been executed.
 - Synthetic Auth users and restricted content/path/entitlement fixtures are now created and tested in the disposable database. Enrollment, progress, assessment and certificate fixtures still need to be expanded.
 - Positive and negative assertions must run under actual `anon` and `authenticated` JWT claims; database-owner execution is not sufficient.
 - Private Storage object delivery and signed-URL expiry/revocation need separate behavioral tests.
 - This plan is not proof of RLS correctness; the successful SQL application is only the prerequisite for those tests.
+
+
+## Progress completion is not proof of competency
+
+A focused review of the canonical progress schema and the pathway-lifecycle draft identified a semantic limitation that must remain explicit:
+
+- `academy_record_path_item_progress(p_path_item_id, p_completed)` accepts a learner-supplied boolean.
+- When `p_completed = true`, the RPC records `progress_status = 'COMPLETED'` and `progress_percent = 100` after checking enrollment, publication/access and item prerequisites.
+- The RPC does not itself verify an assessment result, submitted work, instructor review, practical observation or other independent evidence.
+- The certificate function treats completed required path items as satisfying the learning-step gate. Required assessments are checked separately, but a pathway with no required assessments has no assessment gate to satisfy.
+
+Therefore this mechanism currently records **learner-declared completion**, not demonstrated mastery. The progress percentage is a workflow indicator, not a competency score. A certificate issued under a pathway with no mandatory assessment could currently rely on learner-declared completion alone.
+
+### Required decision before calling certificates evidence of mastery
+
+1. Keep progress tracking and competency validation as separate concepts.
+2. Define the evidence type required for each assessable learning outcome: automated assessment, submitted artifact, practical observation, or authorized reviewer validation.
+3. Define which required path items need evidence and how that evidence maps to competency codes/levels.
+4. Make certificate eligibility depend on verified evidence for the pathway's declared outcomes, not only on the learner-controlled completion flag.
+5. Add negative pgTAP tests proving that self-declared completion alone cannot satisfy any outcome that requires independent evidence, and positive tests for each approved evidence route.
+6. Preserve a separate participation/completion certificate only if BA Labs explicitly wants to issue one; label it accurately and do not represent it as proof of competence.
+
+No schema or RPC behavior has been changed for this issue yet. It is recorded as a design/security blocker rather than silently redefining existing learner progress semantics.
