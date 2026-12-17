@@ -92,6 +92,19 @@ The canonical `content_items` table initially constrains every PUBLISHED row to 
 
 A focused pgTAP regression file, `supabase/tests/database/academy-entitlement-publication-contract.test.sql`, checks both allowed non-public visibility states and rejects a PUBLISHED row whose editorial status is not PUBLISHED. The CI workflow now runs this test after applying the drafts to the disposable database. This is a publication-constraint regression test, not a substitute for behavioral RLS scenarios 1–25.
 
+## Initial role-based RLS smoke test added (not yet executed)
+
+The repository now contains `supabase/tests/database/academy-entitlement-rls-contract.test.sql`. It creates two synthetic confirmed Auth users, one restricted content item, one restricted learning path, and one exact-scope active entitlement for learner A. It switches into actual PostgreSQL `anon` and `authenticated` roles and sets the Supabase JWT claim settings.
+
+The file currently defines 10 pgTAP assertions:
+- anonymous cannot read restricted content or path;
+- entitled learner A can read the exact scoped content and path;
+- authenticated learner B without an entitlement cannot read either;
+- suspending learner A's entitlement removes both reads;
+- revoking learner A's entitlement also removes both reads.
+
+The CI workflow was extended to execute this test after the four draft SQL files and the publication-visibility regression test. The commits adding this smoke test are present on the open PR branch, but no workflow run has yet been returned for the latest PR head. Therefore these 10 assertions are **written, not verified**. Do not count them as passed.
+
 ## Current blockers
 
 - Behavioral role-based RLS scenarios 1–25 have not yet been executed.
