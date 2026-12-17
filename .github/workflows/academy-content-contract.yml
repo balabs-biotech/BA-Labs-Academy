@@ -110,6 +110,9 @@ jobs:
             psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$sql_file"
           done
 
+      - name: Test entitlement publication visibility on the disposable database
+        run: supabase test db supabase/tests/database/academy-entitlement-publication-contract.test.sql
+
       - name: Stop local Supabase stack
         if: always() && steps.supabase-cli.outcome == 'success'
         run: supabase stop --no-backup
