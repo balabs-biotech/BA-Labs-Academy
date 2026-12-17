@@ -83,9 +83,9 @@ select is(
 
 -- Learner A can enroll in the exact restricted path.
 select lives_ok(
-  $ insert into public.academy_path_enrollments(user_id, path_id)
+  $$ insert into public.academy_path_enrollments(user_id, path_id)
      values ('10000000-0000-4000-8000-000000000001',
-             '30000000-0000-4000-8000-000000000001') $,
+             '30000000-0000-4000-8000-000000000001') $$,
   'entitled learner A can enroll in the exact restricted pathway'
 );
 
@@ -114,9 +114,9 @@ select is(
 );
 
 select throws_ok(
-  $ insert into public.academy_path_enrollments(user_id, path_id)
+  $$ insert into public.academy_path_enrollments(user_id, path_id)
      values ('10000000-0000-4000-8000-000000000001',
-             '30000000-0000-4000-8000-000000000001') $,
+             '30000000-0000-4000-8000-000000000001') $$,
   '42501',
   'new row violates row-level security policy for table "academy_path_enrollments"',
   'learner B cannot forge an enrollment for learner A'
@@ -124,9 +124,9 @@ select throws_ok(
 
 -- Learner B cannot create an enrollment in a restricted path without scope.
 select throws_ok(
-  $ insert into public.academy_path_enrollments(user_id, path_id)
+  $$ insert into public.academy_path_enrollments(user_id, path_id)
      values ('10000000-0000-4000-8000-000000000002',
-             '30000000-0000-4000-8000-000000000001') $,
+             '30000000-0000-4000-8000-000000000001') $$,
   '42501',
   'new row violates row-level security policy for table "academy_path_enrollments"',
   'unentitled learner B cannot enroll in the restricted pathway'
