@@ -92,7 +92,7 @@ The canonical `content_items` table initially constrains every PUBLISHED row to 
 
 A focused pgTAP regression file, `supabase/tests/database/academy-entitlement-publication-contract.test.sql`, checks both allowed non-public visibility states and rejects a PUBLISHED row whose editorial status is not PUBLISHED. The CI workflow now runs this test after applying the drafts to the disposable database. This is a publication-constraint regression test, not a substitute for behavioral RLS scenarios 1–25.
 
-## Initial role-based RLS smoke test added (not yet executed)
+## Initial role-based RLS smoke test verified (2026-12-18)
 
 The repository now contains `supabase/tests/database/academy-entitlement-rls-contract.test.sql`. It creates two synthetic confirmed Auth users, one restricted content item, one restricted learning path, and one exact-scope active entitlement for learner A. It switches into actual PostgreSQL `anon` and `authenticated` roles and sets the Supabase JWT claim settings.
 
@@ -103,12 +103,12 @@ The file currently defines 10 pgTAP assertions:
 - suspending learner A's entitlement removes both reads;
 - revoking learner A's entitlement also removes both reads.
 
-The CI workflow was extended to execute this test after the four draft SQL files and the publication-visibility regression test. The commits adding this smoke test are present on the open PR branch, but no workflow run has yet been returned for the latest PR head. Therefore these 10 assertions are **written, not verified**. Do not count them as passed.
+The CI workflow was extended to execute this test after the four draft SQL files and the publication-visibility regression test. GitHub Actions run `50185697602` completed successfully on PR head `23d5c01322013737141e566d4087df2928baf1d7`. The disposable database replayed all 63 canonical migrations, applied the four draft SQL files, passed the 3-assertion publication test, and passed all 10 role-based RLS assertions. The engine workflow `50185697641` also passed its full suite and browser/WebGL checks. These 10 assertions are **verified**; this does not validate the remaining behavioral scenarios.
 
-## Current blockers
+## Next RLS extension in progress\n\nThe RLS test is being extended with four enrollment checks: entitled learner A can enroll in the exact restricted path; unentitled learner B cannot enroll; B cannot read A's enrollment; and B cannot forge an enrollment for A. These additions are pending CI execution and are not counted as passed.\n\n## Current blockers
 
 - Behavioral role-based RLS scenarios 1–25 have not yet been executed.
-- Synthetic Auth users, content/path/assessment fixtures, and entitlement state fixtures still need to be created in the disposable database.
+- Synthetic Auth users and restricted content/path/entitlement fixtures are now created and tested in the disposable database. Enrollment, progress, assessment and certificate fixtures still need to be expanded.
 - Positive and negative assertions must run under actual `anon` and `authenticated` JWT claims; database-owner execution is not sufficient.
 - Private Storage object delivery and signed-URL expiry/revocation need separate behavioral tests.
 - This plan is not proof of RLS correctness; the successful SQL application is only the prerequisite for those tests.
