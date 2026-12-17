@@ -24,6 +24,10 @@ begin;
 alter table public.content_items
   drop constraint if exists content_items_check;
 
+-- The canonical migration uses this named constraint, not content_items_check.
+alter table public.content_items
+  drop constraint if exists content_items_published_visibility_check;
+
 alter table public.content_items
   add constraint content_items_publication_visibility_check
   check (
