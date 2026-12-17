@@ -86,6 +86,12 @@ The fixture builder must use actual required columns and constraints from the re
 - Tear down the disposable database after the run.
 - No production project ID, secret, real email, or learner data appears in fixtures or logs.
 
+## Additional invariant discovered during fixture review
+
+The canonical `content_items` table initially constrains every PUBLISHED row to visibility PUBLIC. That conflicts with the entitlement draft, whose access resolver requires published DISCOVERABLE/RESTRICTED content. The entitlement draft now replaces the legacy publication check with a named constraint that permits PUBLIC, DISCOVERABLE, and RESTRICTED published content while still requiring `editorial_status = 'PUBLISHED'` and a non-null `published_at`.
+
+A focused pgTAP regression file, `supabase/tests/database/academy-entitlement-publication-contract.test.sql`, checks both allowed non-public visibility states and rejects a PUBLISHED row whose editorial status is not PUBLISHED. The CI workflow now runs this test after applying the drafts to the disposable database. This is a publication-constraint regression test, not a substitute for behavioral RLS scenarios 1–25.
+
 ## Current blockers
 
 - Behavioral role-based RLS scenarios 1–25 have not yet been executed.
