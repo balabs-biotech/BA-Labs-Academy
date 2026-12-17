@@ -113,6 +113,9 @@ jobs:
       - name: Test entitlement publication visibility on the disposable database
         run: supabase test db supabase/tests/database/academy-entitlement-publication-contract.test.sql
 
+      - name: Test entitlement RLS smoke contract on the disposable database
+        run: supabase test db supabase/tests/database/academy-entitlement-rls-contract.test.sql
+
       - name: Stop local Supabase stack
         if: always() && steps.supabase-cli.outcome == 'success'
         run: supabase stop --no-backup
