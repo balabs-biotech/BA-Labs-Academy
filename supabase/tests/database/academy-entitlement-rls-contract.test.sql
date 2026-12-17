@@ -1,6 +1,6 @@
 begin;
 
-select plan(6);
+select plan(10);
 
 -- Synthetic, confirmed Auth identities; all fixtures are transaction-scoped.
 insert into auth.users (
@@ -94,6 +94,50 @@ select is(
   (select count(*)::integer from public.academy_learning_paths where code='MYC-RLS-01'),
   0,
   'authenticated but unentitled learner B cannot read restricted pathway'
+);
+
+-- A suspended entitlement must stop authorizing both resources.
+reset role;
+update public.academy_learner_entitlements
+set status='SUSPENDED', updated_at=now()
+where user_id='10000000-0000-4000-8000-000000000001';
+
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"10000000-0000-4000-8000-000000000001"}', true);
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+
+select is(
+  (select count(*)::integer from public.content_items where business_id='MYC-RLS-CONTENT-01'),
+  0,
+  'suspended entitlement cannot read restricted content'
+);
+select is(
+  (select count(*)::integer from public.academy_learning_paths where code='MYC-RLS-01'),
+  0,
+  'suspended entitlement cannot read restricted pathway'
+);
+
+-- Revocation is terminal for authorization.
+reset role;
+update public.academy_learner_entitlements
+set status='REVOKED', updated_at=now()
+where user_id='10000000-0000-4000-8000-000000000001';
+
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"10000000-0000-4000-8000-000000000001"}', true);
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+
+select is(
+  (select count(*)::integer from public.content_items where business_id='MYC-RLS-CONTENT-01'),
+  0,
+  'revoked entitlement cannot read restricted content'
+);
+select is(
+  (select count(*)::integer from public.academy_learning_paths where code='MYC-RLS-01'),
+  0,
+  'revoked entitlement cannot read restricted pathway'
 );
 
 select * from finish();
