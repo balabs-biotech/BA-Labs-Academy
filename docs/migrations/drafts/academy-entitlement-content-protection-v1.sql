@@ -16,6 +16,26 @@
 
 begin;
 
+-- The canonical registry originally allowed PUBLISHED rows only when
+-- visibility='PUBLIC'. Entitlement-backed DISCOVERABLE/RESTRICTED content
+-- would therefore be impossible to publish. Replace that legacy invariant
+-- while preserving the requirement that every published item is editorially
+-- published and has a publication timestamp.
+alter table public.content_items
+  drop constraint if exists content_items_check;
+
+alter table public.content_items
+  add constraint content_items_publication_visibility_check
+  check (
+    (
+      status = 'PUBLISHED'
+      and editorial_status = 'PUBLISHED'
+      and visibility in ('PUBLIC','DISCOVERABLE','RESTRICTED')
+      and published_at is not null
+    )
+    or status <> 'PUBLISHED'
+  );
+
 create schema if not exists private;
 
 create or replace function private.academy_access_scope_is_valid(p_scope jsonb)
