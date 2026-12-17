@@ -1,0 +1,51 @@
+name: Validate Academy PostgreSQL migrations
+
+on:
+  pull_request:
+    paths:
+      - "supabase/**"
+      - "docs/migrations/drafts/**"
+      - ".github/workflows/academy-postgres-integration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: academy-postgres-integration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  postgres-integration:
+    name: Rebuild Supabase locally and run pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pinned Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+
+      - name: Verify Docker runtime
+        run: docker info
+
+      - name: Start an isolated local Supabase stack
+        run: supabase start
+
+      - name: Rebuild database from the 63 canonical migrations
+        run: supabase db reset
+
+      - name: Run PostgreSQL integration contract
+        run: supabase test db supabase/tests/database/academy-schema-contract.test.sql
+
+      - name: Stop local Supabase stack
+        if: always()
+        run: supabase stop --no-backup
