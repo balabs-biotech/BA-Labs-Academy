@@ -1,6 +1,6 @@
 begin;
 
-select plan(31);
+select plan(32);
 
 select is(
   (select count(*)::integer from supabase_migrations.schema_migrations),
