@@ -33,6 +33,7 @@ select throws_ok(
        'LESSON', 'DRAFT', 'PUBLISHED', 'RESTRICTED', now())
   $$,
   '23514',
+  'new row for relation "content_items" violates check constraint "content_items_publication_visibility_check"',
   'publication still requires editorial_status PUBLISHED'
 );
 
