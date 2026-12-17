@@ -11,6 +11,8 @@ on:
       - "supabase/tests/**"
       - "supabase/config.toml"
       - "supabase/migrations-archive/**"
+      - "docs/migrations/drafts/**"
+      - "docs/testing/**"
       - "supabase/migration-journal-manifest.json"
       - "scripts/validate-supabase-migrations.mjs"
       - ".github/workflows/academy-content-contract.yml"
@@ -22,6 +24,8 @@ on:
       - "tests/**"
       - "supabase/migrations/**"
       - "supabase/migration-journal-manifest.json"
+      - "docs/migrations/drafts/**"
+      - "docs/testing/**"
       - "scripts/validate-supabase-migrations.mjs"
       - ".github/workflows/academy-content-contract.yml"
   workflow_dispatch:
@@ -84,6 +88,27 @@ jobs:
 
       - name: Run PostgreSQL integration contract
         run: supabase test db supabase/tests/database/academy-schema-contract.test.sql
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Apply admission and entitlement drafts to the disposable database
+        shell: bash
+        run: |
+          set -euo pipefail
+          DB_URL="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          test -n "$DB_URL"
+          for sql_file in \
+            docs/migrations/drafts/academy-learner-admission-v1.sql \
+            docs/migrations/drafts/academy-entitlement-content-protection-v1.sql \
+            docs/migrations/drafts/academy-entitlement-path-lifecycle-v1.sql \
+            docs/migrations/drafts/academy-private-storage-v1.sql
+          do
+            echo "Applying isolated draft: $sql_file"
+            psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$sql_file"
+          done
 
       - name: Stop local Supabase stack
         if: always() && steps.supabase-cli.outcome == 'success'
