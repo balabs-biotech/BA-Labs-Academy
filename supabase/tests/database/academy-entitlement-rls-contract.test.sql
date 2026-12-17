@@ -1,6 +1,6 @@
 begin;
 
-select plan(10);
+select plan(14);
 
 -- Synthetic, confirmed Auth identities; all fixtures are transaction-scoped.
 insert into auth.users (
@@ -40,8 +40,9 @@ insert into public.content_items (
 );
 
 insert into public.academy_learning_paths (
-  code, slug, title, status, visibility, published_at
+  id, code, slug, title, status, visibility, published_at
 ) values (
+  '30000000-0000-4000-8000-000000000001',
   'MYC-RLS-01', 'myc-rls-01', 'RLS restricted path fixture',
   'PUBLISHED', 'RESTRICTED', now()
 );
@@ -80,6 +81,14 @@ select is(
   'entitled learner A can read the exact scoped pathway'
 );
 
+-- Learner A can enroll in the exact restricted path.
+select lives_ok(
+  $ insert into public.academy_path_enrollments(user_id, path_id)
+     values ('10000000-0000-4000-8000-000000000001',
+             '30000000-0000-4000-8000-000000000001') $,
+  'entitled learner A can enroll in the exact restricted pathway'
+);
+
 -- Learner B is authenticated but has no entitlement.
 select set_config('request.jwt.claims',
   '{"role":"authenticated","sub":"10000000-0000-4000-8000-000000000002"}', true);
@@ -94,6 +103,33 @@ select is(
   (select count(*)::integer from public.academy_learning_paths where code='MYC-RLS-01'),
   0,
   'authenticated but unentitled learner B cannot read restricted pathway'
+);
+
+select is(
+  (select count(*)::integer from public.academy_path_enrollments
+   where user_id='10000000-0000-4000-8000-000000000001'
+     and path_id='30000000-0000-4000-8000-000000000001'),
+  0,
+  'learner B cannot read learner A enrollment'
+);
+
+select throws_ok(
+  $ insert into public.academy_path_enrollments(user_id, path_id)
+     values ('10000000-0000-4000-8000-000000000001',
+             '30000000-0000-4000-8000-000000000001') $,
+  '42501',
+  'new row violates row-level security policy for table "academy_path_enrollments"',
+  'learner B cannot forge an enrollment for learner A'
+);
+
+-- Learner B cannot create an enrollment in a restricted path without scope.
+select throws_ok(
+  $ insert into public.academy_path_enrollments(user_id, path_id)
+     values ('10000000-0000-4000-8000-000000000002',
+             '30000000-0000-4000-8000-000000000001') $,
+  '42501',
+  'new row violates row-level security policy for table "academy_path_enrollments"',
+  'unentitled learner B cannot enroll in the restricted pathway'
 );
 
 -- A suspended entitlement must stop authorizing both resources.
