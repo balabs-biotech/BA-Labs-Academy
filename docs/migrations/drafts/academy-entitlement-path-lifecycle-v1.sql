@@ -24,33 +24,16 @@ with check (
   )
 );
 
+-- Enrollment lifecycle state is server-managed. Learners may read and enroll,
+-- but cannot directly alter status/timestamps. The certificate RPC below is
+-- SECURITY DEFINER and performs the validated transition itself.
 drop policy if exists "Members can update their own path enrollments"
   on public.academy_path_enrollments;
-create policy "Members can update their own public or entitled path enrollments"
-on public.academy_path_enrollments
-for update to authenticated
-using (
-  user_id = (select auth.uid())
-  and exists (
-    select 1 from public.academy_learning_paths p
-    where p.id = academy_path_enrollments.path_id
-      and p.status = 'PUBLISHED'
-      and p.published_at is not null
-      and (p.visibility = 'PUBLIC'
-           or private.academy_user_has_path_access(p.id))
-  )
-)
-with check (
-  user_id = (select auth.uid())
-  and exists (
-    select 1 from public.academy_learning_paths p
-    where p.id = academy_path_enrollments.path_id
-      and p.status = 'PUBLISHED'
-      and p.published_at is not null
-      and (p.visibility = 'PUBLIC'
-           or private.academy_user_has_path_access(p.id))
-  )
-);
+-- PostgreSQL truncates policy identifiers to 63 bytes; remove the prior
+-- overlength policy name as stored by the database as well.
+drop policy if exists "Members can update their own public or entitled path enrollment"
+  on public.academy_path_enrollments;
+revoke update on table public.academy_path_enrollments from authenticated;
 
 -- No direct INSERT/UPDATE grant is added to path_item_progress. Learner writes
 -- continue through this authenticated-only SECURITY DEFINER RPC.
