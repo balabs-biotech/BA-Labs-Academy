@@ -83,18 +83,18 @@ select is(
 
 -- Learner A can enroll in the exact restricted path.
 select lives_ok(
-  $ insert into public.academy_path_enrollments(user_id, path_id)
+  $$ insert into public.academy_path_enrollments(user_id, path_id)
      values ('10000000-0000-4000-8000-000000000001',
-             '30000000-0000-4000-8000-000000000001') $,
+             '30000000-0000-4000-8000-000000000001') $$,
   'entitled learner A can enroll in the exact restricted pathway'
 );
 
 -- Enrollment ownership is not permission to alter server-managed lifecycle state.
 select throws_ok(
-  $ update public.academy_path_enrollments
+  $$ update public.academy_path_enrollments
      set enrollment_status='COMPLETED', completed_at=now()
      where user_id='10000000-0000-4000-8000-000000000001'
-       and path_id='30000000-0000-4000-8000-000000000001' $,
+       and path_id='30000000-0000-4000-8000-000000000001' $$,
   '42501',
   'permission denied for table academy_path_enrollments',
   'learner A cannot directly change their enrollment status'
