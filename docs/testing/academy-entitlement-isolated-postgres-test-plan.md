@@ -110,7 +110,7 @@ The CI workflow was extended to execute this test after the four draft SQL files
 On PR head `40328051f7bff7ddfd7d9c944f3be028f0623098`, GitHub Actions run `50187348581` completed successfully. The disposable Supabase database replayed all 63 canonical migrations, passed the PostgreSQL integration contract, applied all four draft SQL files, passed the publication-visibility regression (3/3), and passed the expanded role-based RLS smoke test (14/14). The four added enrollment assertions verified that entitled learner A can enroll in the exact restricted path, unentitled learner B cannot enroll, B cannot read A's enrollment, and B cannot forge an enrollment for A. The local stack was stopped after testing. The shared engine workflow `50187348448` also passed tests, benchmark, bundle, real WebGL and Atlas desktop/mobile checks.
 
 This verifies only the current 14-assertion smoke-test surface. It does not validate the remaining behavioral scenarios 1–25, progress RPC, prerequisites, assessment attempts, certificate evidence, or private Storage delivery.
-\n## Latest isolated RLS validation (2026-12-18)
+## Latest isolated RLS validation (2026-12-18)
 
 On PR head `f96893dba5df063efb52be2ececa09d072a55f2f`, GitHub Actions run `50359621714` completed successfully:
 
@@ -129,3 +129,13 @@ This confirms the learner cannot directly alter server-managed enrollment lifecy
 - Learner isolation across progress, assessment attempts, responses, evidence and certificates needs expanded fixtures and assertions.
 - The pedagogical evidence decision below remains open: learner-declared completion must not be represented as demonstrated competency.
 
+
+## Progress and prerequisite RLS coverage — validation pending (2026-12-18)
+
+The RLS contract test was expanded from 15 to 24 assertions on PR head `f48f2b359112a1da9b22424da95b6151d26dbf8d`. The new cases exercise the authenticated progress RPC, prerequisite ordering, persisted `IN_PROGRESS`/`COMPLETED` states, 100% progress persistence, denial for an unentitled learner, and denial after entitlement suspension. Existing checks for anonymous access, exact entitlement scope, enrollment ownership, direct lifecycle-update denial, and revocation remain in the same transaction-scoped test.
+
+The first isolated run, GitHub Actions `50360612025`, rebuilt the database from all 63 canonical migrations, passed the PostgreSQL integration contract, applied all four draft SQL files, and passed the 3-assertion publication visibility regression. The RLS test then stopped at SQL parsing because seven pgTAP SQL arguments used a single-dollar delimiter instead of the required paired `$$` delimiter. This was a test-file syntax defect; the 24 behavioral assertions were not executed in that run. The disposable Supabase stack was stopped successfully.
+
+The delimiter defect was corrected in commit `5718b014d6884b6f4d93d87b4c80f3683b3c9bf2`. A direct read-back confirmed the corrected paired delimiters in all affected SQL arguments. **The 24-assertion PostgreSQL test remains pending execution on this corrected commit**; no passing result is claimed. The shared engine workflow `50360611733` passed its complete suite, benchmark, bundle, real WebGL smoke test, and Atlas desktop/mobile checks on the preceding test commit.
+
+The test still verifies learner-declared item completion, not demonstrated competency. Certificate issuance must not be described as proof of mastery unless the required assessment/evidence model is explicitly enforced and separately tested. No production database was changed, no production migration was applied, and no deployment or merge occurred.
