@@ -1,6 +1,6 @@
 begin;
 
-select plan(15);
+select plan(24);
 
 -- Synthetic, confirmed Auth identities; all fixtures are transaction-scoped.
 insert into auth.users (
@@ -18,7 +18,7 @@ insert into public.academy_access_applications (
   '20000000-0000-4000-8000-000000000001',
   'Synthetic Learner A', 'rls-learner-a@example.invalid',
   'MYC-RLS-01',
-  '{"version":1,"department_codes":[],"learning_path_codes":["MYC-RLS-01"],"program_codes":[],"assessment_codes":[],"content_business_ids":["MYC-RLS-CONTENT-01"]}'::jsonb,
+  '{"version":1,"department_codes":[],"learning_path_codes":["MYC-RLS-01"],"program_codes":[],"assessment_codes":[],"content_business_ids":["MYC-RLS-CONTENT-01","MYC-RLS-CONTENT-02"]}'::jsonb,
   'APPROVED'
 );
 
@@ -28,7 +28,7 @@ insert into public.academy_learner_entitlements (
   '10000000-0000-4000-8000-000000000001',
   '20000000-0000-4000-8000-000000000001',
   'ACTIVE',
-  '{"version":1,"department_codes":[],"learning_path_codes":["MYC-RLS-01"],"program_codes":[],"assessment_codes":[],"content_business_ids":["MYC-RLS-CONTENT-01"]}'::jsonb
+  '{"version":1,"department_codes":[],"learning_path_codes":["MYC-RLS-01"],"program_codes":[],"assessment_codes":[],"content_business_ids":["MYC-RLS-CONTENT-01","MYC-RLS-CONTENT-02"]}'::jsonb
 );
 
 insert into public.content_items (
@@ -39,12 +39,46 @@ insert into public.content_items (
   'LESSON', 'fr', 'PUBLISHED', 'PUBLISHED', 'RESTRICTED', now()
 );
 
+insert into public.content_items (
+  business_id, slug, title, resource_type, language_code,
+  editorial_status, status, visibility, published_at
+) values (
+  'MYC-RLS-CONTENT-02', 'myc-rls-content-02', 'RLS restricted prerequisite fixture',
+  'LESSON', 'fr', 'PUBLISHED', 'PUBLISHED', 'RESTRICTED', now()
+);
+
 insert into public.academy_learning_paths (
   id, code, slug, title, status, visibility, published_at
 ) values (
   '30000000-0000-4000-8000-000000000001',
   'MYC-RLS-01', 'myc-rls-01', 'RLS restricted path fixture',
   'PUBLISHED', 'RESTRICTED', now()
+);
+
+insert into public.academy_learning_path_items (
+  id, path_id, content_id, sort_order, is_required
+)
+select
+  '40000000-0000-4000-8000-000000000001',
+  '30000000-0000-4000-8000-000000000001',
+  id, 1, true
+from public.content_items where business_id='MYC-RLS-CONTENT-01';
+
+insert into public.academy_learning_path_items (
+  id, path_id, content_id, sort_order, is_required
+)
+select
+  '40000000-0000-4000-8000-000000000002',
+  '30000000-0000-4000-8000-000000000001',
+  id, 2, true
+from public.content_items where business_id='MYC-RLS-CONTENT-02';
+
+insert into public.academy_path_item_prerequisites (
+  path_id, item_id, prerequisite_item_id
+) values (
+  '30000000-0000-4000-8000-000000000001',
+  '40000000-0000-4000-8000-000000000002',
+  '40000000-0000-4000-8000-000000000001'
 );
 
 -- Anonymous access must fail closed for both protected resources.
@@ -91,13 +125,68 @@ select lives_ok(
 
 -- Enrollment ownership is not permission to alter server-managed lifecycle state.
 select throws_ok(
-  $$ update public.academy_path_enrollments
+  $ update public.academy_path_enrollments
      set enrollment_status='COMPLETED', completed_at=now()
      where user_id='10000000-0000-4000-8000-000000000001'
-       and path_id='30000000-0000-4000-8000-000000000001' $$,
+       and path_id='30000000-0000-4000-8000-000000000001' $,
   '42501',
   'permission denied for table academy_path_enrollments',
   'learner A cannot directly change their enrollment status'
+);
+
+-- Progress RPC: prerequisite order and monotonic completion.
+select throws_ok(
+  $ select public.academy_record_path_item_progress(
+       '40000000-0000-4000-8000-000000000002', true
+     ) $,
+  '23514',
+  'Path item prerequisites are not completed',
+  'learner A cannot complete a dependent item before its prerequisite'
+);
+
+select lives_ok(
+  $ select public.academy_record_path_item_progress(
+       '40000000-0000-4000-8000-000000000001', false
+     ) $,
+  'learner A can start the first authorized path item'
+);
+
+select is(
+  (select progress_status from public.academy_path_item_progress
+   where user_id='10000000-0000-4000-8000-000000000001'
+     and path_item_id='40000000-0000-4000-8000-000000000001'),
+  'IN_PROGRESS',
+  'starting a path item records IN_PROGRESS'
+);
+
+select lives_ok(
+  $ select public.academy_record_path_item_progress(
+       '40000000-0000-4000-8000-000000000001', true
+     ) $,
+  'learner A can complete the prerequisite item'
+);
+
+select lives_ok(
+  $ select public.academy_record_path_item_progress(
+       '40000000-0000-4000-8000-000000000002', true
+     ) $,
+  'learner A can complete the dependent item after its prerequisite'
+);
+
+select is(
+  (select progress_status from public.academy_path_item_progress
+   where user_id='10000000-0000-4000-8000-000000000001'
+     and path_item_id='40000000-0000-4000-8000-000000000002'),
+  'COMPLETED',
+  'dependent item completion is persisted'
+);
+
+select is(
+  (select progress_percent::integer from public.academy_path_item_progress
+   where user_id='10000000-0000-4000-8000-000000000001'
+     and path_item_id='40000000-0000-4000-8000-000000000002'),
+  100,
+  'completed item records 100 percent workflow progress'
 );
 
 -- Learner B is authenticated but has no entitlement.
@@ -114,6 +203,15 @@ select is(
   (select count(*)::integer from public.academy_learning_paths where code='MYC-RLS-01'),
   0,
   'authenticated but unentitled learner B cannot read restricted pathway'
+);
+
+select throws_ok(
+  $ select public.academy_record_path_item_progress(
+       '40000000-0000-4000-8000-000000000001', true
+     ) $,
+  '42501',
+  'Active enrollment and published, authorized path item are required',
+  'learner B cannot record progress on learner A restricted pathway'
 );
 
 select is(
@@ -163,6 +261,15 @@ select is(
   (select count(*)::integer from public.academy_learning_paths where code='MYC-RLS-01'),
   0,
   'suspended entitlement cannot read restricted pathway'
+);
+
+select throws_ok(
+  $ select public.academy_record_path_item_progress(
+       '40000000-0000-4000-8000-000000000001', true
+     ) $,
+  '42501',
+  'Active enrollment and published, authorized path item are required',
+  'suspended entitlement cannot record additional progress'
 );
 
 -- Revocation is terminal for authorization.
