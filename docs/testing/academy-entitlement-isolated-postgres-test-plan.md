@@ -110,33 +110,22 @@ The CI workflow was extended to execute this test after the four draft SQL files
 On PR head `40328051f7bff7ddfd7d9c944f3be028f0623098`, GitHub Actions run `50187348581` completed successfully. The disposable Supabase database replayed all 63 canonical migrations, passed the PostgreSQL integration contract, applied all four draft SQL files, passed the publication-visibility regression (3/3), and passed the expanded role-based RLS smoke test (14/14). The four added enrollment assertions verified that entitled learner A can enroll in the exact restricted path, unentitled learner B cannot enroll, B cannot read A's enrollment, and B cannot forge an enrollment for A. The local stack was stopped after testing. The shared engine workflow `50187348448` also passed tests, benchmark, bundle, real WebGL and Atlas desktop/mobile checks.
 
 This verifies only the current 14-assertion smoke-test surface. It does not validate the remaining behavioral scenarios 1–25, progress RPC, prerequisites, assessment attempts, certificate evidence, or private Storage delivery.
-\n## Current blockers
+\n## Latest isolated RLS validation (2026-12-18)
 
-- Behavioral role-based RLS scenarios 1–25 have not yet been executed.
-- Synthetic Auth users and restricted content/path/entitlement fixtures are now created and tested in the disposable database. Enrollment, progress, assessment and certificate fixtures still need to be expanded.
-- Positive and negative assertions must run under actual `anon` and `authenticated` JWT claims; database-owner execution is not sufficient.
-- Private Storage object delivery and signed-URL expiry/revocation need separate behavioral tests.
-- This plan is not proof of RLS correctness; the successful SQL application is only the prerequisite for those tests.
+On PR head `f96893dba5df063efb52be2ececa09d072a55f2f`, GitHub Actions run `50359621714` completed successfully:
 
+- Content-contract job: passed, including repository tests and pedagogical module validation.
+- Disposable Supabase job: started successfully; all 63 canonical migrations replayed; PostgreSQL integration contract passed; all four draft SQL files applied; publication-visibility regression passed; RLS smoke test passed; disposable stack stopped successfully.
+- RLS smoke test now contains **15 assertions**. The added assertion proves that an authenticated learner receives SQLSTATE `42501` when attempting to set their own enrollment to `COMPLETED` or alter `completed_at` directly.
+- Shared 2D engine workflow `50359621575` also passed on the same PR head.
 
-## Progress completion is not proof of competency
+This confirms the learner cannot directly alter server-managed enrollment lifecycle state under the authenticated database role. Certificate issuance remains the only validated server-side transition in the current draft. These results apply to this exact commit and the disposable CI database only; no production migration or deployment occurred.
 
-A focused review of the canonical progress schema and the pathway-lifecycle draft identified a semantic limitation that must remain explicit:
+## Remaining behavioral scope
 
-- `academy_record_path_item_progress(p_path_item_id, p_completed)` accepts a learner-supplied boolean.
-- When `p_completed = true`, the RPC records `progress_status = 'COMPLETED'` and `progress_percent = 100` after checking enrollment, publication/access and item prerequisites.
-- The RPC does not itself verify an assessment result, submitted work, instructor review, practical observation or other independent evidence.
-- The certificate function treats completed required path items as satisfying the learning-step gate. Required assessments are checked separately, but a pathway with no required assessments has no assessment gate to satisfy.
+- The 15-assertion RLS smoke test does not validate all behavioral scenarios 1–25.
+- Progress RPC behavior, prerequisite enforcement, assessment attempts, certificate issuance and its evidence requirements still need dedicated role-based PostgreSQL tests.
+- Private Storage object delivery, signed-URL expiry and revocation still need separate behavioral tests.
+- Learner isolation across progress, assessment attempts, responses, evidence and certificates needs expanded fixtures and assertions.
+- The pedagogical evidence decision below remains open: learner-declared completion must not be represented as demonstrated competency.
 
-Therefore this mechanism currently records **learner-declared completion**, not demonstrated mastery. The progress percentage is a workflow indicator, not a competency score. A certificate issued under a pathway with no mandatory assessment could currently rely on learner-declared completion alone.
-
-### Required decision before calling certificates evidence of mastery
-
-1. Keep progress tracking and competency validation as separate concepts.
-2. Define the evidence type required for each assessable learning outcome: automated assessment, submitted artifact, practical observation, or authorized reviewer validation.
-3. Define which required path items need evidence and how that evidence maps to competency codes/levels.
-4. Make certificate eligibility depend on verified evidence for the pathway's declared outcomes, not only on the learner-controlled completion flag.
-5. Add negative pgTAP tests proving that self-declared completion alone cannot satisfy any outcome that requires independent evidence, and positive tests for each approved evidence route.
-6. Preserve a separate participation/completion certificate only if BA Labs explicitly wants to issue one; label it accurately and do not represent it as proof of competence.
-
-No schema or RPC behavior has been changed for this issue yet. It is recorded as a design/security blocker rather than silently redefining existing learner progress semantics.
