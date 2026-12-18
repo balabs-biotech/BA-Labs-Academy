@@ -12,7 +12,8 @@
     "benchmark:atlas": "node scripts/benchmark-atlas.mjs",
     "test:atlas-browser": "npm run build && node tests/atlas-browser-smoke.mjs",
     "sync:shared-engine": "node scripts/sync-shared-2d-engine.mjs",
-    "validate:content": "npm run validate --workspace=@ba-labs-academy/content-schema"
+    "validate:content": "npm run validate --workspace=@ba-labs-academy/content-schema",
+    "validate:migrations": "node scripts/validate-supabase-migrations.mjs"
   },
   "engines": {
     "node": ">=22"

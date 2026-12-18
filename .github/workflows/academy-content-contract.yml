@@ -6,12 +6,27 @@ on:
       - "package.json"
       - "packages/content-schema/**"
       - "content/modules/**"
+      - "tests/**"
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
+      - "supabase/config.toml"
+      - "supabase/migrations-archive/**"
+      - "docs/migrations/drafts/**"
+      - "docs/testing/**"
+      - "supabase/migration-journal-manifest.json"
+      - "scripts/validate-supabase-migrations.mjs"
       - ".github/workflows/academy-content-contract.yml"
   push:
     branches: [main]
     paths:
       - "package.json"
       - "packages/content-schema/**"
+      - "tests/**"
+      - "supabase/migrations/**"
+      - "supabase/migration-journal-manifest.json"
+      - "docs/migrations/drafts/**"
+      - "docs/testing/**"
+      - "scripts/validate-supabase-migrations.mjs"
       - ".github/workflows/academy-content-contract.yml"
   workflow_dispatch:
 
@@ -30,6 +45,8 @@ jobs:
           node-version: 22
       - name: Install workspace dependencies
         run: npm install --no-package-lock
+      - name: Validate Supabase migration snapshot
+        run: npm run validate:migrations
       - name: Run repository tests
         run: npm test
       - name: Validate all pedagogical modules
@@ -40,3 +57,65 @@ jobs:
         run: npm run registry:readiness --workspace=@ba-labs-academy/content-schema
       - name: Evaluate canonical module registry readiness
         run: npm run registry:readiness:modules --workspace=@ba-labs-academy/content-schema
+
+  postgres-integration:
+    name: Rebuild Supabase locally and run pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pinned Supabase CLI
+        id: supabase-cli
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+
+      - name: Verify Docker runtime
+        run: docker info
+
+      - name: Start an isolated local Supabase stack
+        run: supabase start
+
+      - name: Rebuild database from the 63 canonical migrations
+        run: supabase db reset
+
+      - name: Run PostgreSQL integration contract
+        run: supabase test db supabase/tests/database/academy-schema-contract.test.sql
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Apply admission and entitlement drafts to the disposable database
+        shell: bash
+        run: |
+          set -euo pipefail
+          DB_URL="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          test -n "$DB_URL"
+          for sql_file in \
+            docs/migrations/drafts/academy-learner-admission-v1.sql \
+            docs/migrations/drafts/academy-entitlement-content-protection-v1.sql \
+            docs/migrations/drafts/academy-entitlement-path-lifecycle-v1.sql \
+            docs/migrations/drafts/academy-private-storage-v1.sql
+          do
+            echo "Applying isolated draft: $sql_file"
+            psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$sql_file"
+          done
+
+      - name: Test entitlement publication visibility on the disposable database
+        run: supabase test db supabase/tests/database/academy-entitlement-publication-contract.test.sql
+
+      - name: Test entitlement RLS smoke contract on the disposable database
+        run: supabase test db supabase/tests/database/academy-entitlement-rls-contract.test.sql
+
+      - name: Stop local Supabase stack
+        if: always() && steps.supabase-cli.outcome == 'success'
+        run: supabase stop --no-backup

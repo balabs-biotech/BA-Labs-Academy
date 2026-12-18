@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-const engine=await readFile(new URL("../supabase/migrations/20261121223000_academy_assessment_certification_engine_v1.sql",import.meta.url),"utf8");
-const hardening=await readFile(new URL("../supabase/migrations/20261121230000_academy_assessment_rpc_hardening_v1.sql",import.meta.url),"utf8");
-const linkHardening=await readFile(new URL("../supabase/migrations/20261121233000_academy_path_assessment_link_validation_v1.sql",import.meta.url),"utf8");
-const answerKeyPolicy=await readFile(new URL("../supabase/migrations/20261121231500_academy_assessment_editor_answer_key_access_v1.sql",import.meta.url),"utf8");
-const auditMigration=await readFile(new URL("../supabase/migrations/20261121234500_academy_audit_vocabulary_and_certificate_events_v1.sql",import.meta.url),"utf8");
+const engine=await readFile(new URL("../supabase/migrations/20261121190654_academy_assessment_certification_engine_v1.sql",import.meta.url),"utf8");
+const hardening=await readFile(new URL("../supabase/migrations/20261121190851_academy_assessment_rpc_hardening_v1.sql",import.meta.url),"utf8");
+const linkHardening=await readFile(new URL("../supabase/migrations/20261121191210_academy_path_assessment_link_validation_v1.sql",import.meta.url),"utf8");
+const answerKeyPolicy=await readFile(new URL("../supabase/migrations/20261121190948_academy_assessment_editor_answer_key_access_v1.sql",import.meta.url),"utf8");
+const auditMigration=await readFile(new URL("../supabase/migrations/20261121191302_academy_audit_vocabulary_and_certificate_events_v1.sql",import.meta.url),"utf8");
 const main=await readFile(new URL("../src/main.js",import.meta.url),"utf8");
 const data=await readFile(new URL("../src/data.js",import.meta.url),"utf8");
 test("assessment answer keys are hidden from learners and visible only to editorial members",()=>{
@@ -48,9 +48,9 @@ test("learner and editorial UIs manage assessments and certificates",()=>{
  assert.match(data,/academy_assessment_answer_keys/);
 });
 
-const competencyGraph=await readFile(new URL("../supabase/migrations/20261122010000_academy_competency_evidence_graph_v1.sql",import.meta.url),"utf8");
-const competencyAtlas=await readFile(new URL("../supabase/migrations/20261122011000_academy_competency_atlas_anchor_integrity_v1.sql",import.meta.url),"utf8");
-const competencyPrerequisites=await readFile(new URL("../supabase/migrations/20261122012000_academy_competency_prerequisite_graph_v1.sql",import.meta.url),"utf8");
+const competencyGraph=await readFile(new URL("../supabase/migrations/20261121191835_academy_competency_evidence_graph_v1.sql",import.meta.url),"utf8");
+const competencyAtlas=await readFile(new URL("../supabase/migrations/20261121192039_academy_competency_atlas_anchor_integrity_v1.sql",import.meta.url),"utf8");
+const competencyPrerequisites=await readFile(new URL("../supabase/migrations/20261121192124_academy_competency_prerequisite_graph_v1.sql",import.meta.url),"utf8");
 test("competencies can be anchored to multiple domains and assessments",()=>{
  assert.match(competencyGraph,/academy_competency_domains/);
  assert.match(competencyGraph,/academy_save_competency_domains/);

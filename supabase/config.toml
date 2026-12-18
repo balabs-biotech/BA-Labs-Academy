@@ -1,0 +1,13 @@
+[db]
+# Keep the disposable CI database away from the runner's commonly occupied 54322.
+port = 55432
+shadow_port = 55430
+
+[functions.academy-submit-access-application]
+verify_jwt = false
+
+[functions.academy-issue-access-code]
+verify_jwt = false
+
+[functions.academy-redeem-access-code]
+verify_jwt = false

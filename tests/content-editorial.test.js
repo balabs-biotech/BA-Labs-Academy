@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const [editorialSql, accessSql, dataSource, mainSource] = await Promise.all([
-  readFile(new URL("../supabase/migrations/20261121200000_academy_content_editorial_classification_v1.sql", import.meta.url), "utf8"),
-  readFile(new URL("../supabase/migrations/20261121201500_academy_content_editor_read_access_v1.sql", import.meta.url), "utf8"),
+  readFile(new URL("../supabase/migrations/20261121185859_academy_content_editorial_classification_v1.sql", import.meta.url), "utf8"),
+  readFile(new URL("../supabase/migrations/20261121185939_academy_content_editor_read_access_v1.sql", import.meta.url), "utf8"),
   readFile(new URL("../src/data.js", import.meta.url), "utf8"),
   readFile(new URL("../src/main.js", import.meta.url), "utf8")
 ]);

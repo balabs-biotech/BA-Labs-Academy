@@ -4,11 +4,11 @@ import { readFile } from "node:fs/promises";
 
 const main=await readFile(new URL("../src/main.js",import.meta.url),"utf8");
 const data=await readFile(new URL("../src/data.js",import.meta.url),"utf8");
-const migration=await readFile(new URL("../supabase/migrations/20261122018000_academy_programme_hierarchy_v1.sql",import.meta.url),"utf8");
-const depthMigration=await readFile(new URL("../supabase/migrations/20261122018200_academy_programme_hierarchy_depth_v1.sql",import.meta.url),"utf8");
-const curriculumMigration=await readFile(new URL("../supabase/migrations/20261122019500_academy_programme_curriculum_mapping_v1.sql",import.meta.url),"utf8");
-const pathMappingMigration=await readFile(new URL("../supabase/migrations/20261122019600_academy_programme_node_paths_v1.sql",import.meta.url),"utf8");
-const identityMigration=await readFile(new URL("../supabase/migrations/20261122018300_academy_programme_node_identity_preservation_v1.sql",import.meta.url),"utf8");
+const migration=await readFile(new URL("../supabase/migrations/20261121202928_academy_programme_hierarchy_v1.sql",import.meta.url),"utf8");
+const depthMigration=await readFile(new URL("../supabase/migrations/20261121203509_academy_programme_hierarchy_depth_v1.sql",import.meta.url),"utf8");
+const curriculumMigration=await readFile(new URL("../supabase/migrations/20261121203742_academy_programme_curriculum_mapping_v1.sql",import.meta.url),"utf8");
+const pathMappingMigration=await readFile(new URL("../supabase/migrations/20261121203845_academy_programme_node_paths_v1.sql",import.meta.url),"utf8");
+const identityMigration=await readFile(new URL("../supabase/migrations/20261121203858_academy_programme_node_identity_preservation_v1.sql",import.meta.url),"utf8");
 
 
 
@@ -23,6 +23,7 @@ test("programme hierarchy enforces parent order and rejects missing parents or c
  assert.match(depthMigration,/academy_validate_program_node_parent/);
  assert.match(depthMigration,/Programme hierarchy cannot move to the same or a higher level/);
  assert.match(depthMigration,/when 'ACTIVITY' then 10/);
+ assert.ok(identityMigration.includes("coalesce(v_item->>'node_type','') not in ('CYCLE','YEAR','SEMESTER','BLOCK','MODULE','UNIT','CHAPTER','SEQUENCE','LESSON','ACTIVITY')"));
  assert.match(migration,/Programme hierarchy contains a missing parent or cycle/);
 });
 
@@ -94,15 +95,18 @@ test("curriculum mapping tables are protected by RLS and read-only outside contr
  assert.match(curriculumMigration,/grant select on public\.academy_program_node_competencies/);
  assert.match(pathMappingMigration,/enable row level security/);
 });
-test("public curriculum mappings expose only public linked learning objects",()=>{
- const security=readFile(new URL("../supabase/migrations/20261122019800_academy_programme_mapping_visibility_v1.sql",import.meta.url),"utf8");
- return security.then(sql=>{
+test("live curriculum visibility SQL remains archived outside the active journal history",async()=>{
+ const security=readFile(new URL("../supabase/migrations-archive/pre-canonicalization/20261122019800_academy_programme_mapping_visibility_v1.sql",import.meta.url),"utf8");
+ const sql=await security;
+  const manifest=JSON.parse(await readFile(new URL("../supabase/migration-journal-manifest.json",import.meta.url),"utf8"));
+  assert.ok(!manifest.migrations.some(item=>item.version==="20261122019800"),"this local source is not a journal migration and must remain outside the active migration directory");
+  {
   assert.match(sql,/revoke all privileges on table[\s\S]*from public, anon, authenticated/);
   assert.match(sql,/grant select on table[\s\S]*to anon, authenticated/);
   assert.match(sql,/c\.editorial_status='PUBLISHED' and c\.visibility='PUBLIC'/);
   assert.match(sql,/a\.status='PUBLISHED' and a\.visibility='PUBLIC' and a\.published_at is not null/);
   assert.match(sql,/c\.status='PUBLISHED' and c\.visibility='PUBLIC'/);
- });
+ }
 });
 
 test("programme hierarchy preview is refreshed after initial load and structural edits",()=>{

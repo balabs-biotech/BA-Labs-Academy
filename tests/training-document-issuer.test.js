@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const migration = await readFile(new URL("../supabase/migrations/20261122014500_academy_training_document_issuer_guard_v1.sql", import.meta.url), "utf8");
+const migration = await readFile(new URL("../supabase/migrations/20261121194414_academy_training_document_issuer_guard_v1.sql", import.meta.url), "utf8");
 
 test("document issuer is validated against the actual training regime", () => {
   assert.match(migration, /academy_validate_training_document_issuer/);
