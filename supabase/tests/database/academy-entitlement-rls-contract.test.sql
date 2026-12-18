@@ -125,7 +125,7 @@ select lives_ok(
 
 -- Enrollment ownership is not permission to alter server-managed lifecycle state.
 select throws_ok(
-  $
+  $$
   update public.academy_path_enrollments
      set enrollment_status='COMPLETED', completed_at=now()
      where user_id='10000000-0000-4000-8000-000000000001'
@@ -137,7 +137,7 @@ select throws_ok(
 
 -- Progress RPC: prerequisite order and monotonic completion.
 select throws_ok(
-  $
+  $$
   select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000002', true
      ) $,
@@ -147,7 +147,7 @@ select throws_ok(
 );
 
 select lives_ok(
-  $
+  $$
   select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000001', false
      ) $,
@@ -163,7 +163,7 @@ select is(
 );
 
 select lives_ok(
-  $
+  $$
   select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000001', true
      ) $,
@@ -171,7 +171,7 @@ select lives_ok(
 );
 
 select lives_ok(
-  $
+  $$
   select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000002', true
      ) $,
@@ -211,7 +211,7 @@ select is(
 );
 
 select throws_ok(
-  $
+  $$
   select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000001', true
      ) $,
@@ -270,7 +270,7 @@ select is(
 );
 
 select throws_ok(
-  $
+  $$
   select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000001', true
      ) $,
