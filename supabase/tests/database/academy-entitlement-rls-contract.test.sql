@@ -125,7 +125,8 @@ select lives_ok(
 
 -- Enrollment ownership is not permission to alter server-managed lifecycle state.
 select throws_ok(
-  $ update public.academy_path_enrollments
+  $,
+  update public.academy_path_enrollments
      set enrollment_status='COMPLETED', completed_at=now()
      where user_id='10000000-0000-4000-8000-000000000001'
        and path_id='30000000-0000-4000-8000-000000000001' $,
@@ -136,7 +137,8 @@ select throws_ok(
 
 -- Progress RPC: prerequisite order and monotonic completion.
 select throws_ok(
-  $ select public.academy_record_path_item_progress(
+  $,
+  select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000002', true
      ) $,
   '23514',
@@ -145,7 +147,8 @@ select throws_ok(
 );
 
 select lives_ok(
-  $ select public.academy_record_path_item_progress(
+  $,
+  select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000001', false
      ) $,
   'learner A can start the first authorized path item'
@@ -160,14 +163,16 @@ select is(
 );
 
 select lives_ok(
-  $ select public.academy_record_path_item_progress(
+  $,
+  select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000001', true
      ) $,
   'learner A can complete the prerequisite item'
 );
 
 select lives_ok(
-  $ select public.academy_record_path_item_progress(
+  $,
+  select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000002', true
      ) $,
   'learner A can complete the dependent item after its prerequisite'
@@ -206,7 +211,8 @@ select is(
 );
 
 select throws_ok(
-  $ select public.academy_record_path_item_progress(
+  $,
+  select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000001', true
      ) $,
   '42501',
@@ -264,7 +270,8 @@ select is(
 );
 
 select throws_ok(
-  $ select public.academy_record_path_item_progress(
+  $,
+  select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000001', true
      ) $,
   '42501',
