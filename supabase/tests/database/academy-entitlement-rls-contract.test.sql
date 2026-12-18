@@ -129,7 +129,7 @@ select throws_ok(
   update public.academy_path_enrollments
      set enrollment_status='COMPLETED', completed_at=now()
      where user_id='10000000-0000-4000-8000-000000000001'
-       and path_id='30000000-0000-4000-8000-000000000001' $,
+       and path_id='30000000-0000-4000-8000-000000000001' $$,
   '42501',
   'permission denied for table academy_path_enrollments',
   'learner A cannot directly change their enrollment status'
@@ -140,7 +140,7 @@ select throws_ok(
   $$
   select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000002', true
-     ) $,
+     ) $$,
   '23514',
   'Path item prerequisites are not completed',
   'learner A cannot complete a dependent item before its prerequisite'
@@ -150,7 +150,7 @@ select lives_ok(
   $$
   select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000001', false
-     ) $,
+     ) $$,
   'learner A can start the first authorized path item'
 );
 
@@ -166,7 +166,7 @@ select lives_ok(
   $$
   select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000001', true
-     ) $,
+     ) $$,
   'learner A can complete the prerequisite item'
 );
 
@@ -174,7 +174,7 @@ select lives_ok(
   $$
   select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000002', true
-     ) $,
+     ) $$,
   'learner A can complete the dependent item after its prerequisite'
 );
 
@@ -214,7 +214,7 @@ select throws_ok(
   $$
   select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000001', true
-     ) $,
+     ) $$,
   '42501',
   'Active enrollment and published, authorized path item are required',
   'learner B cannot record progress on learner A restricted pathway'
@@ -273,7 +273,7 @@ select throws_ok(
   $$
   select public.academy_record_path_item_progress(
        '40000000-0000-4000-8000-000000000001', true
-     ) $,
+     ) $$,
   '42501',
   'Active enrollment and published, authorized path item are required',
   'suspended entitlement cannot record additional progress'
