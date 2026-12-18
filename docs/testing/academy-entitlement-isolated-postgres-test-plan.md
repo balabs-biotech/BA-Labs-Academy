@@ -105,7 +105,12 @@ The original smoke-test version defined 10 pgTAP assertions:
 
 The CI workflow was extended to execute this test after the four draft SQL files and the publication-visibility regression test. GitHub Actions run `50185697602` completed successfully on PR head `23d5c01322013737141e566d4087df2928baf1d7`. The disposable database replayed all 63 canonical migrations, applied the four draft SQL files, passed the 3-assertion publication test, and passed all 10 role-based RLS assertions. The engine workflow `50185697641` also passed its full suite and browser/WebGL checks. These 10 assertions are **verified**; this does not validate the remaining behavioral scenarios.
 
-## Next RLS extension in progress\n\nThe RLS test has been extended with four enrollment checks: entitled learner A can enroll in the exact restricted path; unentitled learner B cannot enroll; B cannot read A's enrollment; and B cannot forge an enrollment for A. The four additions are pending successful execution on the latest commit and are not counted as passed.\n\n## Current blockers
+## Enrollment RLS extension verified (2026-12-18)
+
+On PR head `40328051f7bff7ddfd7d9c944f3be028f0623098`, GitHub Actions run `50187348581` completed successfully. The disposable Supabase database replayed all 63 canonical migrations, passed the PostgreSQL integration contract, applied all four draft SQL files, passed the publication-visibility regression (3/3), and passed the expanded role-based RLS smoke test (14/14). The four added enrollment assertions verified that entitled learner A can enroll in the exact restricted path, unentitled learner B cannot enroll, B cannot read A's enrollment, and B cannot forge an enrollment for A. The local stack was stopped after testing. The shared engine workflow `50187348448` also passed tests, benchmark, bundle, real WebGL and Atlas desktop/mobile checks.
+
+This verifies only the current 14-assertion smoke-test surface. It does not validate the remaining behavioral scenarios 1–25, progress RPC, prerequisites, assessment attempts, certificate evidence, or private Storage delivery.
+\n## Current blockers
 
 - Behavioral role-based RLS scenarios 1–25 have not yet been executed.
 - Synthetic Auth users and restricted content/path/entitlement fixtures are now created and tested in the disposable database. Enrollment, progress, assessment and certificate fixtures still need to be expanded.
