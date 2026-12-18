@@ -1,6 +1,6 @@
 begin;
 
-select plan(24);
+select plan(25);
 
 -- Synthetic, confirmed Auth identities; all fixtures are transaction-scoped.
 insert into auth.users (
@@ -79,6 +79,23 @@ insert into public.academy_path_item_prerequisites (
   '30000000-0000-4000-8000-000000000001',
   '40000000-0000-4000-8000-000000000002',
   '40000000-0000-4000-8000-000000000001'
+);
+
+-- A required assessment is deliberately on version 2.0. The stale attempt
+-- below belongs to version 1.0 and must not satisfy this path requirement.
+insert into public.academy_assessments (
+  id, code, title, status, visibility, published_at, version_label, pass_score
+) values (
+  '50000000-0000-4000-8000-000000000001',
+  'MYC-RLS-ASSESS-01', 'RLS certificate version fixture',
+  'PUBLISHED', 'RESTRICTED', now(), '2.0', 70
+);
+
+insert into public.academy_path_assessments (
+  path_id, assessment_id, sort_order, is_required, minimum_score
+) values (
+  '30000000-0000-4000-8000-000000000001',
+  '50000000-0000-4000-8000-000000000001', 1, true, 70
 );
 
 -- Anonymous access must fail closed for both protected resources.
@@ -192,6 +209,32 @@ select is(
      and path_item_id='40000000-0000-4000-8000-000000000002'),
   100,
   'completed item records 100 percent workflow progress'
+);
+
+-- A successful attempt against an obsolete assessment version is insufficient.
+reset role;
+insert into public.academy_assessment_attempts (
+  id, assessment_id, user_id, attempt_number, assessment_version,
+  status, score, passed, question_count, correct_count, submitted_at
+) values (
+  '60000000-0000-4000-8000-000000000001',
+  '50000000-0000-4000-8000-000000000001',
+  '10000000-0000-4000-8000-000000000001',
+  1, '1.0', 'SUBMITTED', 100, true, 1, 1, now()
+);
+
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"10000000-0000-4000-8000-000000000001"}', true);
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+
+select throws_ok(
+  $$ select public.academy_issue_path_certificate(
+       '30000000-0000-4000-8000-000000000001'
+     ) $$,
+  '23514',
+  'Required assessment results are missing or below threshold',
+  'a passed attempt from an obsolete assessment version cannot satisfy certification'
 );
 
 -- Learner B is authenticated but has no entitlement.
