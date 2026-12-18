@@ -246,6 +246,11 @@ begin
     and not exists (
       select 1 from public.academy_assessment_attempts a
       where a.user_id = v_user and a.assessment_id = pa.assessment_id
+        and a.assessment_version = (
+          select current_assessment.version_label
+          from public.academy_assessments current_assessment
+          where current_assessment.id = pa.assessment_id
+        )
         and a.status = 'SUBMITTED' and a.passed and a.score >= pa.minimum_score
     );
 
@@ -284,6 +289,11 @@ begin
         'best_score', (
           select max(a.score) from public.academy_assessment_attempts a
           where a.user_id = v_user and a.assessment_id = pa.assessment_id
+            and a.assessment_version = (
+              select current_assessment.version_label
+              from public.academy_assessments current_assessment
+              where current_assessment.id = pa.assessment_id
+            )
             and a.status = 'SUBMITTED'
         )
       ))
