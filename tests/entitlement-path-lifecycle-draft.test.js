@@ -9,18 +9,19 @@ test("draft remains outside the active Supabase migration directory", () => {
   assert.match(sql, /apply only after the entitlement-content-protection draft/);
 });
 
-test("path enrollment replaces the exact live public-only policy names", () => {
+test("path enrollment removes direct learner update rights", () => {
   assert.match(sql, /drop policy if exists "Members can enroll in public paths"/);
   assert.match(sql, /drop policy if exists "Members can update their own path enrollments"/);
-  assert.match(sql, /Members can enroll in public or entitled paths/);
-  assert.match(sql, /Members can update their own public or entitled path enrollments/);
+  assert.match(sql, /drop policy if exists "Members can update their own public or entitled path enrollment"/);
+  assert.match(sql, /revoke update on table public\.academy_path_enrollments from authenticated/i);
+  assert.doesNotMatch(sql, /create policy[\s\S]{0,120}Members can update their own public or entitled path enrollments/i);
 });
 
-test("path enrollment writes require caller ownership and a public or entitled published path", () => {
+test("path enrollment insert requires caller ownership and a public or entitled published path", () => {
   assert.match(sql, /Members can enroll in public or entitled paths/);
   assert.match(sql, /user_id = \(select auth\.uid\(\)\)/);
   assert.match(sql, /private\.academy_user_has_path_access\(p\.id\)/);
-  assert.match(sql, /Members can update their own public or entitled path enrollments/);
+  assert.doesNotMatch(sql, /for update to authenticated/i);
 });
 
 test("path progress requires active enrollment, path entitlement and content entitlement", () => {
