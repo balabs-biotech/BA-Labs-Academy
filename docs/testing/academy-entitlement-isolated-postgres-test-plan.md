@@ -110,6 +110,7 @@ The CI workflow was extended to execute this test after the four draft SQL files
 On PR head `40328051f7bff7ddfd7d9c944f3be028f0623098`, GitHub Actions run `50187348581` completed successfully. The disposable Supabase database replayed all 63 canonical migrations, passed the PostgreSQL integration contract, applied all four draft SQL files, passed the publication-visibility regression (3/3), and passed the expanded role-based RLS smoke test (14/14). The four added enrollment assertions verified that entitled learner A can enroll in the exact restricted path, unentitled learner B cannot enroll, B cannot read A's enrollment, and B cannot forge an enrollment for A. The local stack was stopped after testing. The shared engine workflow `50187348448` also passed tests, benchmark, bundle, real WebGL and Atlas desktop/mobile checks.
 
 This verifies only the current 14-assertion smoke-test surface. It does not validate the remaining behavioral scenarios 1–25, progress RPC, prerequisites, assessment attempts, certificate evidence, or private Storage delivery.
+
 ## Latest isolated RLS validation (2026-12-18)
 
 On PR head `f96893dba5df063efb52be2ececa09d072a55f2f`, GitHub Actions run `50359621714` completed successfully:
@@ -139,3 +140,16 @@ The first isolated run, GitHub Actions `50360612025`, rebuilt the database from 
 The delimiter defect was corrected in commit `5718b014d6884b6f4d93d87b4c80f3683b3c9bf2`. A direct read-back confirmed the corrected paired delimiters in all affected SQL arguments. **The 24-assertion PostgreSQL test remains pending execution on this corrected commit**; no passing result is claimed. The shared engine workflow `50360611733` passed its complete suite, benchmark, bundle, real WebGL smoke test, and Atlas desktop/mobile checks on the preceding test commit.
 
 The test still verifies learner-declared item completion, not demonstrated competency. Certificate issuance must not be described as proof of mastery unless the required assessment/evidence model is explicitly enforced and separately tested. No production database was changed, no production migration was applied, and no deployment or merge occurred.
+
+## Progress and prerequisite RLS coverage — verified (2026-12-18)
+
+The corrected 24-assertion RLS contract has now passed on the current PR validation merge commit `23493d4ce123fd4dafb38cd3c8ed336eb9ba0cc7`, which includes PR head `bc5bfdaf8af4881d0d89d038ec76e172f9719afc). GitHub Actions run `50392458253` completed with both jobs successful:
+
+- `content-contract`: repository tests, migration snapshot validation, all pedagogical modules, canonical modules, fixture registry and canonical module registry passed.
+- `Rebuild Supabase locally and run pgTAP`: all 63 canonical migrations replayed; PostgreSQL integration contract passed; all four draft SQL files applied to the disposable database; publication visibility test passed (3/3); expanded RLS test passed (**24/24**); disposable Supabase stack stopped successfully.
+
+The RLS assertions now verify exact-scope entitlement reads, anonymous and unentitled denials, enrollment ownership and direct lifecycle-update denial, authenticated progress RPC behavior, prerequisite ordering, persisted `IN_PROGRESS` and `COMPLETED` states, 100% completion persistence, and denial for unentitled or suspended learners. This is the first verified run of the expanded 24-assertion suite; it does not imply that the remaining certificate, assessment, learner-isolation or private Storage scenarios are covered.
+
+The shared engine workflow `50392458265` also completed successfully: complete test suite, geometry benchmark, source/bundle checks, Chromium/WebGL smoke test, production Academy browser verification, and shared Atlas desktop/mobile checks all passed.
+
+The test plan and PR description should continue to distinguish learner-declared progress from demonstrated competency. Certificate evidence requirements, assessment lifecycle, private Storage delivery, signed-URL expiry/revocation, and cross-learner isolation remain open test areas. All four SQL files remain inactive drafts under `docs/migrations/drafts/`; no production migration, production database change, merge, or deployment occurred.
