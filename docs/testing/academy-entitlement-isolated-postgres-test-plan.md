@@ -153,3 +153,14 @@ The RLS assertions now verify exact-scope entitlement reads, anonymous and unent
 The shared engine workflow `50392458265` also completed successfully: complete test suite, geometry benchmark, source/bundle checks, Chromium/WebGL smoke test, production Academy browser verification, and shared Atlas desktop/mobile checks all passed.
 
 The test plan and PR description should continue to distinguish learner-declared progress from demonstrated competency. Certificate evidence requirements, assessment lifecycle, private Storage delivery, signed-URL expiry/revocation, and cross-learner isolation remain open test areas. All four SQL files remain inactive drafts under `docs/migrations/drafts/`; no production migration, production database change, merge, or deployment occurred.
+
+
+## Assessment-version certification regression — defect reproduced and draft corrected (2026-12-18)
+
+The RLS contract was extended to 25 assertions on commit `f24bc5c132d4ccfe28328d874faefbd4ee7a8d64`. The new fixture creates a required published assessment at version `2.0` and a synthetic learner attempt marked SUBMITTED/PASSED at version `1.0` with score 100. The certificate RPC was expected to reject that stale result.
+
+GitHub Actions run `50393336061` completed the isolated rebuild successfully: all 63 canonical migrations replayed, PostgreSQL integration passed, all four drafts applied, publication visibility passed 3/3, and the disposable stack was stopped. The RLS suite executed all 25 assertions but failed exactly at assertion 14: the stale version-1.0 attempt was accepted for the version-2.0 requirement (no exception was raised; expected SQLSTATE `23514`). This reproduces a real certificate-validation defect in the pathway lifecycle draft.
+
+The draft function `academy_issue_path_certificate` was corrected on commit `d78148d2251a5044eee7bd925d290fd472c3c330`: a passing attempt now counts only when `assessment_version` equals the currently published assessment's `version_label`. The certificate result snapshot's `best_score` query uses the same version filter, preventing stale attempts from appearing as evidence. This correction is still a draft under `docs/migrations/drafts/`; it has not been applied to production.
+
+Validation of the corrected draft is pending in GitHub Actions runs `50400732552` (Academy/PostgreSQL) and `50400732599` (shared engine). Do not mark the 25-assertion test as passing until the disposable PostgreSQL run completes successfully. The stale-attempt regression must fail closed, and a matching current-version passing attempt should also be covered before considering the certificate path complete.
