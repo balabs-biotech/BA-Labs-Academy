@@ -1,6 +1,6 @@
 begin;
 
-select plan(25);
+select plan(28);
 
 -- Synthetic, confirmed Auth identities; all fixtures are transaction-scoped.
 insert into auth.users (
@@ -229,12 +229,45 @@ select set_config('request.jwt.claims',
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
 
 select throws_ok(
-  $$ select public.academy_issue_path_certificate(
+  $ select public.academy_issue_path_certificate(
        '30000000-0000-4000-8000-000000000001'
-     ) $$,
+     ) $,
   '23514',
   'Required assessment results are missing or below threshold',
   'a passed attempt from an obsolete assessment version cannot satisfy certification'
+);
+
+-- A passing attempt on the current published assessment version must succeed.
+reset role;
+insert into public.academy_assessment_attempts (
+  id, assessment_id, user_id, attempt_number, assessment_version,
+  status, score, passed, question_count, correct_count, submitted_at
+) values (
+  '60000000-0000-4000-8000-000000000002',
+  '50000000-0000-4000-8000-000000000001',
+  '10000000-0000-4000-8000-000000000001',
+  2, '2.0', 'SUBMITTED', 100, true, 1, 1, now()
+);
+
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"10000000-0000-4000-8000-000000000001"}', true);
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+
+select lives_ok(
+  $ select public.academy_issue_path_certificate(
+       '30000000-0000-4000-8000-000000000001'
+     ) $,
+  'a passed attempt on the current assessment version permits certificate issuance'
+);
+
+select is(
+  (select result_snapshot #>> '{assessment_results,0,best_score}'
+   from public.academy_certificates
+   where user_id='10000000-0000-4000-8000-000000000001'
+     and path_id='30000000-0000-4000-8000-000000000001'),
+  '100',
+  'certificate snapshot records the qualifying current-version score'
 );
 
 -- Learner B is authenticated but has no entitlement.
