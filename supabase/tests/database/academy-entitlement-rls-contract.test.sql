@@ -1,6 +1,6 @@
 begin;
 
-select plan(29);
+select plan(36);
 
 -- Synthetic, confirmed Auth identities; all fixtures are transaction-scoped.
 insert into auth.users (
@@ -98,6 +98,54 @@ insert into public.academy_path_assessments (
   '50000000-0000-4000-8000-000000000001', 1, true, 70
 );
 
+-- Private Storage fixture. The SQL drafts are applied to this disposable DB
+-- by CI before this contract runs. Upload is simulated as service_role.
+insert into public.academy_content_assets (
+  id, content_id, asset_code, asset_kind, delivery_type, title,
+  storage_bucket, storage_path, asset_version
+)
+select
+  '70000000-0000-4000-8000-000000000001',
+  c.id, 'MYC-RLS-PRIVATE-01', 'DOCUMENT', 'SUPABASE_STORAGE',
+  'Private storage fixture', 'academy-private-assets',
+  c.id::text || '/MYC-RLS-PRIVATE-01/v1/guide.pdf', 1
+from public.content_items c
+where c.business_id='MYC-RLS-CONTENT-01';
+
+insert into public.academy_content_assets (
+  id, content_id, asset_code, asset_kind, delivery_type, title,
+  storage_bucket, storage_path, asset_version
+)
+select
+  '70000000-0000-4000-8000-000000000002',
+  c.id, 'MYC-RLS-MALFORMED-01', 'DOCUMENT', 'SUPABASE_STORAGE',
+  'Malformed path fixture', 'academy-private-assets',
+  'other-content-id/MYC-RLS-MALFORMED-01/v1/guide.pdf', 1
+from public.content_items c
+where c.business_id='MYC-RLS-CONTENT-01';
+
+set local role service_role;
+insert into storage.objects (id, bucket_id, name, owner, metadata)
+values
+  ('80000000-0000-4000-8000-000000000001',
+   'academy-private-assets',
+   (select storage_path from public.academy_content_assets where id='70000000-0000-4000-8000-000000000001'),
+   '10000000-0000-4000-8000-000000000001',
+   '{"mimetype":"application/pdf","size":128}'::jsonb),
+  ('80000000-0000-4000-8000-000000000002',
+   'academy-private-assets',
+   (select storage_path from public.academy_content_assets where id='70000000-0000-4000-8000-000000000002'),
+   '10000000-0000-4000-8000-000000000001',
+   '{"mimetype":"application/pdf","size":128}'::jsonb);
+reset role;
+
+select is(
+  (select count(*)::integer from storage.buckets
+   where id='academy-private-assets' and public=false),
+  1,
+  'Academy private asset bucket is configured as non-public'
+);
+
 -- Anonymous access must fail closed for both protected resources.
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
@@ -112,6 +160,13 @@ select is(
   (select count(*)::integer from public.academy_learning_paths where code='MYC-RLS-01'),
   0,
   'anonymous role cannot read restricted pathway'
+);
+select is(
+  (select count(*)::integer from storage.objects
+   where bucket_id='academy-private-assets'
+     and name like '%/MYC-RLS-PRIVATE-01/v1/guide.pdf'),
+  0,
+  'anonymous role cannot read private Academy objects'
 );
 
 -- Learner A has the exact active scope.
@@ -130,6 +185,20 @@ select is(
   (select count(*)::integer from public.academy_learning_paths where code='MYC-RLS-01'),
   1,
   'entitled learner A can read the exact scoped pathway'
+);
+select is(
+  (select count(*)::integer from storage.objects
+   where bucket_id='academy-private-assets'
+     and name like '%/MYC-RLS-PRIVATE-01/v1/guide.pdf'),
+  1,
+  'entitled learner A can read the matching private object'
+);
+select is(
+  (select count(*)::integer from storage.objects
+   where bucket_id='academy-private-assets'
+     and name like '%/MYC-RLS-MALFORMED-01/v1/guide.pdf'),
+  0,
+  'entitlement cannot expose an object outside the content-id path prefix'
 );
 
 -- Learner A can enroll in the exact restricted path.
@@ -289,6 +358,13 @@ select is(
   0,
   'learner B cannot read learner A assessment attempts'
 );
+select is(
+  (select count(*)::integer from storage.objects
+   where bucket_id='academy-private-assets'
+     and name like '%/MYC-RLS-PRIVATE-01/v1/guide.pdf'),
+  0,
+  'learner B cannot read learner A private object'
+);
 
 select is(
   (select count(*)::integer from public.content_items where business_id='MYC-RLS-CONTENT-01'),
@@ -355,6 +431,13 @@ select is(
   'suspended entitlement cannot read restricted content'
 );
 select is(
+  (select count(*)::integer from storage.objects
+   where bucket_id='academy-private-assets'
+     and name like '%/MYC-RLS-PRIVATE-01/v1/guide.pdf'),
+  0,
+  'suspended entitlement cannot read private Academy objects'
+);
+select is(
   (select count(*)::integer from public.academy_learning_paths where code='MYC-RLS-01'),
   0,
   'suspended entitlement cannot read restricted pathway'
@@ -385,6 +468,13 @@ select is(
   (select count(*)::integer from public.content_items where business_id='MYC-RLS-CONTENT-01'),
   0,
   'revoked entitlement cannot read restricted content'
+);
+select is(
+  (select count(*)::integer from storage.objects
+   where bucket_id='academy-private-assets'
+     and name like '%/MYC-RLS-PRIVATE-01/v1/guide.pdf'),
+  0,
+  'revoked entitlement cannot read private Academy objects'
 );
 select is(
   (select count(*)::integer from public.academy_learning_paths where code='MYC-RLS-01'),
