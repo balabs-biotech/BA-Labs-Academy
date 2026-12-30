@@ -262,11 +262,19 @@ select lives_ok(
 );
 
 select is(
+  (select count(*)::integer from public.academy_certificates
+   where user_id='10000000-0000-4000-8000-000000000001'
+     and path_id='30000000-0000-4000-8000-000000000001'),
+  1,
+  'successful current-version assessment issues exactly one certificate'
+);
+
+select is(
   (select result_snapshot #>> '{assessment_results,0,best_score}'
    from public.academy_certificates
    where user_id='10000000-0000-4000-8000-000000000001'
      and path_id='30000000-0000-4000-8000-000000000001'),
-  '100',
+  '100.00',
   'certificate snapshot records the qualifying current-version score'
 );
 
