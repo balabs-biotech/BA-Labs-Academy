@@ -1,6 +1,6 @@
 begin;
 
-select plan(28);
+select plan(29);
 
 -- Synthetic, confirmed Auth identities; all fixtures are transaction-scoped.
 insert into auth.users (
@@ -282,6 +282,13 @@ select is(
 select set_config('request.jwt.claims',
   '{"role":"authenticated","sub":"10000000-0000-4000-8000-000000000002"}', true);
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+
+select is(
+  (select count(*)::integer from public.academy_assessment_attempts
+   where user_id='10000000-0000-4000-8000-000000000001'),
+  0,
+  'learner B cannot read learner A assessment attempts'
+);
 
 select is(
   (select count(*)::integer from public.content_items where business_id='MYC-RLS-CONTENT-01'),
