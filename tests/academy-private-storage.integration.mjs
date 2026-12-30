@@ -77,7 +77,12 @@ async function callFunction(body, token = session.access_token, requestOrigin = 
 }
 
 const preflight = await callFunction(undefined, null, origin, "OPTIONS");
-assert.equal(preflight.status, 204, "allowed Origin receives a successful CORS preflight");
+const preflightBody = await preflight.clone().text();
+assert.equal(
+  preflight.status,
+  204,
+  `allowed Origin receives a successful CORS preflight (status=${preflight.status}, body=${preflightBody}, allow-origin=${preflight.headers.get("access-control-allow-origin") ?? "none"})`
+);
 assert.equal(preflight.headers.get("access-control-allow-origin"), origin);
 
 const blockedOrigin = await callFunction({ asset_id: "92000000-0000-4000-8000-000000000001" }, session.access_token, "https://untrusted.example");
