@@ -137,6 +137,8 @@ jobs:
           } > supabase/.env.integration
 
       - name: Start local download Edge Function
+        env:
+          ACADEMY_ALLOWED_ORIGINS: http://localhost:4173
         run: |
           supabase functions serve academy-download-content-asset --env-file supabase/.env.integration --no-verify-jwt > /tmp/academy-download-edge.log 2>&1 &
           for attempt in $(seq 1 40); do
@@ -153,6 +155,10 @@ jobs:
 
       - name: Exercise download Edge Function over HTTP against local Auth and Storage
         run: node tests/academy-private-storage.integration.mjs
+
+      - name: Show Edge Function logs on failure
+        if: failure()
+        run: cat /tmp/academy-download-edge.log || true
 
       - name: Stop local Supabase stack
         if: always() && steps.supabase-cli.outcome == 'success'
