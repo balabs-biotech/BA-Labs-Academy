@@ -11,3 +11,7 @@ verify_jwt = false
 
 [functions.academy-redeem-access-code]
 verify_jwt = false
+
+[functions.academy-download-content-asset]
+# The handler validates the bearer token against Supabase Auth itself.
+verify_jwt = false
