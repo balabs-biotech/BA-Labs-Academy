@@ -229,7 +229,7 @@ select set_config('request.jwt.claims',
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
 
 select throws_ok(
-  $ select public.academy_issue_path_certificate(
+  $$ select public.academy_issue_path_certificate(
        '30000000-0000-4000-8000-000000000001'
      ) $,
   '23514',
@@ -255,7 +255,7 @@ select set_config('request.jwt.claims',
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
 
 select lives_ok(
-  $ select public.academy_issue_path_certificate(
+  $$ select public.academy_issue_path_certificate(
        '30000000-0000-4000-8000-000000000001'
      ) $,
   'a passed attempt on the current assessment version permits certificate issuance'
