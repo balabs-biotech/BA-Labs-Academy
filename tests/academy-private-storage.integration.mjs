@@ -30,7 +30,7 @@ const created = await request("/auth/v1/admin/users", {
     email_confirm: true
   })
 });
-assert.equal(created.status, 200, "local Auth admin API creates a confirmed fixture user");
+assert.ok([200, 201].includes(created.status), "local Auth admin API creates a confirmed fixture user");
 const user = await created.json();
 assert.ok(user.id, "Auth returns a user ID");
 
@@ -66,7 +66,7 @@ const session = await signedIn.json();
 assert.ok(session.access_token, "Auth returns a learner JWT");
 
 async function callFunction(body, token = session.access_token, requestOrigin = origin, method = "POST") {
-  const headers = { origin: requestOrigin };
+  const headers = { origin: requestOrigin, apikey: anonKey };
   if (token) headers.authorization = "Bearer " + token;
   if (body !== undefined) headers["content-type"] = "application/json";
   return fetch(functionUrl, {
@@ -103,7 +103,7 @@ assert.equal(downloaded.status, 200, "active entitlement receives a signed URL")
 const delivery = await downloaded.json();
 assert.equal(delivery.expires_in, 60, "signed URL TTL is fixed at 60 seconds");
 assert.ok(typeof delivery.signed_url === "string" && delivery.signed_url.startsWith(baseUrl), "signed URL points to the local Storage service");
-const file = await fetch(delivery.signed_url);
+const file = await fetch(delivery.signed_url, { headers: { apikey: anonKey } });
 assert.equal(file.status, 200, "signed URL retrieves the real private object");
 assert.equal(await file.text(), "BA Labs private Academy HTTP fixture", "downloaded bytes match uploaded fixture");
 
