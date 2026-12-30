@@ -67,6 +67,10 @@ assert.ok(session.access_token, "Auth returns a learner JWT");
 
 async function callFunction(body, token = session.access_token, requestOrigin = origin, method = "POST") {
   const headers = { origin: requestOrigin, apikey: anonKey };
+  if (method === "OPTIONS") {
+    headers["access-control-request-method"] = "POST";
+    headers["access-control-request-headers"] = "authorization, apikey, content-type";
+  }
   if (token) headers.authorization = "Bearer " + token;
   if (body !== undefined) headers["content-type"] = "application/json";
   return fetch(functionUrl, {
