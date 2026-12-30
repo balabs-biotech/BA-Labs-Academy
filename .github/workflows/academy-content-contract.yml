@@ -113,8 +113,46 @@ jobs:
       - name: Test entitlement publication visibility on the disposable database
         run: supabase test db supabase/tests/database/academy-entitlement-publication-contract.test.sql
 
-      - name: Test entitlement RLS smoke contract on the disposable database
-        run: supabase test db supabase/tests/database/academy-entitlement-rls-contract.test.sql
+      - name: Prepare local Edge Function environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          STATUS="$(supabase status -o env)"
+          API_URL="$(printf '%s\n' "$STATUS" | sed -n 's/^API_URL=//p' | tr -d '"')"
+          ANON_KEY="$(printf '%s\n' "$STATUS" | sed -n 's/^ANON_KEY=//p' | tr -d '"')"
+          SERVICE_ROLE_KEY="$(printf '%s\n' "$STATUS" | sed -n 's/^SERVICE_ROLE_KEY=//p' | tr -d '"')"
+          DB_URL="$(printf '%s\n' "$STATUS" | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          test -n "$API_URL" && test -n "$ANON_KEY" && test -n "$SERVICE_ROLE_KEY" && test -n "$DB_URL"
+          {
+            echo "SUPABASE_URL=$API_URL"
+            echo "SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "DB_URL=$DB_URL"
+          } >> "$GITHUB_ENV"
+          {
+            echo "SUPABASE_URL=$API_URL"
+            echo "SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "ACADEMY_ALLOWED_ORIGINS=http://localhost:4173"
+          } > supabase/.env.integration
+
+      - name: Start local download Edge Function
+        run: |
+          supabase functions serve academy-download-content-asset --env-file supabase/.env.integration --no-verify-jwt > /tmp/academy-download-edge.log 2>&1 &
+          for attempt in $(seq 1 40); do
+            if curl --silent --output /dev/null --max-time 2 http://127.0.0.1:54321/functions/v1/academy-download-content-asset; then
+              break
+            fi
+            sleep 1
+          done
+          curl --silent --show-error --max-time 5 -X POST \
+            -H "Origin: http://localhost:4173" \
+            -H "Content-Type: application/json" \
+            --data '{}' \
+            http://127.0.0.1:54321/functions/v1/academy-download-content-asset >/dev/null || test "$?" -eq 0
+
+      - name: Exercise download Edge Function over HTTP against local Auth and Storage
+        run: node tests/academy-private-storage.integration.mjs
 
       - name: Stop local Supabase stack
         if: always() && steps.supabase-cli.outcome == 'success'
