@@ -98,7 +98,7 @@ Deno.serve(async (request: Request) => {
     if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/.test(assetCode) ||
         !ALLOWED_ASSET_KINDS.has(assetKind) || title.length < 1 || title.length > 200 ||
         !/^[a-z]{2}(-[A-Z]{2})?$/.test(languageCode) ||
-        !/^-?\\d+$/.test(sortOrderRaw) || !Number.isSafeInteger(Number(sortOrderRaw))) {
+        !/^-?\d+$/.test(sortOrderRaw) || !Number.isSafeInteger(Number(sortOrderRaw))) {
       return jsonError(400, "Invalid asset metadata", origin);
     }
     if (!(file instanceof File)) return jsonError(400, "A file is required", origin);
