@@ -162,19 +162,32 @@ jobs:
             sleep 1
           done
           echo "Edge process: $(ps -p "$EDGE_PID" -o pid=,args= || true)"
+          echo "Supabase containers after Edge startup:"
+          docker ps -a --no-trunc
+          echo "Edge runtime container logs (if present):"
+          EDGE_CONTAINER="$(docker ps -aq --filter 'name=supabase_edge_runtime')"
+          if [ -n "$EDGE_CONTAINER" ]; then
+            docker logs --tail 200 "$EDGE_CONTAINER" || true
+          else
+            echo "No Supabase Edge runtime container was created."
+          fi
+          echo "CLI serve output:"
           cat /tmp/academy-download-edge.log
-          curl --silent --show-error --max-time 5 -X POST \
-            -H "Origin: http://localhost:4173" \
-            -H "Content-Type: application/json" \
-            --data '{}' \
-            http://127.0.0.1:54321/functions/v1/academy-download-content-asset >/dev/null || test "$?" -eq 0
 
       - name: Exercise download Edge Function over HTTP against local Auth and Storage
         run: node tests/academy-private-storage.integration.mjs
 
-      - name: Show Edge Function logs on failure
+      - name: Show Edge Function and container logs on failure
         if: failure()
-        run: cat /tmp/academy-download-edge.log || true
+        run: |
+          cat /tmp/academy-download-edge.log || true
+          docker ps -a --no-trunc || true
+          EDGE_CONTAINERS="$(docker ps -aq --filter 'name=supabase_edge_runtime' || true)"
+          if [ -n "$EDGE_CONTAINERS" ]; then
+            while IFS= read -r container_id; do
+              docker logs --tail 300 "$container_id" || true
+            done <<< "$EDGE_CONTAINERS"
+          fi
 
       - name: Stop local Supabase stack
         if: always() && steps.supabase-cli.outcome == 'success'
