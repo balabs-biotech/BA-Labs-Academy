@@ -29,6 +29,28 @@ function safeFilename(value: string): string {
   return normalized.slice(-120) || "asset";
 }
 
+async function hasExpectedSignature(file: File, mimeType: string): Promise<boolean> {
+  const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const starts = (...signature: number[]) => signature.every((value, index) => bytes[index] === value);
+  switch (mimeType) {
+    case "application/pdf":
+      return starts(0x25, 0x50, 0x44, 0x46, 0x2d); // %PDF-
+    case "image/png":
+      return starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+    case "image/jpeg":
+      return starts(0xff, 0xd8, 0xff);
+    case "image/webp":
+      return starts(0x52, 0x49, 0x46, 0x46) &&
+        bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+    case "video/mp4":
+      return bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70;
+    case "video/webm":
+      return starts(0x1a, 0x45, 0xdf, 0xa3);
+    default:
+      return false;
+  }
+}
+
 async function restJson(url: string, key: string, path: string, init: RequestInit = {}) {
   return fetch(url + path, {
     ...init,
@@ -108,6 +130,9 @@ Deno.serve(async (request: Request) => {
     const mimeType = file.type.toLowerCase();
     if (!ALLOWED_MIME_TYPES.has(mimeType)) {
       return jsonError(415, "Unsupported file type", origin);
+    }
+    if (!(await hasExpectedSignature(file, mimeType))) {
+      return jsonError(415, "File contents do not match the declared type", origin);
     }
 
     const contentResponse = await restJson(
