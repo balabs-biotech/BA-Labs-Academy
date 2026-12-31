@@ -122,7 +122,7 @@ Deno.serve(async (request: Request) => {
       assetKind: ALLOWED_ASSET_KINDS.has(assetKind),
       title: title.length >= 1 && title.length <= 200,
       languageCode: /^[a-z]{2}(-[A-Z]{2})?$/.test(languageCode),
-      sortOrder: /^-?\\d+$/.test(sortOrderRaw) && Number.isSafeInteger(Number(sortOrderRaw))
+      sortOrder: /^-?\d+$/.test(sortOrderRaw) && Number.isSafeInteger(Number(sortOrderRaw))
     };
     if (Object.values(metadataChecks).some((valid) => !valid)) {
       console.error("Invalid asset metadata", JSON.stringify({
