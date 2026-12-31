@@ -35,3 +35,12 @@ test("asset editor and data wrapper are wired", () => {
   assert.match(mainSource, /content-asset-form/);
   assert.match(mainSource, /saveContentAssets/);
 });
+
+test("asset editor supports authenticated private file uploads and external links", () => {
+  assert.match(dataSource, /export async function uploadContentAsset/);
+  assert.match(dataSource, /academy-upload-content-asset/);
+  assert.match(dataSource, /Authorization: `Bearer ${accessToken}`/);
+  assert.match(mainSource, /name="file" type="file"/);
+  assert.match(mainSource, /uploadContentAsset\(metadata,file\)/);
+  assert.match(mainSource, /delivery_type:"EXTERNAL_URL"/);
+});
