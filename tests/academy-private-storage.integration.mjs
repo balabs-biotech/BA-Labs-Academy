@@ -98,6 +98,10 @@ assert.equal(
 );
 assert.equal(preflight.headers.get("access-control-allow-origin"), "*");
 
+// Prove the configured Origin reaches the handler before testing rejection cases.
+const allowedOrigin = await callFunction({ asset_id: "not-a-uuid" });
+assert.equal(allowedOrigin.status, 400, `configured Origin reaches validation (status=${allowedOrigin.status}, body=${await allowedOrigin.clone().text()})`);
+
 const blockedOrigin = await callFunction({ asset_id: "92000000-0000-4000-8000-000000000001" }, session.access_token, "https://untrusted.example");
 assert.equal(blockedOrigin.status, 403, "untrusted Origin is rejected");
 
