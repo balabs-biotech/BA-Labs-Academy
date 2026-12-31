@@ -102,7 +102,8 @@ const blockedOrigin = await callFunction({ asset_id: "92000000-0000-4000-8000-00
 assert.equal(blockedOrigin.status, 403, "untrusted Origin is rejected");
 
 const noToken = await callFunction({ asset_id: "92000000-0000-4000-8000-000000000001" }, null);
-assert.equal(noToken.status, 401, "missing learner JWT is rejected by the function");
+const noTokenBody = await noToken.clone().text();
+assert.equal(noToken.status, 401, `missing learner JWT is rejected by the function (status=${noToken.status}, body=${noTokenBody}, server=${noToken.headers.get("server") ?? "none"})`);
 
 const badToken = await callFunction({ asset_id: "92000000-0000-4000-8000-000000000001" }, "not-a-real-jwt");
 assert.equal(badToken.status, 401, "invalid learner JWT is rejected");
