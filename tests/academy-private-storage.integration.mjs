@@ -131,7 +131,10 @@ assert.ok(signedUrl.pathname.includes("/object/sign/"), `signed URL targets the 
 // The Edge Runtime may see Kong by its Docker-internal hostname. Exercise the
 // same signed path through the runner-facing local gateway without assuming
 // that internal hostname is reachable from the test process.
-const localSignedUrl = new URL(signedUrl.pathname + signedUrl.search, baseUrl);
+const storagePath = signedUrl.pathname.startsWith("/object/sign/")
+  ? "/storage/v1" + signedUrl.pathname
+  : signedUrl.pathname;
+const localSignedUrl = new URL(storagePath + signedUrl.search, baseUrl);
 const file = await fetch(localSignedUrl, { headers: { apikey: anonKey } });
 assert.equal(file.status, 200, "signed URL retrieves the real private object");
 assert.equal(await file.text(), "BA Labs private Academy HTTP fixture", "downloaded bytes match uploaded fixture");
