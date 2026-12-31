@@ -198,6 +198,8 @@ Deno.serve(async (request: Request) => {
       })
     });
     if (!rpcResponse.ok) {
+      const rpcError = await rpcResponse.text().catch(() => "");
+      console.error("academy_save_content_assets failed", rpcResponse.status, rpcError.slice(0, 1000));
       const cleanup = await restJson(
         supabaseUrl,
         serviceRoleKey,
