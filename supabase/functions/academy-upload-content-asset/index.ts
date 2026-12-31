@@ -117,10 +117,17 @@ Deno.serve(async (request: Request) => {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(contentId)) {
       return jsonError(400, "A valid content_id is required", origin);
     }
-    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/.test(assetCode) ||
-        !ALLOWED_ASSET_KINDS.has(assetKind) || title.length < 1 || title.length > 200 ||
-        !/^[a-z]{2}(-[A-Z]{2})?$/.test(languageCode) ||
-        !/^-?\d+$/.test(sortOrderRaw) || !Number.isSafeInteger(Number(sortOrderRaw))) {
+    const metadataChecks = {
+      assetCode: /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/.test(assetCode),
+      assetKind: ALLOWED_ASSET_KINDS.has(assetKind),
+      title: title.length >= 1 && title.length <= 200,
+      languageCode: /^[a-z]{2}(-[A-Z]{2})?$/.test(languageCode),
+      sortOrder: /^-?\\d+$/.test(sortOrderRaw) && Number.isSafeInteger(Number(sortOrderRaw))
+    };
+    if (Object.values(metadataChecks).some((valid) => !valid)) {
+      console.error("Invalid asset metadata", JSON.stringify({
+        assetCode, assetKind, titleLength: title.length, languageCode, sortOrderRaw, metadataChecks
+      }));
       return jsonError(400, "Invalid asset metadata", origin);
     }
     if (!(file instanceof File)) return jsonError(400, "A file is required", origin);
