@@ -125,8 +125,14 @@ const downloaded = await callFunction({ asset_id: "92000000-0000-4000-8000-00000
 assert.equal(downloaded.status, 200, "active entitlement receives a signed URL");
 const delivery = await downloaded.json();
 assert.equal(delivery.expires_in, 60, "signed URL TTL is fixed at 60 seconds");
-assert.ok(typeof delivery.signed_url === "string" && delivery.signed_url.startsWith(baseUrl), "signed URL points to the local Storage service");
-const file = await fetch(delivery.signed_url, { headers: { apikey: anonKey } });
+assert.ok(typeof delivery.signed_url === "string", "function returns a signed URL");
+const signedUrl = new URL(delivery.signed_url);
+assert.ok(signedUrl.pathname.includes("/storage/v1/object/sign/"), `signed URL targets the Storage signing route (url=${delivery.signed_url})`);
+// The Edge Runtime may see Kong by its Docker-internal hostname. Exercise the
+// same signed path through the runner-facing local gateway without assuming
+// that internal hostname is reachable from the test process.
+const localSignedUrl = new URL(signedUrl.pathname + signedUrl.search, baseUrl);
+const file = await fetch(localSignedUrl, { headers: { apikey: anonKey } });
 assert.equal(file.status, 200, "signed URL retrieves the real private object");
 assert.equal(await file.text(), "BA Labs private Academy HTTP fixture", "downloaded bytes match uploaded fixture");
 
