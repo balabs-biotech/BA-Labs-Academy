@@ -57,6 +57,11 @@ Deno.serve(async (request: Request) => {
     return jsonError(503, "Asset upload unavailable", origin);
   }
 
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (contentLength > MAX_FILE_BYTES + 1024 * 1024) {
+    return jsonError(413, "Request exceeds the 50 MiB upload limit", origin);
+  }
+
   let uploadedPath: string | null = null;
   try {
     const authorization = request.headers.get("authorization");
