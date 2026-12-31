@@ -140,7 +140,7 @@ jobs:
         env:
           ACADEMY_ALLOWED_ORIGINS: http://localhost:4173
         run: |
-          ACADEMY_ALLOWED_ORIGINS=http://localhost:4173 supabase functions serve academy-download-content-asset --env-file supabase/.env.integration --no-verify-jwt > /tmp/academy-download-edge.log 2>&1 &
+          ACADEMY_ALLOWED_ORIGINS=http://localhost:4173 supabase functions serve academy-download-content-asset --env-file "$GITHUB_WORKSPACE/supabase/.env.integration" --no-verify-jwt > /tmp/academy-download-edge.log 2>&1 &
           for attempt in $(seq 1 40); do
             if curl --silent --output /dev/null --max-time 2 http://127.0.0.1:54321/functions/v1/academy-download-content-asset; then
               break
