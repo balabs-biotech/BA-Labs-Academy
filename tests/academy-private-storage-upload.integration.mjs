@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { execFileSync } from "node:child_process";
 
 const baseUrl = process.env.SUPABASE_URL;
 const anonKey = process.env.SUPABASE_ANON_KEY;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const dbUrl = process.env.DB_URL;
 const origin = "http://localhost:4173";
-for (const [name, value] of Object.entries({ baseUrl, anonKey, serviceKey })) {
+for (const [name, value] of Object.entries({ baseUrl, anonKey, serviceKey, dbUrl })) {
   assert.ok(value, `Missing local test environment value: ${name}`);
 }
 
@@ -38,6 +40,11 @@ async function createConfirmedUser(prefix) {
 
 const learner = await createConfirmedUser("academy-upload-learner-");
 const editor = await createConfirmedUser("academy-upload-editor-");
+execFileSync("psql", [
+  dbUrl, "--set", "ON_ERROR_STOP=1", "--command",
+  "insert into public.academy_memberships(user_id,role,membership_status) values ('" +
+    editor.user.id + "'::uuid,'EDITOR','ACTIVE')"
+], { stdio: "inherit" });
 
 // The SQL fixture is seeded by the parent HTTP integration before this test.
 // The editor membership and draft content are isolated to this disposable DB.
