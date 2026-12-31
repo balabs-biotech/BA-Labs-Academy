@@ -48,3 +48,19 @@ insert into public.academy_content_assets (
   'Malformed HTTP fixture', 'academy-private-assets',
   'wrong-content-id/MYC-HTTP-MALFORMED-01/v1/fixture.pdf', 1
 );
+
+
+-- Separate synthetic editor and editable draft for upload integration.
+insert into public.academy_memberships (user_id, role, membership_status)
+values (:'editor_id'::uuid, 'EDITOR', 'ACTIVE');
+
+insert into public.content_items (
+  id, business_id, slug, title, resource_type, language_code,
+  editorial_status, status, visibility
+) values (
+  '94000000-0000-4000-8000-000000000001',
+  'MYC-HTTP-UPLOAD-01',
+  'myc-http-upload-draft-01',
+  'Private asset upload draft fixture',
+  'LESSON', 'fr', 'DRAFT', 'DRAFT', 'RESTRICTED'
+);
