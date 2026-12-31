@@ -140,13 +140,29 @@ jobs:
         env:
           ACADEMY_ALLOWED_ORIGINS: http://localhost:4173
         run: |
-          ACADEMY_ALLOWED_ORIGINS=http://localhost:4173 supabase functions serve academy-download-content-asset --env-file "$GITHUB_WORKSPACE/supabase/.env.integration" --no-verify-jwt > /tmp/academy-download-edge.log 2>&1 &
+          set -euo pipefail
+          ENV_FILE="$RUNNER_TEMP/academy-edge.env"
+          {
+            grep -E '^(SUPABASE_URL|SUPABASE_ANON_KEY|SUPABASE_SERVICE_ROLE_KEY)=' supabase/.env.integration
+            echo "ACADEMY_ALLOWED_ORIGINS=http://localhost:4173"
+          } > "$ENV_FILE"
+          echo "Edge env allowlist: $(grep '^ACADEMY_ALLOWED_ORIGINS=' "$ENV_FILE")"
+          nohup supabase functions serve academy-download-content-asset --env-file "$ENV_FILE" --no-verify-jwt >/tmp/academy-download-edge.log 2>&1 </dev/null &
+          EDGE_PID=$!
+          echo "$EDGE_PID" > /tmp/academy-download-edge.pid
           for attempt in $(seq 1 40); do
+            if ! kill -0 "$EDGE_PID" 2>/dev/null; then
+              echo "Edge Function process exited during startup"
+              cat /tmp/academy-download-edge.log
+              exit 1
+            fi
             if curl --silent --output /dev/null --max-time 2 http://127.0.0.1:54321/functions/v1/academy-download-content-asset; then
               break
             fi
             sleep 1
           done
+          echo "Edge process: $(ps -p "$EDGE_PID" -o pid=,args= || true)"
+          cat /tmp/academy-download-edge.log
           curl --silent --show-error --max-time 5 -X POST \
             -H "Origin: http://localhost:4173" \
             -H "Content-Type: application/json" \
