@@ -72,6 +72,12 @@ async function callFunction(body, token = session.access_token, requestOrigin = 
     headers["access-control-request-headers"] = "authorization, apikey, content-type";
   }
   if (token) headers.authorization = "Bearer " + token;
+  else if (token === null) {
+    // The local gateway requires a bearer credential even with verify_jwt=false.
+    // Send the public anon key as the gateway credential; it is not a learner JWT,
+    // so the Edge handler must still reject it as unauthenticated.
+    headers.authorization = "Bearer " + anonKey;
+  }
   if (body !== undefined) headers["content-type"] = "application/json";
   return fetch(functionUrl, {
     method,
@@ -83,8 +89,8 @@ async function callFunction(body, token = session.access_token, requestOrigin = 
 const preflight = await callFunction(undefined, null, origin, "OPTIONS");
 const preflightBody = await preflight.clone().text();
 // Supabase's local API gateway answers OPTIONS before the Edge handler.
- // Its built-in CORS layer returns 200 with wildcard origin; the Edge handler
- // independently enforces the exact allowlist on the subsequent actual request.
+// Its built-in CORS layer returns 200 with wildcard origin; the Edge handler
+// independently enforces the exact allowlist on the subsequent actual request.
 assert.equal(
   preflight.status,
   200,
