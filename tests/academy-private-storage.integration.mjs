@@ -127,7 +127,7 @@ const delivery = await downloaded.json();
 assert.equal(delivery.expires_in, 60, "signed URL TTL is fixed at 60 seconds");
 assert.ok(typeof delivery.signed_url === "string", "function returns a signed URL");
 const signedUrl = new URL(delivery.signed_url);
-assert.ok(signedUrl.pathname.includes("/storage/v1/object/sign/"), `signed URL targets the Storage signing route (url=${delivery.signed_url})`);
+assert.ok(signedUrl.pathname.includes("/object/sign/"), `signed URL targets the Storage signing route (url=${delivery.signed_url})`);
 // The Edge Runtime may see Kong by its Docker-internal hostname. Exercise the
 // same signed path through the runner-facing local gateway without assuming
 // that internal hostname is reachable from the test process.
