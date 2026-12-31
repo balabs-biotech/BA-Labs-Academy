@@ -147,7 +147,7 @@ jobs:
             echo "ACADEMY_ALLOWED_ORIGINS=http://localhost:4173"
           } > "$ENV_FILE"
           echo "Edge env allowlist: $(grep '^ACADEMY_ALLOWED_ORIGINS=' "$ENV_FILE")"
-          nohup supabase functions serve academy-download-content-asset --env-file "$ENV_FILE" --no-verify-jwt >/tmp/academy-download-edge.log 2>&1 </dev/null &
+          nohup supabase functions serve --env-file "$ENV_FILE" --no-verify-jwt >/tmp/academy-download-edge.log 2>&1 </dev/null &
           EDGE_PID=$!
           echo "$EDGE_PID" > /tmp/academy-download-edge.pid
           for attempt in $(seq 1 40); do
@@ -182,6 +182,9 @@ jobs:
 
       - name: Exercise download Edge Function over HTTP against local Auth and Storage
         run: node tests/academy-private-storage.integration.mjs
+
+      - name: Exercise private upload Edge Function over HTTP
+        run: node tests/academy-private-storage-upload.integration.mjs
 
       - name: Show Edge Function and container logs on failure
         if: failure()
