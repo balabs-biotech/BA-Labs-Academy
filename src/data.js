@@ -512,6 +512,29 @@ export function saveContentAssets(contentId, assets) {
   }, "Enregistrement des supports impossible");
 }
 
+export async function uploadContentAsset(metadata, file) {
+  const accessToken = await getAccessToken();
+  if (!accessToken) throw new Error("Connecte-toi avec un compte éditorial actif.");
+  const form = new FormData();
+  for (const [key, value] of Object.entries(metadata || {})) {
+    if (value !== null && value !== undefined) form.set(key, String(value));
+  }
+  form.set("file", file, file.name);
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/academy-upload-content-asset`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${accessToken}`
+    },
+    body: form
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(payload.error || `Téléversement impossible (HTTP ${response.status}).`);
+  }
+  return payload;
+}
+
 
 export function issueTrainingDocument(enrollmentId, documentType, title, issuerKind = null, issuerReference = null) {
   return callEditorialRpc("academy_issue_training_document", {
