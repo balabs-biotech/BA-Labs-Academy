@@ -55,7 +55,7 @@ async function upload(token, fields = {}) {
   form.set("asset_kind", fields.asset_kind ?? "DOCUMENT");
   form.set("title", fields.title ?? "Private upload integration fixture");
   form.set("language_code", "fr");
-  form.set("file", new Blob(["BA Labs private upload fixture"], { type: "application/pdf" }), "fixture.pdf");
+  form.set("file", new Blob(["%PDF-1.4\\n%BA Labs upload fixture\\n%%EOF\\n"], { type: "application/pdf" }), "fixture.pdf");
   return fetch(baseUrl + "/functions/v1/academy-upload-content-asset", {
     method: "POST",
     headers: { origin, apikey: anonKey, authorization: "Bearer " + token },
@@ -76,7 +76,7 @@ const result = await uploaded.json();
 assert.equal(result.saved, true);
 assert.equal(result.asset_count, 1);
 assert.equal(result.file_name, "fixture.pdf");
-assert.equal(result.file_size_bytes, Buffer.byteLength("BA Labs private upload fixture"));
+assert.equal(result.file_size_bytes, Buffer.byteLength("%PDF-1.4\\n%BA Labs upload fixture\\n%%EOF\\n"));
 
 const assets = await request(
   "/rest/v1/academy_content_assets?content_id=eq.94000000-0000-4000-8000-000000000001&asset_code=eq.MYC-UPLOAD-PDF-01&select=id,delivery_type,storage_bucket,storage_path,file_name,file_size_bytes,mime_type&order=asset_version.desc&limit=1"
@@ -88,11 +88,11 @@ assert.equal(rows[0].delivery_type, "SUPABASE_STORAGE");
 assert.equal(rows[0].storage_bucket, "academy-private-assets");
 assert.ok(rows[0].storage_path.startsWith("94000000-0000-4000-8000-000000000001/MYC-UPLOAD-PDF-01/"));
 assert.equal(rows[0].file_name, "fixture.pdf");
-assert.equal(rows[0].file_size_bytes, Buffer.byteLength("BA Labs private upload fixture"));
+assert.equal(rows[0].file_size_bytes, Buffer.byteLength("%PDF-1.4\\n%BA Labs upload fixture\\n%%EOF\\n"));
 
 const encodedPath = rows[0].storage_path.split("/").map(encodeURIComponent).join("/");
 const downloaded = await request("/storage/v1/object/" + rows[0].storage_bucket + "/" + encodedPath);
 assert.equal(downloaded.status, 200, "uploaded object exists in private Storage");
-assert.equal(await downloaded.text(), "BA Labs private upload fixture", "stored object bytes match upload");
+assert.equal(await downloaded.text(), "%PDF-1.4\\n%BA Labs upload fixture\\n%%EOF\\n", "stored object bytes match upload");
 
 console.log("Private Storage upload HTTP integration passed: editor authorization, metadata validation, real private upload and asset metadata.");
