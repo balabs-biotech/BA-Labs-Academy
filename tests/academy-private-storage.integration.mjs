@@ -33,9 +33,22 @@ const created = await request("/auth/v1/admin/users", {
 assert.ok([200, 201].includes(created.status), "local Auth admin API creates a confirmed fixture user");
 const user = await created.json();
 assert.ok(user.id, "Auth returns a user ID");
+const editorPassword = "Academy-HTTP-Editor-" + randomUUID() + "!";
+const editorCreated = await request("/auth/v1/admin/users", {
+  method: "POST",
+  headers: { "content-type": "application/json", authorization: "Bearer " + serviceKey },
+  body: JSON.stringify({
+    email: "academy-http-editor-" + randomUUID() + "@example.invalid",
+    password: editorPassword,
+    email_confirm: true
+  })
+});
+assert.ok([200, 201].includes(editorCreated.status), "local Auth creates a confirmed editor fixture");
+const editorUser = await editorCreated.json();
 
 execFileSync("psql", [
   dbUrl, "--set", "ON_ERROR_STOP=1", "--set", "learner_id=" + user.id,
+  "--set", "editor_id=" + editorUser.id,
   "--file", "tests/fixtures/academy-private-storage-http.sql"
 ], { stdio: "inherit" });
 
