@@ -173,6 +173,12 @@ jobs:
           fi
           echo "CLI serve output:"
           cat /tmp/academy-download-edge.log
+          echo "Edge runtime container inspection:"
+          docker inspect supabase_edge_runtime_BA-Labs-Academy --format 'state={{json .State}} mounts={{json .Mounts}} networks={{json .NetworkSettings.Networks}}' || true
+          echo "Edge runtime process and mounted function files:"
+          docker exec supabase_edge_runtime_BA-Labs-Academy sh -lc 'ps aux; find /root -maxdepth 4 -type f | head -80' || true
+          echo "Kong upstream diagnostics:"
+          docker logs --tail 200 supabase_kong_BA-Labs-Academy 2>&1 | tail -200 || true
 
       - name: Exercise download Edge Function over HTTP against local Auth and Storage
         run: node tests/academy-private-storage.integration.mjs
@@ -182,6 +188,9 @@ jobs:
         run: |
           cat /tmp/academy-download-edge.log || true
           docker ps -a --no-trunc || true
+          docker inspect supabase_edge_runtime_BA-Labs-Academy --format 'state={{json .State}} mounts={{json .Mounts}} networks={{json .NetworkSettings.Networks}}' || true
+          docker exec supabase_edge_runtime_BA-Labs-Academy sh -lc 'ps aux; find /root -maxdepth 4 -type f | head -80' || true
+          docker logs --tail 200 supabase_kong_BA-Labs-Academy 2>&1 | tail -200 || true
           EDGE_CONTAINERS="$(docker ps -aq --filter 'name=supabase_edge_runtime' || true)"
           if [ -n "$EDGE_CONTAINERS" ]; then
             while IFS= read -r container_id; do
