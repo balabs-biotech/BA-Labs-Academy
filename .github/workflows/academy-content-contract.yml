@@ -136,7 +136,7 @@ jobs:
             echo "ACADEMY_ALLOWED_ORIGINS=http://localhost:4173"
           } > supabase/.env.integration
 
-      - name: Start local download Edge Function
+      - name: Start local Academy Edge Functions
         env:
           ACADEMY_ALLOWED_ORIGINS: http://localhost:4173
         run: |
@@ -147,9 +147,9 @@ jobs:
             echo "ACADEMY_ALLOWED_ORIGINS=http://localhost:4173"
           } > "$ENV_FILE"
           echo "Edge env allowlist: $(grep '^ACADEMY_ALLOWED_ORIGINS=' "$ENV_FILE")"
-          nohup supabase functions serve --env-file "$ENV_FILE" --no-verify-jwt >/tmp/academy-download-edge.log 2>&1 </dev/null &
+          nohup supabase functions serve --env-file "$ENV_FILE" --no-verify-jwt >/tmp/academy-edge-functions.log 2>&1 </dev/null &
           EDGE_PID=$!
-          echo "$EDGE_PID" > /tmp/academy-download-edge.pid
+          echo "$EDGE_PID" > /tmp/academy-edge-functions.pid
           for attempt in $(seq 1 40); do
             if ! kill -0 "$EDGE_PID" 2>/dev/null; then
               echo "Edge Function process exited during startup"
