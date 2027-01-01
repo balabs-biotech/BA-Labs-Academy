@@ -6,12 +6,27 @@ on:
       - "package.json"
       - "packages/content-schema/**"
       - "content/modules/**"
+      - "tests/**"
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
+      - "supabase/config.toml"
+      - "supabase/migrations-archive/**"
+      - "docs/migrations/drafts/**"
+      - "docs/testing/**"
+      - "supabase/migration-journal-manifest.json"
+      - "scripts/validate-supabase-migrations.mjs"
       - ".github/workflows/academy-content-contract.yml"
   push:
     branches: [main]
     paths:
       - "package.json"
       - "packages/content-schema/**"
+      - "tests/**"
+      - "supabase/migrations/**"
+      - "supabase/migration-journal-manifest.json"
+      - "docs/migrations/drafts/**"
+      - "docs/testing/**"
+      - "scripts/validate-supabase-migrations.mjs"
       - ".github/workflows/academy-content-contract.yml"
   workflow_dispatch:
 
@@ -30,6 +45,8 @@ jobs:
           node-version: 22
       - name: Install workspace dependencies
         run: npm install --no-package-lock
+      - name: Validate Supabase migration snapshot
+        run: npm run validate:migrations
       - name: Run repository tests
         run: npm test
       - name: Validate all pedagogical modules
@@ -40,3 +57,150 @@ jobs:
         run: npm run registry:readiness --workspace=@ba-labs-academy/content-schema
       - name: Evaluate canonical module registry readiness
         run: npm run registry:readiness:modules --workspace=@ba-labs-academy/content-schema
+
+  postgres-integration:
+    name: Rebuild Supabase locally and run pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pinned Supabase CLI
+        id: supabase-cli
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+
+      - name: Verify Docker runtime
+        run: docker info
+
+      - name: Start an isolated local Supabase stack
+        run: supabase start
+
+      - name: Rebuild database from the 63 canonical migrations
+        run: supabase db reset
+
+      - name: Run PostgreSQL integration contract
+        run: supabase test db supabase/tests/database/academy-schema-contract.test.sql
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Apply admission and entitlement drafts to the disposable database
+        shell: bash
+        run: |
+          set -euo pipefail
+          DB_URL="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          test -n "$DB_URL"
+          for sql_file in \
+            docs/migrations/drafts/academy-learner-admission-v1.sql \
+            docs/migrations/drafts/academy-entitlement-content-protection-v1.sql \
+            docs/migrations/drafts/academy-entitlement-path-lifecycle-v1.sql \
+            docs/migrations/drafts/academy-private-storage-v1.sql
+          do
+            echo "Applying isolated draft: $sql_file"
+            psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$sql_file"
+          done
+
+      - name: Test entitlement publication visibility on the disposable database
+        run: supabase test db supabase/tests/database/academy-entitlement-publication-contract.test.sql
+
+      - name: Prepare local Edge Function environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          STATUS="$(supabase status -o env)"
+          API_URL="$(printf '%s\n' "$STATUS" | sed -n 's/^API_URL=//p' | tr -d '"')"
+          ANON_KEY="$(printf '%s\n' "$STATUS" | sed -n 's/^ANON_KEY=//p' | tr -d '"')"
+          SERVICE_ROLE_KEY="$(printf '%s\n' "$STATUS" | sed -n 's/^SERVICE_ROLE_KEY=//p' | tr -d '"')"
+          DB_URL="$(printf '%s\n' "$STATUS" | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          test -n "$API_URL" && test -n "$ANON_KEY" && test -n "$SERVICE_ROLE_KEY" && test -n "$DB_URL"
+          {
+            echo "SUPABASE_URL=$API_URL"
+            echo "SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "DB_URL=$DB_URL"
+          } >> "$GITHUB_ENV"
+          {
+            echo "SUPABASE_URL=$API_URL"
+            echo "SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "ACADEMY_ALLOWED_ORIGINS=http://localhost:4173"
+          } > supabase/.env.integration
+
+      - name: Start local Academy Edge Functions
+        env:
+          ACADEMY_ALLOWED_ORIGINS: http://localhost:4173
+        run: |
+          set -euo pipefail
+          ENV_FILE="$RUNNER_TEMP/academy-edge.env"
+          {
+            grep -E '^(SUPABASE_URL|SUPABASE_ANON_KEY|SUPABASE_SERVICE_ROLE_KEY)=' supabase/.env.integration
+            echo "ACADEMY_ALLOWED_ORIGINS=http://localhost:4173"
+          } > "$ENV_FILE"
+          echo "Edge env allowlist: $(grep '^ACADEMY_ALLOWED_ORIGINS=' "$ENV_FILE")"
+          nohup supabase functions serve --env-file "$ENV_FILE" --no-verify-jwt >/tmp/academy-edge-functions.log 2>&1 </dev/null &
+          EDGE_PID=$!
+          echo "$EDGE_PID" > /tmp/academy-edge-functions.pid
+          for attempt in $(seq 1 40); do
+            if ! kill -0 "$EDGE_PID" 2>/dev/null; then
+              echo "Edge Function process exited during startup"
+              cat /tmp/academy-download-edge.log
+              exit 1
+            fi
+            if curl --silent --output /dev/null --max-time 2 http://127.0.0.1:54321/functions/v1/academy-download-content-asset; then
+              break
+            fi
+            sleep 1
+          done
+          echo "Edge process: $(ps -p "$EDGE_PID" -o pid=,args= || true)"
+          echo "Supabase containers after Edge startup:"
+          docker ps -a --no-trunc
+          echo "Edge runtime container logs (if present):"
+          EDGE_CONTAINER="$(docker ps -aq --filter 'name=supabase_edge_runtime')"
+          if [ -n "$EDGE_CONTAINER" ]; then
+            docker logs --tail 200 "$EDGE_CONTAINER" || true
+          else
+            echo "No Supabase Edge runtime container was created."
+          fi
+          echo "CLI serve output:"
+          cat /tmp/academy-download-edge.log
+          echo "Edge runtime container inspection:"
+          docker inspect supabase_edge_runtime_BA-Labs-Academy --format 'state={{json .State}} mounts={{json .Mounts}} networks={{json .NetworkSettings.Networks}}' || true
+          echo "Edge runtime process and mounted function files:"
+          docker exec supabase_edge_runtime_BA-Labs-Academy sh -lc 'ps aux; find /root -maxdepth 4 -type f | head -80' || true
+          echo "Kong upstream diagnostics:"
+          docker logs --tail 200 supabase_kong_BA-Labs-Academy 2>&1 | tail -200 || true
+
+      - name: Exercise download Edge Function over HTTP against local Auth and Storage
+        run: node tests/academy-private-storage.integration.mjs
+
+      - name: Exercise private upload Edge Function over HTTP
+        run: node tests/academy-private-storage-upload.integration.mjs
+
+      - name: Show Edge Function and container logs on failure
+        if: failure()
+        run: |
+          cat /tmp/academy-download-edge.log || true
+          docker ps -a --no-trunc || true
+          docker inspect supabase_edge_runtime_BA-Labs-Academy --format 'state={{json .State}} mounts={{json .Mounts}} networks={{json .NetworkSettings.Networks}}' || true
+          docker exec supabase_edge_runtime_BA-Labs-Academy sh -lc 'ps aux; find /root -maxdepth 4 -type f | head -80' || true
+          docker logs --tail 200 supabase_kong_BA-Labs-Academy 2>&1 | tail -200 || true
+          EDGE_CONTAINERS="$(docker ps -aq --filter 'name=supabase_edge_runtime' || true)"
+          if [ -n "$EDGE_CONTAINERS" ]; then
+            while IFS= read -r container_id; do
+              docker logs --tail 300 "$container_id" || true
+            done <<< "$EDGE_CONTAINERS"
+          fi
+
+      - name: Stop local Supabase stack
+        if: always() && steps.supabase-cli.outcome == 'success'
+        run: supabase stop --no-backup

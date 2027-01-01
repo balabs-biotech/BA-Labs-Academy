@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const migration = await readFile(new URL("../supabase/migrations/20261122014000_academy_training_operations_schema_v1.sql", import.meta.url), "utf8");
+const migration = await readFile(new URL("../supabase/migrations/20261121194321_academy_training_operations_schema_v1.sql", import.meta.url), "utf8");
 
 test("training operations are separated from learning paths and content", () => {
   for (const table of ["academy_training_offerings","academy_training_sessions","academy_training_enrollments","academy_training_attendance"]) {

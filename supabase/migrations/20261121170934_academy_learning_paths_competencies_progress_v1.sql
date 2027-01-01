@@ -1,3 +1,4 @@
+
 create table public.academy_learning_paths (
   id uuid primary key default gen_random_uuid(),
   code text not null unique,

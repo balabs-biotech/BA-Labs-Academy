@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-const sql=await readFile(new URL("../supabase/migrations/20261122015000_academy_training_operations_rpc_v1.sql",import.meta.url),"utf8");
+const sql=await readFile(new URL("../supabase/migrations/20261121194609_academy_training_operations_rpc_v1.sql",import.meta.url),"utf8");
 test("training offering and session changes require editorial roles and active partner scope",()=>{
  assert.match(sql,/academy_assert_role\(array\['OWNER','ADMIN','EDITOR'\]\)/);
  assert.match(sql,/Active matching partner and agreement required/);

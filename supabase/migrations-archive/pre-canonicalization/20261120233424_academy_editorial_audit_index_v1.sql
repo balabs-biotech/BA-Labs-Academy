@@ -1,0 +1,3 @@
+
+create index academy_editorial_events_actor_user_id_idx
+on public.academy_editorial_events(actor_user_id);

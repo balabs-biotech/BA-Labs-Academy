@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-const taxonomy=await readFile(new URL("../supabase/migrations/20261122001000_academy_disciplinary_architecture_v2.sql",import.meta.url),"utf8");
-const atlas=await readFile(new URL("../supabase/migrations/20261122002000_academy_disciplinary_atlas_sync_v1.sql",import.meta.url),"utf8");
+const taxonomy=await readFile(new URL("../supabase/migrations/20261121191515_academy_disciplinary_architecture_v2.sql",import.meta.url),"utf8");
+const atlas=await readFile(new URL("../supabase/migrations/20261121191549_academy_disciplinary_atlas_sync_v1.sql",import.meta.url),"utf8");
 test("Academy defines eight disciplinary pillars and transversal MYCOLOGIE",()=>{
  for(const code of ["MIC","BIO","AGR","BPR","BMT","GEN","INF","PHY","MYC"]) assert.match(taxonomy,new RegExp("'"+code+"'"));
  assert.match(taxonomy,/title='MYCOLOGIE'/);

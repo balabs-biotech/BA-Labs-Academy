@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-const migration=await readFile(new URL("../supabase/migrations/20261122018000_academy_public_training_catalog_read_v1.sql",import.meta.url),"utf8");
+const migration=await readFile(new URL("../supabase/migrations/20261121201129_academy_public_training_catalog_read_v1.sql",import.meta.url),"utf8");
 const main=await readFile(new URL("../src/main.js",import.meta.url),"utf8");
 const data=await readFile(new URL("../src/data.js",import.meta.url),"utf8");
 const html=await readFile(new URL("../index.html",import.meta.url),"utf8");

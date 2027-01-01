@@ -1,10 +1,13 @@
--- Publish pathway graph node and USES / REQUIRES edges atomically with the pathway.
-CREATE OR REPLACE FUNCTION public.academy_publish_learning_path(p_path_id uuid, p_note text DEFAULT ''::text)
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+
+create or replace function public.academy_publish_learning_path(
+  p_path_id uuid,
+  p_note text default ''
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
 declare
   v_uid uuid := auth.uid();
   v_old jsonb;
@@ -121,7 +124,4 @@ begin
   insert into public.academy_editorial_events(actor_user_id,entity_type,entity_id,entity_key,action,old_data,new_data,note)
   values(v_uid,'LEARNING_PATH',p_path_id,v_code,'PUBLISHED',v_old,v_new,coalesce(p_note,''));
 end;
-$function$
-
-revoke all on function public.academy_publish_learning_path(uuid,text) from public,anon;
-grant execute on function public.academy_publish_learning_path(uuid,text) to authenticated;
+$function$;

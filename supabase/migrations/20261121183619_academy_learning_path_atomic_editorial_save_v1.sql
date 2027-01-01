@@ -76,13 +76,12 @@ begin
 end;
 $function$
 ;
-
-CREATE OR REPLACE FUNCTION public.academy_save_learning_path_editorial(p_path_id uuid, p_code text, p_slug text, p_title text, p_summary text, p_target_audience text, p_difficulty_level text, p_estimated_duration_minutes integer, p_version_label text, p_items jsonb)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.academy_save_learning_path_editorial(
+  p_path_id uuid,p_code text,p_slug text,p_title text,p_summary text,p_target_audience text,
+  p_difficulty_level text,p_estimated_duration_minutes integer,p_version_label text,p_items jsonb
+)
+returns uuid language plpgsql security definer set search_path=''
+as $function$
 declare v_path_id uuid;
 begin
   perform public.academy_assert_role(array['OWNER','ADMIN','EDITOR']);
@@ -93,9 +92,6 @@ begin
   perform public.academy_save_learning_path_items(v_path_id,p_items);
   return v_path_id;
 end;
-$function$
-;
-revoke all on function public.academy_save_learning_path_draft(uuid,text,text,text,text,text,text,integer,text) from public,anon;
+$function$;
 revoke all on function public.academy_save_learning_path_editorial(uuid,text,text,text,text,text,text,integer,text,jsonb) from public,anon;
-grant execute on function public.academy_save_learning_path_draft(uuid,text,text,text,text,text,text,integer,text) to authenticated;
 grant execute on function public.academy_save_learning_path_editorial(uuid,text,text,text,text,text,text,integer,text,jsonb) to authenticated;
